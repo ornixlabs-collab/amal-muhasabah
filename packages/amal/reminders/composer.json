@@ -1,0 +1,25 @@
+{
+    "name": "amal/reminders",
+    "description": "Exact, offline reminders and a looping alarm for NativePHP Mobile (Android).",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amal\\Reminders\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amal\\Reminders\\RemindersServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'মাসিক পর্যালোচনা',
+    'previous_month' => 'আগের মাস',
+    'next_month' => 'পরের মাস',
+    'back_to_this_month' => 'এই মাসে ফিরুন',
+    'not_started' => 'এই মাস এখনো শুরু হয়নি।',
+    'score_label' => 'মাসের স্কোর',
+    'weeks_title' => 'সাপ্তাহিক স্কোর',
+    'weeks_hint' => 'যে সপ্তাহ এই মাসে শুরু, সেটি এই মাসের',
+    'week_bar_a11y' => ':range: :percent',
+    'week_not_started' => 'শুরু হয়নি',
+    'full_days' => 'পূর্ণ দিন',
+    'streaks_title' => 'চলমান ধারাবাহিকতা',
+    'streak_days' => ':days দিন টানা',
+    'no_streaks' => 'এখনো কোনো টানা ধারা নেই। আজ থেকে শুরু হোক।',
+    'consistent_title' => 'সবচেয়ে নিয়মিত',
+    'weakest_title' => 'সবচেয়ে দুর্বল',
+    'item_score' => ':done/:due দিন',
+    'not_enough' => 'হিসাবের জন্য আরও কয়েক দিন লাগবে।',
+    'heatmap_title' => 'বিভাগভিত্তিক চিত্র',
+    'heatmap_week' => 'স:n',
+    'heatmap_cell_a11y' => ':category, সপ্তাহ :n: :percent',
+    'heatmap_empty_a11y' => ':category, সপ্তাহ :n: কিছু বাকি ছিল না',
+    'notes_label' => 'মাস শেষের নোট',
+    'notes_saved' => 'নোট সংরক্ষিত হয়েছে',
+];

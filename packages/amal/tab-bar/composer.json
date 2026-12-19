@@ -1,0 +1,25 @@
+{
+    "name": "amal/tab-bar",
+    "description": "Native bottom bar styles (classic and floating pill) for Amal Muhasabah.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amal\\TabBar\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amal\\TabBar\\TabBarServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "name": "amal/tab-bar",
+    "version": "1.0.0",
+    "description": "Draws the app's bottom bar natively: amal:classic (full-width bar, gold tick over the active tab) and amal:pill (floating capsule, active tab as a pill).",
+    "namespace": "TabBar",
+    "keywords": ["tab bar", "navigation"],
+    "category": "interface",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [],
+    "android": {
+        "min_version": 26,
+        "init_function": "com.amal.plugins.tab_bar.registerAmalTabBar",
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "implementation": []
+        },
+        "activities": [],
+        "services": [],
+        "receivers": [],
+        "providers": []
+    },
+    "assets": {
+        "android": []
+    },
+    "secrets": [],
+    "events": [],
+    "service_provider": "Amal\\TabBar\\TabBarServiceProvider",
+    "hooks": {}
+}

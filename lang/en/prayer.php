@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'hijri_date' => ':day :month :year AH',
+    'hijri_months' => [
+        1 => 'Muharram', 2 => 'Safar', 3 => 'Rabi al-Awwal', 4 => 'Rabi al-Thani',
+        5 => 'Jumada al-Ula', 6 => 'Jumada al-Akhirah', 7 => 'Rajab', 8 => 'Shaban',
+        9 => 'Ramadan', 10 => 'Shawwal', 11 => 'Dhul Qadah', 12 => 'Dhul Hijjah',
+    ],
+    'names' => [
+        'fajr' => 'Fajr', 'sunrise' => 'Sunrise', 'dhuhr' => 'Dhuhr',
+        'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha',
+    ],
+    'names_of' => [
+        'fajr' => 'Fajr', 'dhuhr' => 'Dhuhr', 'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha',
+    ],
+    'next' => 'Next prayer',
+    'in' => 'in :time',
+    'hours_minutes' => ':h h :m min',
+    'minutes' => ':m min',
+    'now' => 'Now: time for :name',
+    'gps_location' => 'GPS location',
+    'location' => 'Location',
+    'times_title' => 'Prayer times',
+    'settings_title' => 'Prayer times & location',
+    'district' => 'District',
+    'district_hint' => 'Prayer times are calculated for this district.',
+    'use_gps' => 'Use GPS location',
+    'gps_waiting' => 'Finding your location…',
+    'gps_failed' => 'Could not get your location. Allow location access or choose a district.',
+    'gps_saved' => 'GPS location saved',
+    'method' => 'Calculation method',
+    'method_hint' => 'Bangladesh usually follows the Karachi method.',
+    'methods' => [
+        'KARACHI' => 'Karachi (University of Islamic Sciences)',
+        'MWL' => 'Muslim World League',
+        'ISNA' => 'North America (ISNA)',
+        'EGYPT' => 'Egypt',
+        'MAKKAH' => 'Umm al-Qura, Makkah',
+        'GULF' => 'Gulf region',
+    ],
+    'school' => 'Asr school',
+    'schools' => [
+        'HANAFI' => 'Hanafi',
+        'STANDARD' => "Shafi'i, Maliki, Hanbali",
+    ],
+    'hijri_adjust' => 'Hijri date adjustment',
+    'hijri_adjust_hint' => 'Move it a day or two to match the local moon sighting.',
+    'days' => ':n days',
+    'tahajjud_window' => 'Last third of the night',
+];

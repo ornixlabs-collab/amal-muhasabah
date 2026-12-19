@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'badges_title' => 'Milestones',
+    'badge_progress' => ':progress/:target',
+    'badge_unlocked_on' => 'Reached :date',
+    'badge_a11y_locked' => ':title, not yet, :progress/:target',
+    'badge_a11y_unlocked' => ':title, reached :date',
+    'new_badge' => 'New milestone!',
+    'log_title' => 'Achievements log',
+    'add' => 'Write an achievement',
+    'empty' => 'Write down the achievements, big and small, that came by the mercy of Allah.',
+    'new_title' => 'New achievement',
+    'edit_title' => 'Achievement',
+    'not_found' => 'This achievement could not be found.',
+    'fields' => [
+        'date' => 'Date',
+        'title' => 'Achievement',
+        'category' => 'Category',
+        'lesson' => 'Lesson / shukr',
+    ],
+    'saved' => 'Achievement saved',
+    'confirm_delete_title' => 'Delete this achievement?',
+    'confirm_delete_body' => 'It cannot be brought back.',
+    'badges' => [
+        'fajr_40' => ['title' => '40 days of Fajr', 'description' => 'Fajr 40 days in a row'],
+        'tahajjud_7' => ['title' => 'A week of Tahajjud', 'description' => 'Tahajjud 7 nights in a row'],
+        'adhkar_month' => ['title' => 'A month of adhkar', 'description' => 'Morning and evening adhkar 30 days in a row'],
+        'quran_khatm' => ['title' => 'Quran khatm', 'description' => '604 pages recited'],
+        'istighfar_10k' => ['title' => 'Ten thousand istighfar', 'description' => '10,000 istighfar in total'],
+        'muhasabah_4' => ['title' => 'A month of muhasabah', 'description' => '4 weekly muhasabahs written'],
+    ],
+    'errors' => [
+        'title' => 'Write the achievement',
+        'too_long' => 'This is too long, please shorten it',
+        'future' => 'The date cannot be in the future',
+        'date' => 'Enter a valid date',
+        'category' => 'Choose a category',
+    ],
+];

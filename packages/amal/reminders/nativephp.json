@@ -1,0 +1,146 @@
+{
+    "name": "amal/reminders",
+    "version": "1.0.0",
+    "description": "Arms notifications and a looping alarm with Android's AlarmManager, restores them after a reboot, and queues notification buttons for PHP.",
+    "namespace": "Reminders",
+    "keywords": [
+        "reminders",
+        "alarms",
+        "notifications"
+    ],
+    "category": "utilities",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [
+        {
+            "name": "Reminders.Sync",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.Sync",
+            "description": "Replace every armed reminder with the given list"
+        },
+        {
+            "name": "Reminders.Status",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.Status",
+            "description": "What Android allows now: notifications, exact alarms, battery, full-screen alarms"
+        },
+        {
+            "name": "Reminders.RequestPermission",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.RequestPermission",
+            "description": "Ask for the notification permission (Android 13+)"
+        },
+        {
+            "name": "Reminders.OpenSettings",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.OpenSettings",
+            "description": "Open the system page for notifications, exact alarms, battery or full-screen alarms"
+        },
+        {
+            "name": "Reminders.Drain",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.Drain",
+            "description": "Hand over and clear the Done buttons pressed since the last call"
+        },
+        {
+            "name": "Reminders.PreviewAlarm",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.PreviewAlarm",
+            "description": "Show the alarm page as a silent sample"
+        },
+        {
+            "name": "Reminders.PlayAdhan",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.PlayAdhan",
+            "description": "Play one of the bundled adhans to listen to it"
+        },
+        {
+            "name": "Reminders.StopAdhan",
+            "android": "com.amal.plugins.reminders.RemindersFunctions.StopAdhan",
+            "description": "Stop the adhan being listened to"
+        }
+    ],
+    "android": {
+        "min_version": 26,
+        "permissions": [
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.SCHEDULE_EXACT_ALARM",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.VIBRATE",
+            "android.permission.USE_FULL_SCREEN_INTENT",
+            "android.permission.WAKE_LOCK"
+        ],
+        "repositories": [],
+        "dependencies": {
+            "implementation": []
+        },
+        "activities": [
+            {
+                "name": "com.amal.plugins.reminders.AlarmActivity",
+                "exported": false,
+                "theme": "@android:style/Theme.DeviceDefault.NoActionBar",
+                "launchMode": "singleTop",
+                "configChanges": "orientation|screenSize|screenLayout|keyboardHidden"
+            },
+            {
+                "name": "com.amal.plugins.reminders.AzanActivity",
+                "exported": false,
+                "theme": "@android:style/Theme.DeviceDefault.NoActionBar",
+                "launchMode": "singleTop",
+                "configChanges": "orientation|screenSize|screenLayout|keyboardHidden"
+            }
+        ],
+        "services": [],
+        "receivers": [
+            {
+                "name": "com.amal.plugins.reminders.ReminderReceiver",
+                "exported": false
+            },
+            {
+                "name": "com.amal.plugins.reminders.ReminderActionReceiver",
+                "exported": false
+            },
+            {
+                "name": "com.amal.plugins.reminders.ReminderBootReceiver",
+                "exported": false,
+                "intent_filters": [
+                    {
+                        "action": [
+                            "android.intent.action.BOOT_COMPLETED",
+                            "android.intent.action.MY_PACKAGE_REPLACED",
+                            "android.intent.action.TIME_SET",
+                            "android.intent.action.TIMEZONE_CHANGED",
+                            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "providers": []
+    },
+    "ios": {
+        "min_version": "15.0",
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "swift_packages": [],
+            "pods": []
+        }
+    },
+    "assets": {
+        "android": {
+            "sounds/amal_adhan.mp3": "res/raw/amal_adhan.mp3",
+            "sounds/amal_adhan_fajr.ogg": "res/raw/amal_adhan_fajr.ogg",
+            "images/azan_fajr.jpg": "res/drawable-nodpi/amal_azan_fajr.jpg",
+            "images/azan_dhuhr.jpg": "res/drawable-nodpi/amal_azan_dhuhr.jpg",
+            "images/azan_asr.jpg": "res/drawable-nodpi/amal_azan_asr.jpg",
+            "images/azan_maghrib.jpg": "res/drawable-nodpi/amal_azan_maghrib.jpg",
+            "images/azan_isha.jpg": "res/drawable-nodpi/amal_azan_isha.jpg"
+        },
+        "ios": []
+    },
+    "secrets": [],
+    "events": [
+        "Amal\\Reminders\\Events\\AdhanFinished"
+    ],
+    "service_provider": "Amal\\Reminders\\RemindersServiceProvider",
+    "hooks": {}
+}

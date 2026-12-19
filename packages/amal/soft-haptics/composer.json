@@ -1,0 +1,25 @@
+{
+    "name": "amal/soft-haptics",
+    "description": "Gentle haptic patterns for NativePHP Mobile.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amal\\SoftHaptics\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amal\\SoftHaptics\\SoftHapticsServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}

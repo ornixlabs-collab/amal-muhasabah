@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Monthly review',
+    'previous_month' => 'Previous month',
+    'next_month' => 'Next month',
+    'back_to_this_month' => 'Back to this month',
+    'not_started' => 'This month has not started yet.',
+    'score_label' => 'Month score',
+    'weeks_title' => 'Weekly scores',
+    'weeks_hint' => 'A week belongs to the month it starts in',
+    'week_bar_a11y' => ':range: :percent',
+    'week_not_started' => 'Not started',
+    'full_days' => 'Full days',
+    'streaks_title' => 'Running streaks',
+    'streak_days' => ':days days in a row',
+    'no_streaks' => 'No streak yet. Let it start today.',
+    'consistent_title' => 'Most consistent',
+    'weakest_title' => 'Needs care',
+    'item_score' => ':done/:due days',
+    'not_enough' => 'A few more days are needed to tell.',
+    'heatmap_title' => 'By category',
+    'heatmap_week' => 'W:n',
+    'heatmap_cell_a11y' => ':category, week :n: :percent',
+    'heatmap_empty_a11y' => ':category, week :n: nothing was due',
+    'notes_label' => 'End-of-month notes',
+    'notes_saved' => 'Notes saved',
+];

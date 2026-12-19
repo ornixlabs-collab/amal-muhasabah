@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'badges_title' => 'মাইলফলক',
+    'badge_progress' => ':progress/:target',
+    'badge_unlocked_on' => ':date অর্জিত',
+    'badge_a11y_locked' => ':title, এখনো বাকি, :progress/:target',
+    'badge_a11y_unlocked' => ':title, অর্জিত :date',
+    'new_badge' => 'নতুন মাইলফলক!',
+    'log_title' => 'অর্জনের খাতা',
+    'add' => 'অর্জন লিখুন',
+    'empty' => 'আল্লাহর রহমতে পাওয়া ছোট-বড় অর্জনগুলো এখানে লিখে রাখুন।',
+    'new_title' => 'নতুন অর্জন',
+    'edit_title' => 'অর্জন',
+    'not_found' => 'অর্জনটি পাওয়া যায়নি।',
+    'fields' => [
+        'date' => 'তারিখ',
+        'title' => 'অর্জন',
+        'category' => 'বিভাগ',
+        'lesson' => 'শিক্ষা / শুকরিয়া',
+    ],
+    'saved' => 'অর্জন সংরক্ষিত হয়েছে',
+    'confirm_delete_title' => 'অর্জনটি মুছে ফেলবেন?',
+    'confirm_delete_body' => 'এটি আর ফিরিয়ে আনা যাবে না।',
+    'badges' => [
+        'fajr_40' => ['title' => '৪০ দিন ফজর', 'description' => 'টানা ৪০ দিন ফজর'],
+        'tahajjud_7' => ['title' => 'তাহাজ্জুদের সপ্তাহ', 'description' => 'টানা ৭ রাত তাহাজ্জুদ'],
+        'adhkar_month' => ['title' => 'আযকারের মাস', 'description' => 'টানা ৩০ দিন সকাল-সন্ধ্যার আযকার'],
+        'quran_khatm' => ['title' => 'কুরআন খতম', 'description' => '৬০৪ পৃষ্ঠা তিলাওয়াত'],
+        'istighfar_10k' => ['title' => 'দশ হাজার ইস্তিগফার', 'description' => 'মোট ১০,০০০ বার ইস্তিগফার'],
+        'muhasabah_4' => ['title' => 'এক মাসের মুহাসাবাহ', 'description' => '৪টি সাপ্তাহিক মুহাসাবাহ লেখা'],
+    ],
+    'errors' => [
+        'title' => 'অর্জনটি লিখুন',
+        'too_long' => 'লেখাটি অনেক বড়, একটু সংক্ষেপ করুন',
+        'future' => 'ভবিষ্যতের তারিখ দেওয়া যাবে না',
+        'date' => 'সঠিক তারিখ দিন',
+        'category' => 'একটি বিভাগ বেছে নিন',
+    ],
+];

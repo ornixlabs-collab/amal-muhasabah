@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Source for the app's raster art. Rendered to PNG with headless Chrome:
+    ?view=mihrab               -> public/images/mihrab.png   (600x750, transparent)
+    ?view=splash&mode=light    -> public/splash.png          (1080x1920)
+    ?view=splash&mode=dark     -> public/splash-dark.png     (1080x1920)
+  Chrome shapes Arabic and Bengali correctly; PHP GD does not.
+-->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Amiri; src: url(../fonts/Amiri-Bold.ttf); }
+  @font-face { font-family: Hind; src: url(../fonts/HindSiliguri-SemiBold.ttf); }
+  @font-face { font-family: HindRegular; src: url(../fonts/HindSiliguri-Regular.ttf); }
+  html, body { margin: 0; background: transparent; }
+  .mihrab-only { width: 600px; height: 750px; display: block; }
+  .splash { width: 1080px; height: 1920px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
+  .splash.light { background: #FBF8F0; color: #0D4A3A; }
+  .splash.dark  { background: #0A3A2E; color: #FBF8F0; }
+  .frame { position: absolute; inset: 56px; border: 3px solid #B8913A; border-radius: 28px; }
+  .frame::after { content: ""; position: absolute; inset: 14px; border: 1.5px solid #B8913A; border-radius: 18px; opacity: .6; }
+  .bismillah { font-family: Amiri; font-size: 92px; color: #B8913A; direction: rtl; margin-bottom: 72px; line-height: 1.6; }
+  .dark .bismillah { color: #E3CF98; }
+  .arch { width: 400px; height: 500px; }
+  .name { font-family: Hind; font-size: 104px; margin-top: 64px; line-height: 1.3; }
+  .rule { display: flex; align-items: center; gap: 22px; margin: 22px 0; }
+  .rule i { display: block; width: 120px; height: 2px; background: #B8913A; }
+  .rule b { display: block; width: 18px; height: 18px; background: #B8913A; transform: rotate(45deg); }
+  /* Latin name under the Bengali one: the splash shows before the app language loads. */
+  .tagline { font-family: HindRegular; font-size: 52px; letter-spacing: 6px; opacity: .85; }
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const view = q.get('view') || 'mihrab';
+  const mode = q.get('mode') === 'dark' ? 'dark' : 'light';
+  document.body.innerHTML = view === 'mihrab'
+    ? '<img class="mihrab-only" src="mihrab.svg" alt="">'
+    : `<div class="splash ${mode}">
+         <div class="frame"></div>
+         <div class="bismillah">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+         <img class="arch" src="mihrab.svg" alt="">
+         <div class="name">আমল মুহাসাবাহ</div>
+         <div class="rule"><i></i><b></b><i></i></div>
+         <div class="tagline">Amal Muhasabah</div>
+       </div>`;
+  if (view !== 'mihrab') document.body.style.background = mode === 'dark' ? '#0A3A2E' : '#FBF8F0';
+</script>
+</body>
+</html>
