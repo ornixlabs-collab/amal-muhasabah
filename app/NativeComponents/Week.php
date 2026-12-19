@@ -8,6 +8,7 @@ use App\Services\MuhasabahService;
 use App\Services\WeekReportService;
 use App\Support\AppTimezone;
 use App\Support\Concerns\LoadsWithSkeleton;
+use App\Support\Concerns\ShowsTour;
 use App\Support\Haptic;
 use App\Support\JournalWeek;
 use Carbon\CarbonImmutable;
@@ -29,6 +30,18 @@ use Native\Mobile\Facades\Device;
 class Week extends NativeComponent
 {
     use LoadsWithSkeleton;
+    use ShowsTour;
+
+    /**
+     * Where the tour's spots start among the scroll view's children: the
+     * title, the week switcher, the summary, the muhasabah, then the grid.
+     *
+     * @return array<string, int>
+     */
+    protected function tourSpotItems(): array
+    {
+        return ['summary' => 2, 'muhasabah' => 3, 'grid' => 4];
+    }
 
     /** First day (Y-m-d) of the week on screen. */
     public string $weekStart = '';
@@ -139,6 +152,7 @@ class Week extends NativeComponent
         $today = $this->today();
 
         return view('native.week', [
+            ...$this->tourCard('/week'),
             ...$this->entrance(),
             'screenTitle' => $this->navTitle(),
             'report' => $report,

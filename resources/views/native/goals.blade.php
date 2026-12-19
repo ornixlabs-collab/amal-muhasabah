@@ -1,11 +1,12 @@
 @use('App\Support\Entrance')
+@use('App\Support\TourSpot')
 @use('App\Icons\Android')
 @use('App\Icons\Ios')
 @use('App\Support\DateText')
 <stack class="w-full h-full bg-theme-background">
-<scroll-view ref="goals-screen" class="w-full h-full bg-theme-background safe-area-top">
+<scroll-view ref="goals-screen" :auto-scroll-to="$tourScrollTo" auto-scroll-animated="true" class="w-full h-full bg-theme-background safe-area-top">
     @include('native.partials.screen-title', ['title' => $screenTitle])
-    <column ref="enter-0" class="w-full p-4 gap-4" :opacity="Entrance::opacity($entering)" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+    <column ref="enter-0" class="w-full px-4 pt-4" :opacity="TourSpot::opacity($tour, 'niyyah', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'niyyah')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
         @include('native.partials.entrance-poll')
         {{-- This month's niyyah --}}
         <column ref="niyyah-card" class="w-full rounded-xl bg-theme-surface border border-theme-gold-light p-4 gap-3">
@@ -17,6 +18,8 @@
             @include('native.partials.save-button', ['ref' => 'niyyah-save', 'action' => 'saveNiyyah', 'feedback' => $feedback])
         </column>
 
+    </column>
+    <column ref="enter-1" class="w-full px-4 pt-4" :opacity="TourSpot::opacity($tour, 'review', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'review')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(1)" animate-easing="ease-out">
         {{-- Monthly review --}}
         <pressable
             ref="goals-review"
@@ -34,6 +37,8 @@
             <icon :ios="Ios::ChevronRight" :android="Android::ChevronRight" :size="20" class="text-theme-gold-light" />
         </pressable>
 
+    </column>
+    <column ref="enter-2" class="w-full p-4 gap-4" :opacity="TourSpot::opacity($tour, 'goals', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'goals')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(2)" animate-easing="ease-out">
         {{-- Goals --}}
         <row class="w-full items-center">
             <column class="flex-1">
@@ -53,6 +58,8 @@
             </column>
         @endforelse
     </column>
+    @include('native.partials.tour-room')
 </scroll-view>
 @include('native.partials.save-ribbon', ['feedback' => $feedback, 'title' => __('goals.niyyah_saved')])
+    @include('native.partials.tour-card')
 </stack>

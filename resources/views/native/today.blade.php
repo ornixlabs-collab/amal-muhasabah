@@ -19,12 +19,14 @@
             and brightens into place after the skeleton (App\Support\Entrance);
             the poll that settles them sits in the first, always-visible item.
         --}}
-        <scroll-view ref="today-screen" class="w-full h-full bg-theme-background {{ $darkTop ? '' : 'safe-area-top' }}">
+        <scroll-view ref="today-screen" :auto-scroll-to="$tourScrollTo" auto-scroll-animated="true" class="w-full h-full bg-theme-background {{ $darkTop ? '' : 'safe-area-top' }}">
             @include('native.today.'.$style)
+            @include('native.partials.tour-room')
         </scroll-view>
     </gesture-area>
 
     @includeWhen($style === TodayStyle::STAR, 'native.today.category-sheet')
     @include('native.partials.save-ribbon', ['title' => __('amal.copy.copied'), 'subtitle' => __('amal.copy.copied_hint'), 'belowStatusBar' => true])
+    @include('native.partials.tour-card')
     @include('native.partials.celebration')
 </column>

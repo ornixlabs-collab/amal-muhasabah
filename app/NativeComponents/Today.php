@@ -18,9 +18,11 @@ use App\Services\ReminderInbox;
 use App\Services\ReminderScheduler;
 use App\Services\Scoring;
 use App\Support\AppTimezone;
+use App\Support\AppTour;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\ConfirmsSave;
 use App\Support\Concerns\LoadsWithSkeleton;
+use App\Support\Concerns\ShowsTour;
 use App\Support\Haptic;
 use App\Support\Onboarding;
 use App\Support\Prayer\PrayerDay;
@@ -51,6 +53,26 @@ class Today extends NativeComponent
 {
     use ConfirmsSave;
     use LoadsWithSkeleton;
+    use ShowsTour;
+
+    /**
+     * Where the tour's spots start among the scroll view's children, which
+     * differ by design (today/arc, today/timeline, today/star): the header
+     * first, the amal next, the copy button last.
+     *
+     * @return array<string, int>
+     */
+    private function tourSpotItemsFor(string $style, int $total, bool $hasTasbih, int $otherGroups, int $blocks): array
+    {
+        $isEmpty = $total === 0 ? 1 : 0;
+        $items = match ($style) {
+            TodayStyle::TIMELINE => 1 + ($isEmpty === 1 ? 1 : $blocks) + 1,
+            TodayStyle::STAR => 3 + intdiv($otherGroups + 1, 2) + ($hasTasbih && $otherGroups % 2 === 0 ? 1 : 0) + $isEmpty + 1,
+            default => 2 + (1 - $isEmpty) + ($hasTasbih ? 1 : 0) + $otherGroups + $isEmpty + 1,
+        };
+
+        return ['header' => 0, 'amal' => 1, 'copy' => $items - 1];
+    }
 
     /** Day being viewed, Y-m-d. */
     public string $date = '';
@@ -74,7 +96,7 @@ class Today extends NativeComponent
     {
         $this->date = $this->today()->toDateString();
 
-        if (Onboarding::isDue()) {
+        if (Onboarding::isDue() && ! AppTour::isActive()) {
             $this->replace('/welcome');
 
             return;
@@ -287,6 +309,7 @@ class Today extends NativeComponent
         $tasbih = collect($counters)->first(fn (ChecklistEntry $entry): bool => $entry->item->id === $tasbihId);
 
         return view('native.today', [
+            ...$this->tourCard('/', $this->tourSpotItemsFor($style, $progress->total, $tasbih !== null, count($otherGroups), count($blocks))),
             ...$this->entrance(),
             ...$this->saveFeedback(),
             'hijri' => app(HijriCalendar::class)->forDate($day),

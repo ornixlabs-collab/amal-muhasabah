@@ -6,6 +6,7 @@ use App\Services\GoalService;
 use App\Services\ReflectionService;
 use App\Support\Concerns\ConfirmsSave;
 use App\Support\Concerns\LoadsWithSkeleton;
+use App\Support\Concerns\ShowsTour;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\View\View;
@@ -23,6 +24,19 @@ class Goals extends NativeComponent
 {
     use ConfirmsSave;
     use LoadsWithSkeleton;
+    use ShowsTour;
+
+    /**
+     * Where the tour's spots start among the scroll view's children: the
+     * title, the niyyah, the monthly review, then the goals.
+     *
+     * @return array<string, int>
+     */
+    protected function tourSpotItems(): array
+    {
+        return ['niyyah' => 1, 'review' => 2, 'goals' => 3];
+    }
+
     use ValidatesInput;
 
     public string $niyyah = '';
@@ -81,6 +95,7 @@ class Goals extends NativeComponent
     public function render(): View
     {
         return view('native.goals', [
+            ...$this->tourCard('/goals'),
             ...$this->entrance(),
             'screenTitle' => $this->navTitle(),
             'month' => $this->today(),

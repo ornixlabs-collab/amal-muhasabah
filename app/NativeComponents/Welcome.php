@@ -5,7 +5,9 @@ namespace App\NativeComponents;
 use Amal\Reminders\Facades\Reminders;
 use App\Enums\AmalCategory;
 use App\Models\AmalItem;
+use App\Services\HijriCalendar;
 use App\Services\ReminderScheduler;
+use App\Support\AppTour;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\ChoosesPrayerLocation;
 use App\Support\Onboarding;
@@ -56,6 +58,11 @@ class Welcome extends NativeComponent
         $this->step = min($this->step + 1, count(self::STEPS) - 1);
     }
 
+    public function takeTour(): void
+    {
+        $this->replace(AppTour::start());
+    }
+
     public function previous(): void
     {
         $this->step = max($this->step - 1, 0);
@@ -103,6 +110,7 @@ class Welcome extends NativeComponent
                 ->values(),
             'trackedLine' => __('welcome.amal.count', ['n' => BanglaNumber::digits(AmalItem::query()->where('is_active', true)->count())]),
             'notificationsOn' => $notificationsOn,
+            'hijriDay' => app(HijriCalendar::class)->forDate(now())->day,
         ]);
     }
 }

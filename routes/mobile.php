@@ -10,10 +10,10 @@ use App\NativeComponents\Muhasabah;
 use App\NativeComponents\MuhasabahHistory;
 use App\NativeComponents\PrayerSettings;
 use App\NativeComponents\ReminderSettings;
-use App\NativeComponents\Welcome;
 use App\NativeComponents\Settings;
 use App\NativeComponents\Today;
 use App\NativeComponents\Week;
+use App\NativeComponents\Welcome;
 use App\NativeLayouts\MainLayout;
 use Illuminate\Support\Facades\Route;
 

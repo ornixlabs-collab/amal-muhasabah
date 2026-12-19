@@ -24,10 +24,10 @@ it('never shows the welcome to someone already logging amal', function () {
 
 it('walks through every step and lands on today', function () {
     $screen = Native::visit('/welcome')
-        ->assertSee('ধাপ ১ / ৫')
+        ->assertSee('প্রতিদিনের আমলের হিসাব, নিজের সাথে')
         ->assertSee('"সকল আমল নিয়তের উপর নির্ভরশীল।"');
 
-    $screen->tap('welcome-next')->assertSee('আপনাকে কী নামে ডাকব?');
+    $screen->tap('welcome-next')->assertSee('আপনাকে কী নামে ডাকব?')->assertSee('ধাপ ২ / ৫');
     $screen->set('name', '  আব্দুল্লাহ   ইবনে  ')->tap('welcome-next')->assertSee('নামাজের সময়ের জন্য অবস্থান');
     expect(Onboarding::name())->toBe('আব্দুল্লাহ ইবনে');
 
@@ -46,7 +46,7 @@ it('walks through every step and lands on today', function () {
 });
 
 it('goes back a step', function () {
-    Native::visit('/welcome')->tap('welcome-next')->tap('welcome-back')->assertSee('ধাপ ১ / ৫');
+    Native::visit('/welcome')->tap('welcome-next')->tap('welcome-back')->assertSee('প্রতিদিনের আমলের হিসাব, নিজের সাথে');
 });
 
 it('greets the user by name on today', function () {
@@ -58,4 +58,11 @@ it('greets the user by name on today', function () {
 
 it('keeps the welcome screen accessible', function () {
     Native::visit('/welcome')->assertAccessible();
+});
+
+it('offers the tour from the first welcome screen', function () {
+    Native::visit('/welcome')
+        ->assertSee('অ্যাপটি ঘুরে দেখুন · ১ মিনিট')
+        ->tap('welcome-tour')
+        ->assertReplacedWith('/');
 });

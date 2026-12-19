@@ -15,8 +15,10 @@ use App\Services\ReminderPlanner;
 use App\Services\ReminderScheduler;
 use App\Services\ReportExporter;
 use App\Support\AppLocale;
+use App\Support\AppTour;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\LoadsWithSkeleton;
+use App\Support\Concerns\ShowsTour;
 use App\Support\Prayer\PrayerLocation;
 use App\Support\Preferences;
 use App\Support\TabStyle;
@@ -39,6 +41,7 @@ use Native\Mobile\Facades\System;
 class Settings extends NativeComponent
 {
     use LoadsWithSkeleton;
+    use ShowsTour;
 
     /** Folder the device plugin copies a picked file into; only those copies are deleted. */
     private const PICKED_DIRECTORY = 'picked';
@@ -74,6 +77,30 @@ class Settings extends NativeComponent
     public function openPrayer(): void
     {
         $this->navigate('/prayer');
+    }
+
+    /**
+     * Settings sections in the order the page draws them, each one scroll
+     * item after the title (settings.blade.php).
+     */
+    private const SECTION_ORDER = ['prayer', 'alarm', 'language', 'feel', 'week', 'data', 'reset', 'about'];
+
+    /**
+     * @return array<string, int>
+     */
+    protected function tourSpotItems(): array
+    {
+        $items = [];
+        foreach (self::SECTION_ORDER as $position => $section) {
+            $items[$section] = $position + 1;
+        }
+
+        return $items;
+    }
+
+    public function openTour(): void
+    {
+        $this->replace(AppTour::start());
     }
 
     public function openReminders(): void
@@ -298,6 +325,7 @@ class Settings extends NativeComponent
     public function render(): View
     {
         return view('native.settings', [
+            ...$this->tourCard('/settings'),
             ...$this->entrance(),
             'screenTitle' => $this->navTitle(),
             'current' => AppLocale::current(),

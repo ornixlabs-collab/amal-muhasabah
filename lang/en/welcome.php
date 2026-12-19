@@ -7,11 +7,25 @@ return [
     'back' => 'Back',
     'skip' => 'Not now',
     'finish' => 'Begin, bismillah',
+    'hero' => [
+        'tagline' => 'A daily account of your amal, with yourself',
+        'tour' => 'Take a tour · 1 minute',
+        'track' => [
+            'title' => 'Track amal in one tap',
+            'body' => 'Salah, Quran and dhikr on one page',
+        ],
+        'review' => [
+            'title' => 'Weekly and monthly muhasabah',
+            'body' => 'See where you grew and where you slipped',
+        ],
+        'remind' => [
+            'title' => 'Azan and amal reminders',
+            'body' => 'No internet needed, all on your phone',
+        ],
+    ],
     'niyyah' => [
-        'heading' => 'Begin with intention',
         'hadith' => '"Actions are only by intentions."',
         'source' => 'Sahih al-Bukhari, 1',
-        'body' => 'Keep account of your daily amal and review yourself at the end of each week. Everything stays on your phone.',
         'start' => 'Get started',
     ],
     'name' => [

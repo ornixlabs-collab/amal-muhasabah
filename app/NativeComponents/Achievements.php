@@ -7,6 +7,7 @@ use App\Models\Achievement;
 use App\Services\AchievementService;
 use App\Services\MilestoneService;
 use App\Support\Concerns\LoadsWithSkeleton;
+use App\Support\Concerns\ShowsTour;
 use App\Support\Haptic;
 use App\Support\Reveal;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,6 +27,18 @@ use Native\Mobile\Edge\NativeComponent;
 class Achievements extends NativeComponent
 {
     use LoadsWithSkeleton;
+    use ShowsTour;
+
+    /**
+     * Where the tour's spots start among the scroll view's children: the
+     * title, the badges, then the log.
+     *
+     * @return array<string, int>
+     */
+    protected function tourSpotItems(): array
+    {
+        return ['badges' => 1, 'log' => 2];
+    }
 
     /** @var list<string> badge keys playing their unlock animation */
     #[Locked]
@@ -88,6 +101,7 @@ class Achievements extends NativeComponent
         $now = Date::now()->getTimestampMs();
 
         return view('native.achievements', [
+            ...$this->tourCard('/achievements'),
             ...$this->entrance(),
             'screenTitle' => $this->navTitle(),
             'statuses' => $this->statuses ??= app(MilestoneService::class)->evaluate(),

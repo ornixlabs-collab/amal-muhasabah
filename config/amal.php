@@ -24,6 +24,7 @@ return [
         'progress' => 700,
         'save_feedback' => 320,
         'celebration' => 2200,
+        'tour_focus' => 300,
     ],
 
     /*
