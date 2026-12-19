@@ -33,6 +33,12 @@ final class DateText
         return self::format($date, AppLocale::current() === 'bn' ? 'h:mm' : 'h:mm A');
     }
 
+    /** Milliseconds until a clock showing $now has to change. */
+    public static function untilNextMinute(CarbonInterface $now): int
+    {
+        return 60_000 - $now->second * 1000 - intdiv($now->microsecond, 1000);
+    }
+
     /** "রবিবার" / "Sunday" */
     public static function weekday(CarbonInterface $date): string
     {

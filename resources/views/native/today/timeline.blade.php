@@ -1,5 +1,7 @@
 {{-- Through the day: what is left, then every amal under its prayer. --}}
+@use('App\Support\AmalIcon')
 @use('App\Support\BanglaNumber')
+@use('App\Support\DateText')
 @use('App\Support\Entrance')
 @use('App\Support\Motion')
 @use('App\Support\Palette')
@@ -7,16 +9,22 @@
     @include('native.partials.entrance-poll')
     @include('native.today.date-bar', ['onDark' => true])
     <row class="w-full items-center justify-between px-5 pt-3">
-        <column class="flex-1 gap-[2]">
+        <column class="flex-1 items-start gap-1">
             @php($left = $progress->total - $progress->done)
-            <text class="text-sm text-theme-gold-light">{{ $isToday ? __('amal.today.left') : __('amal.today.left_past') }}</text>
-            <text ref="today-left" class="text-3xl font-bold text-theme-on-header">{{ $left === 0 && $progress->total > 0 ? __('amal.today.all_done') : __('amal.today.left_count', ['n' => BanglaNumber::digits($left)]) }}</text>
+            @php($leftText = $left === 0 && $progress->total > 0 ? __('amal.today.all_done') : __('amal.today.left_count', ['n' => BanglaNumber::digits($left)]))
             @if ($prayer)
-                <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="flex-row min-h-[36] items-center gap-2">
-                    <column native:poll="30s" class="w-0 h-0" />
-                    <icon name="custom:clock" :size="16" class="text-theme-on-header" />
-                    <text ref="prayer-countdown" class="text-sm text-theme-on-header">{{ __('prayer.names.'.$prayer['next']['name']) }} · {{ $prayer['countdown'] }}</text>
+                @include('native.today.clock', ['class' => 'text-[34px] leading-tight font-bold text-theme-on-header'])
+                <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="w-full">
+                    <row class="items-center gap-2">
+                        <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="20" class="text-theme-gold-light" />
+                        <text ref="prayer-next" class="text-lg font-bold text-theme-gold-light">{{ __('prayer.names.'.$prayer['next']['name']) }} · {{ DateText::time($prayer['next']['at']) }}</text>
+                    </row>
+                    <text ref="prayer-countdown" class="text-sm text-theme-on-header">{{ $prayer['countdown'] }}</text>
                 </pressable>
+                <text class="text-sm text-theme-on-header">{{ __('amal.today.left') }}: {{ $leftText }}</text>
+            @else
+                <text class="text-sm text-theme-gold-light">{{ __('amal.today.left_past') }}</text>
+                <text class="text-3xl font-bold text-theme-on-header">{{ $leftText }}</text>
             @endif
         </column>
         <column

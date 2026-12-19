@@ -84,6 +84,13 @@
             "blade": "Amal\\TodayArt\\Components\\StatusBar",
             "android_renderer": "com.amal.plugins.today_art.StatusBarRenderer",
             "self_closing": true
+        },
+        {
+            "type": "amal_moon",
+            "element": "Amal\\TodayArt\\Elements\\Moon",
+            "blade": "Amal\\TodayArt\\Components\\Moon",
+            "android_renderer": "com.amal.plugins.today_art.MoonRenderer",
+            "self_closing": true
         }
     ]
 }

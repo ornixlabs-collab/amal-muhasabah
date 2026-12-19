@@ -6,9 +6,12 @@ use App\Models\DailyLog;
 use App\Models\Setting;
 use App\NativeComponents\Today;
 use App\Services\BackupService;
+use App\Services\HijriCalendar;
 use App\Support\AmalIcon;
+use App\Support\BanglaNumber;
 use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
+use Native\Mobile\Edge\NativeComponent;
 use Native\Mobile\Icon\Svg\SvgParser;
 use Native\Mobile\Testing\Native;
 
@@ -231,4 +234,45 @@ it('joins the prayers of the timeline with a line down to the next one', functio
 
     // The native side reads 0.0 as "not set"; -0.0 pins it to the bottom edge.
     expect($bottom)->not->toBeNull()->and(fdiv(1, $bottom))->toBe(-INF);
+});
+
+it('shows the time now and redraws when the minute changes', function (string $style) {
+    TodayStyle::set($style);
+    $this->travelTo(CarbonImmutable::parse('2026-12-22 10:05:20', 'Asia/Dhaka'));
+    $polls = fn ($screen): array => array_keys(Closure::bind(fn () => $this->bladePollDeadlines, $screen->instance(), NativeComponent::class)());
+
+    $screen = Native::visit('/')->wait(0.2);
+
+    expect(findNode($screen->tree(), 'today-clock')['props']['text'])->toBe('১০:০৫')
+        ->and($polls($screen))->toHaveCount(1)
+        ->and($polls($screen)[0])->toBeGreaterThan(39_000)->toBeLessThanOrEqual(40_000);
+})->with('styles');
+
+it('shows no clock on a past day', function (string $style) {
+    TodayStyle::set($style);
+
+    expect(refsIn(Native::visit('/')->tap('day-previous')->tree()))->not->toContain('today-clock');
+})->with('styles');
+
+it('shows the hijri date under the location and the clock above the next prayer', function (string $style) {
+    TodayStyle::set($style);
+
+    $refs = array_values(refsIn(Native::visit('/')->tree()));
+
+    expect(array_search('today-hijri', $refs))->toBe(array_search('today-location', $refs) + 2)
+        ->and($refs)->not->toContain('today-date')
+        ->and(array_search('prayer-next', $refs))->toBe(array_search('today-clock', $refs) + 2);
+})->with('styles');
+
+it('draws the moon of the hijri day with the night in words', function () {
+    $day = app(HijriCalendar::class)->forDate(CarbonImmutable::parse('2026-12-22'));
+
+    $screen = Native::visit('/')->assertSee($day->short())->assertSee(__('prayer.moon_night', ['nth' => BanglaNumber::ordinal($day->day)]));
+
+    expect(findNodeOfType($screen->tree(), 'amal_moon')['props']['day'])->toEqual($day->day);
+});
+
+it('writes bengali ordinals the way they are read', function () {
+    expect(array_map(BanglaNumber::ordinal(...), [1, 2, 3, 4, 5, 6, 10, 11, 29]))
+        ->toBe(['১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '১০ম', '১১তম', '২৯তম']);
 });

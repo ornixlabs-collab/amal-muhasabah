@@ -91,6 +91,9 @@ object SkyRenderer {
     // ---- The design ----
 
     private const val WIDTH = 390f
+
+    /** Height of the arc's ends; below the date, the Hijri moon and the greeting. */
+    private const val ARC_FOOT = 272f
     private const val HEIGHT = 310f
     private val DAY = arrayOf(0f to Color(0xFF0B4234), 0.62f to Color(0xFF17604D), 1f to Color(0xFF5E9480))
     private val NIGHT = arrayOf(0f to Color(0xFF061F26), 0.62f to Color(0xFF0C3A3E), 1f to Color(0xFF2B6162))
@@ -111,15 +114,15 @@ object SkyRenderer {
 
     /** x, y and size of each star. */
     private val STARS = listOf(
-        Triple(42f, 96f, 5f), Triple(96f, 74f, 3.5f), Triple(150f, 92f, 3f),
-        Triple(316f, 80f, 4.5f), Triple(352f, 122f, 3.5f), Triple(236f, 84f, 3f),
+        Triple(42f, 132f, 5f), Triple(96f, 110f, 3.5f), Triple(150f, 128f, 3f),
+        Triple(316f, 116f, 4.5f), Triple(352f, 158f, 3.5f), Triple(236f, 120f, 3f),
     )
 
     private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
     private fun arcX(place: Float): Float = 15f + 360f * place
 
-    private fun arcY(place: Float): Float = 226f - 340f * place * (1 - place)
+    private fun arcY(place: Float): Float = ARC_FOOT - 340f * place * (1 - place)
 
     private fun DrawScope.onArc(place: Float) = Offset(arcX(place) * size.width / WIDTH, arcY(place) * density)
 

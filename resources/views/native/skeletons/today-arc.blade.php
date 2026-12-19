@@ -1,6 +1,6 @@
 @use('App\Support\Palette')
 @use('App\Support\Skeleton')
-<amal-sky nodes="0.06,0.28,0.5,0.72,0.94" ground="{{ Palette::pair('background') }}" :moving="false" class="w-full h-[310]" />
+<amal-sky nodes="0.06,0.28,0.5,0.72,0.94" ground="{{ Palette::pair('background') }}" :moving="false" class="w-full h-[356]" />
 <column
     ref="skeleton"
     a11y-label="{{ __('app.loading') }}"

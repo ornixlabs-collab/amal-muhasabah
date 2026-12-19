@@ -1,5 +1,5 @@
 @use('App\Support\Skeleton')
-<column class="w-full h-[192] bg-theme-header rounded-b-[28]" />
+<column class="w-full h-[306] bg-theme-header rounded-b-[28]" />
 <column
     ref="skeleton"
     a11y-label="{{ __('app.loading') }}"

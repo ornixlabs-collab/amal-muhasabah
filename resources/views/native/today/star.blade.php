@@ -22,13 +22,17 @@
             </column>
         </column>
         @if ($prayer)
-            <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.97" a11y-label="{{ $prayer['a11y'] }}" class="flex-1 gap-[2]">
-                <column native:poll="30s" class="w-0 h-0" />
-                <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="30" class="text-theme-gold-ink" />
-                <text class="text-sm text-theme-muted">{{ __('prayer.next') }}</text>
-                <text ref="prayer-next" class="text-2xl font-bold text-theme-primary">{{ __('prayer.names.'.$prayer['next']['name']) }} · {{ DateText::time($prayer['next']['at']) }}</text>
+            <column class="flex-1 items-start gap-1">
+            @include('native.today.clock', ['class' => 'text-[34px] leading-tight font-bold text-theme-primary'])
+            <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.97" a11y-label="{{ $prayer['a11y'] }}" class="w-full gap-[2]">
+                <row class="items-center gap-2">
+                    <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="18" class="text-theme-gold-ink" />
+                    <text class="text-sm text-theme-muted">{{ __('prayer.next') }}</text>
+                </row>
+                <text ref="prayer-next" class="text-lg font-bold text-theme-primary">{{ __('prayer.names.'.$prayer['next']['name']) }} · {{ DateText::time($prayer['next']['at']) }}</text>
                 <text ref="prayer-countdown" class="text-sm font-semibold text-theme-gold-ink">{{ $prayer['countdown'] }}</text>
             </pressable>
+            </column>
         @else
             <column class="flex-1 gap-2 items-start">
                 <text class="text-base font-semibold text-theme-primary">{{ __('amal.today.past_day') }}</text>

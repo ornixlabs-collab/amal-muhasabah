@@ -2,7 +2,7 @@
 <column
     ref="skeleton"
     a11y-label="{{ __('app.loading') }}"
-    class="w-full px-4 pt-[76] gap-3"
+    class="w-full px-4 pt-[132] gap-3"
     :opacity="Skeleton::opacity()"
     :animate-duration="Skeleton::duration()"
     animate-easing="ease-in-out"

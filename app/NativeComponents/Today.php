@@ -18,7 +18,6 @@ use App\Services\Scoring;
 use App\Support\AppTimezone;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\LoadsWithSkeleton;
-use App\Support\DateText;
 use App\Support\Haptic;
 use App\Support\Onboarding;
 use App\Support\Prayer\PrayerDay;
@@ -191,6 +190,7 @@ class Today extends NativeComponent
         $this->navigate('/prayer');
     }
 
+
     public function openEditor(): void
     {
         $this->navigate('/amal');
@@ -266,10 +266,15 @@ class Today extends NativeComponent
         $times = app(PrayerTimeService::class)->forDate($isToday ? CarbonImmutable::instance(Date::now()) : $day);
         $fard = $this->groupOf($groups, AmalCategory::FardSalah);
 
+        $otherGroups = array_values(array_filter($groups, fn (ChecklistGroup $group): bool => $group !== $fard));
+        $blocks = $style === TodayStyle::TIMELINE
+            ? app(DayTimeline::class)->arrange($groups, $times, $prayer['current'] ?? null, $prayer['next']['name'] ?? null)
+            : [];
+        $tasbih = collect($counters)->first(fn (ChecklistEntry $entry): bool => $entry->item->id === $tasbihId);
+
         return view('native.today', [
             ...$this->entrance(),
-            'dateLine' => $this->dateLine($day),
-            'hijriLine' => app(HijriCalendar::class)->forDate($day)->label(),
+            'hijri' => app(HijriCalendar::class)->forDate($day),
             'greeting' => Onboarding::greeting(),
             'location' => PrayerLocation::label(),
             'style' => $style,
@@ -279,15 +284,13 @@ class Today extends NativeComponent
             'fard' => $fard,
             'salah' => $this->salahRow($fard, $times, $prayer['next']['name'] ?? null),
             'ownFard' => $this->ownFard($fard),
-            'otherGroups' => array_values(array_filter($groups, fn (ChecklistGroup $group): bool => $group !== $fard)),
-            'blocks' => $style === TodayStyle::TIMELINE
-                ? app(DayTimeline::class)->arrange($groups, $times, $prayer['current'] ?? null, $prayer['next']['name'] ?? null)
-                : [],
+            'otherGroups' => $otherGroups,
+            'blocks' => $blocks,
             'sheetGroup' => $this->groupOf($groups, AmalCategory::tryFrom($this->sheetCategory)),
             'groups' => $groups,
             'progress' => $progress,
             'counters' => $counters,
-            'tasbih' => collect($counters)->first(fn (ChecklistEntry $entry): bool => $entry->item->id === $tasbihId),
+            'tasbih' => $tasbih,
             'tasbihId' => $tasbihId,
         ]);
     }
@@ -484,15 +487,6 @@ class Today extends NativeComponent
     private function isShowingToday(): bool
     {
         return $this->day()->isSameDay($this->today());
-    }
-
-    /**
-     * e.g. "শনিবার, ১৯ ডিসেম্বর ২০২৬" or "Saturday, 19 December 2026".
-     * Hijri joins this line in Phase 5.
-     */
-    private function dateLine(CarbonImmutable $day): string
-    {
-        return DateText::long($day);
     }
 
     /**

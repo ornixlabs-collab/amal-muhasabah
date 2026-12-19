@@ -29,6 +29,24 @@ final class BanglaNumber
      * Turn Bengali digits (e.g. from a Bengali keyboard) into western digits
      * so numeric validation and casting work.
      */
+    /** "১০ম", "২য়", "৬ষ্ঠ" in Bengali; "10" in English, whose text words it itself. */
+    public static function ordinal(int $number): string
+    {
+        if (AppLocale::current() !== 'bn') {
+            return (string) $number;
+        }
+
+        $suffix = match (true) {
+            $number === 1, $number >= 5 && $number <= 10 && $number !== 6 => 'ম',
+            $number === 2, $number === 3 => 'য়',
+            $number === 4 => 'র্থ',
+            $number === 6 => 'ষ্ঠ',
+            default => 'তম',
+        };
+
+        return self::digits($number).$suffix;
+    }
+
     public static function toWestern(string $value): string
     {
         return str_replace(self::BENGALI_DIGITS, self::WESTERN_DIGITS, $value);

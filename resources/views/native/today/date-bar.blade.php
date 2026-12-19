@@ -1,7 +1,7 @@
 {{--
     The day on show with arrows to move between days. On today the right
     side opens the prayer settings, as there is no next day.
-    Params: onDark, greeting, dateLine, hijriLine, location, isToday.
+    Params: onDark, greeting, location, hijri, isToday.
 --}}
 @php($quiet = $onDark ? 'text-theme-gold-light' : 'text-theme-gold-ink')
 <row class="w-full items-center justify-between px-2">
@@ -15,10 +15,12 @@
         <icon name="custom:chevron-left" :size="24" class="{{ $quiet }}" />
     </pressable>
 
-    <column class="flex-1 items-center">
+    <column class="flex-1 items-center gap-[2]">
         <text ref="today-greeting" class="text-center text-xs {{ $quiet }}">{{ $greeting }}</text>
-        <text ref="today-date" class="text-center text-base font-semibold {{ $onDark ? 'text-theme-on-header' : 'text-theme-primary' }}">{{ $dateLine }}</text>
-        <text ref="today-hijri" :max-lines="1" class="text-center text-xs {{ $quiet }}">{{ $hijriLine }} · {{ $location }}</text>
+        <text ref="today-location" :max-lines="1" class="text-center text-xs {{ $quiet }}">{{ $location }}</text>
+        <column class="pt-1">
+            @include('native.today.hijri-badge', ['onDark' => $onDark])
+        </column>
     </column>
 
     @if ($isToday)

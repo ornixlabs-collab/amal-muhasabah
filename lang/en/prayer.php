@@ -2,6 +2,8 @@
 
 return [
     'hijri_date' => ':day :month :year AH',
+    'hijri_short' => ':day :month :year',
+    'moon_night' => 'AH · Night :nth of the moon',
     'hijri_months' => [
         1 => 'Muharram', 2 => 'Safar', 3 => 'Rabi al-Awwal', 4 => 'Rabi al-Thani',
         5 => 'Jumada al-Ula', 6 => 'Jumada al-Akhirah', 7 => 'Rajab', 8 => 'Shaban',

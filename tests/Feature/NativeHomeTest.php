@@ -1,7 +1,9 @@
 <?php
 
 use App\NativeComponents\Today;
+use App\Services\HijriCalendar;
 use App\Support\TodayStyle;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Native\Mobile\Testing\Native;
 
@@ -14,11 +16,19 @@ it('opens on the today screen with the sky over the day', function () {
         ->assertElement('amal_sky', fn (array $node): bool => isset($node['props']['nodes'], $node['props']['at']));
 });
 
-it('shows the gregorian date in bengali words and bengali digits', function () {
+it('shows the hijri date under the location, without the gregorian date', function () {
     Date::setTestNow(Date::create(2026, 12, 18, 9, 0, 0, 'Asia/Dhaka'));
+    $hijri = app(HijriCalendar::class)->forDate(CarbonImmutable::parse('2026-12-18'))->short();
 
-    Native::visit('/')->assertSee('শুক্রবার, ১৮ ডিসেম্বর ২০২৬');
+    $refs = array_values(refsInTree(Native::visit('/')->assertSee($hijri)->assertDontSee('শুক্রবার, ১৮ ডিসেম্বর ২০২৬')->tree()));
+
+    expect(array_search('today-hijri', $refs))->toBeGreaterThan(array_search('today-location', $refs));
 });
+
+function refsInTree(array $node): array
+{
+    return array_merge(array_filter([$node['ref'] ?? null]), ...array_map(refsInTree(...), $node['children'] ?? []));
+}
 
 it('keeps the header emerald in both light and dark mode', function () {
     $light = config('native-ui.theme.light');
@@ -51,7 +61,7 @@ it('bundles the bengali and arabic fonts the theme points at', function () {
         expect(resource_path("fonts/{$token}.ttf"))->toBeFile();
     }
 
-    foreach (['HindSiliguri-Medium', 'HindSiliguri-SemiBold', 'HindSiliguri-Bold'] as $weight) {
+    foreach (['BalooDa2-Medium', 'BalooDa2-SemiBold', 'BalooDa2-Bold'] as $weight) {
         expect(resource_path("fonts/{$weight}.ttf"))->toBeFile();
     }
 });

@@ -105,7 +105,8 @@ it('switches the whole app to english from settings and remembers it', function 
     Native::visit('/')
         ->assertSee('Fajr')
         ->assertSee('0/24')
-        ->assertSee('Saturday, 19 December 2026');
+        ->assertSee('10 Rajab 1448')
+        ->assertSee('AH · Night 10 of the moon');
 });
 
 it('applies the saved language when the app starts', function () {
