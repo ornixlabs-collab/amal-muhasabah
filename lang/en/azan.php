@@ -12,7 +12,7 @@ return [
     'close' => 'Close',
     'dua' => [
         'ar' => 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
-        'text' => 'O Allah, Lord of this perfect call and the prayer to be established, grant Muhammad ﷺ the intercession and the high rank, and raise him to the praised station You have promised him.',
+        'text' => 'O Allah, Lord of this perfect call and the prayer to be established, grant Muhammad ﷺ al-Wasilah (the highest station in Paradise) and excellence, and raise him to the praised station You have promised him.',
         'source' => 'Sahih al-Bukhari 614',
     ],
     'prayers' => [
