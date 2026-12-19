@@ -36,30 +36,17 @@ Laravel 13 and [NativePHP Mobile](https://nativephp.com) 4, with native Android 
 
 ### Build it yourself
 
-You need PHP 8.4, Composer, ffmpeg, the Android SDK and a phone running Android 13 or newer.
+You need PHP 8.4, Composer, the Android SDK and a phone running Android 13 or newer.
 
 ```sh
 git clone https://github.com/Minhazul-Islam18/amal-muhasabah.git
 cd amal-muhasabah
-```
-
-Add the azan audio **before** installing. The recording used in the author's own build may not be shared, so it is not in this repository. Convert the included CC0 recording to stand in for it:
-
-```sh
-cd packages/amal/reminders/resources/sounds
-ffmpeg -i amal_adhan_cc0.ogg amal_adhan.mp3
-cd -
-```
-
-The same adhan plays for all five prayers, so Fajr does not have the added line "prayer is better than sleep". Update the `credit_adhan` text in `lang/*/settings.php` to match the audio you use.
-
-Then install and run:
-
-```sh
 composer run setup
 php artisan native:install
 php artisan native:run android
 ```
+
+The azan comes with the source, so there is no audio to add. The build warns that `amal_adhan.mp3` was not found; that is expected, and the bundled recording is used.
 
 ### Tests
 
@@ -76,6 +63,7 @@ The Quran verses, hadiths and translations have not yet been reviewed by a schol
 | What | Source |
 |---|---|
 | "Alhamdulillah" audio | "Ar-الحمد لله" by ArabicAudios, [Wikimedia Commons](https://commons.wikimedia.org), trimmed and levelled, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Azan | The bundled recording is CC0. The author's own build uses a different one that is not in this repository |
 | Azan page photos | rawpixel ([Fajr](https://www.rawpixel.com/image/5918168), [Dhuhr](https://www.rawpixel.com/image/5952060), [Isha](https://www.rawpixel.com/image/5923671)), StockSnap (Asr), Rubel Miah on WordPress.org (Maghrib); all listed as CC0, cropped and adjusted |
 | Prayer times, Hijri dates | [islamic-network](https://github.com/islamic-network) |
 | Icons | [Lucide](https://lucide.dev), ISC |

@@ -220,14 +220,14 @@ it('shows the adhan switch with the prayer reminders', function () {
         ->assertSee('নামাজের সময় সাধারণ শব্দের বদলে আজান বাজবে। ফোন সাইলেন্টে থাকলে বাজবে না।');
 });
 
-it('ships one adhan for every prayer', function () {
+it('ships one adhan for every prayer, with a free one to fall back on', function () {
     $plugin = base_path('packages/amal/reminders');
     $assets = json_decode(file_get_contents($plugin.'/nativephp.json'), true)['assets']['android'];
 
     $sounds = array_filter($assets, fn (string $target): bool => str_starts_with($target, 'res/raw/'));
 
-    expect(array_values($sounds))->toBe(['res/raw/amal_adhan.mp3'])
-        ->and(file_get_contents($plugin.'/resources/'.array_key_first($sounds), length: 3))->toBe('ID3');
+    expect(array_values($sounds))->toBe(['res/raw/amal_adhan.mp3', 'res/raw/amal_adhan_cc0.ogg'])
+        ->and(file_get_contents($plugin.'/resources/sounds/amal_adhan_cc0.ogg', length: 4))->toBe('OggS');
 });
 
 it('plays the adhan to listen to, and stops it', function () {

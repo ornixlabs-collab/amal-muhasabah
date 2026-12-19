@@ -27,7 +27,7 @@ object AdhanPlayer {
     @Synchronized
     fun play(activity: FragmentActivity, adhan: String): Boolean {
         stop(activity)
-        val resource = activity.resources.getIdentifier("amal_adhan", "raw", activity.packageName)
+        val resource = AdhanSound.resource(activity)
         if (resource == 0) return false
 
         val attributes = AudioAttributes.Builder()

@@ -91,7 +91,7 @@ class AzanActivity : Activity() {
     }
 
     private fun azanLength(): Long {
-        val sound = resources.getIdentifier("amal_adhan", "raw", packageName)
+        val sound = AdhanSound.resource(this)
         if (sound == 0) return FALLBACK_LENGTH_MS
         val reader = MediaMetadataRetriever()
         return try {

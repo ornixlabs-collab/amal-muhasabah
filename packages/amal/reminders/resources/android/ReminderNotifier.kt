@@ -44,7 +44,7 @@ object ReminderNotifier {
             NotificationChannel(CHANNEL_PRAYER, ReminderStore.channelName(context, "prayer", "Prayer times"), NotificationManager.IMPORTANCE_HIGH)
         )
         manager.createNotificationChannel(
-            adhanChannel(context, CHANNEL_PRAYER_ADHAN, ReminderStore.channelName(context, "prayer_adhan", "Prayer times (adhan)"), "amal_adhan")
+            adhanChannel(context, CHANNEL_PRAYER_ADHAN, ReminderStore.channelName(context, "prayer_adhan", "Prayer times (adhan)"), AdhanSound.name(context))
         )
         manager.deleteNotificationChannel(RETIRED_FAJR_ADHAN)
         manager.createNotificationChannel(
