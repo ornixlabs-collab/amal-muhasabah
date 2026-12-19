@@ -24,6 +24,18 @@ return [
     /* Carbon dayOfWeek order: 0 = Sunday … 6 = Saturday. */
     'weekdays' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 
+    'copy' => [
+        'title' => 'Amal Muhasabah',
+        'progress' => ':when :done amal done (:percent)',
+        'today' => 'Today',
+        'that_day' => 'That day',
+        'done' => 'Done',
+        'left' => 'Still left',
+        'button' => 'Copy',
+        'copied' => 'Copied',
+        'copied_hint' => 'Paste it into any chat or note',
+    ],
+
     'today' => [
         'progress_label' => "Today's progress",
         'progress_a11y' => ':done of :total amal done',
@@ -31,6 +43,7 @@ return [
         'next_day' => 'Next day',
         'back_to_today' => 'Back to today',
         'past_day' => 'A past day',
+        'clock' => 'The time is :time',
         'left' => 'Left for today',
         'left_count' => ':n amal',
         'left_past' => 'Left on that day',

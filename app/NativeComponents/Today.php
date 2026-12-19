@@ -2,6 +2,7 @@
 
 namespace App\NativeComponents;
 
+use Amal\Device\Facades\Device as AmalDevice;
 use Amal\Splash\Facades\Splash;
 use App\Data\ChecklistEntry;
 use App\Data\ChecklistGroup;
@@ -9,6 +10,7 @@ use App\Enums\AmalCategory;
 use App\Models\AmalItem;
 use App\Services\AmalLogger;
 use App\Services\ChecklistService;
+use App\Services\DayText;
 use App\Services\DayTimeline;
 use App\Services\HijriCalendar;
 use App\Services\PrayerTimeService;
@@ -17,6 +19,7 @@ use App\Services\ReminderScheduler;
 use App\Services\Scoring;
 use App\Support\AppTimezone;
 use App\Support\BanglaNumber;
+use App\Support\Concerns\ConfirmsSave;
 use App\Support\Concerns\LoadsWithSkeleton;
 use App\Support\Haptic;
 use App\Support\Onboarding;
@@ -46,6 +49,7 @@ use NativePHP\MediaPlayer\Facades\MediaPlayer;
 #[Lazy]
 class Today extends NativeComponent
 {
+    use ConfirmsSave;
     use LoadsWithSkeleton;
 
     /** Day being viewed, Y-m-d. */
@@ -190,6 +194,16 @@ class Today extends NativeComponent
         $this->navigate('/prayer');
     }
 
+    /** The day on show as text on the clipboard, confirmed by the gold ribbon. */
+    public function copyDay(): void
+    {
+        $day = $this->day();
+        $text = app(DayText::class)->render($day, app(ChecklistService::class)->forDate($day));
+
+        if (AmalDevice::copyText($text, __('amal.copy.title'))) {
+            $this->confirmSaved();
+        }
+    }
 
     public function openEditor(): void
     {
@@ -274,6 +288,7 @@ class Today extends NativeComponent
 
         return view('native.today', [
             ...$this->entrance(),
+            ...$this->saveFeedback(),
             'hijri' => app(HijriCalendar::class)->forDate($day),
             'greeting' => Onboarding::greeting(),
             'location' => PrayerLocation::label(),

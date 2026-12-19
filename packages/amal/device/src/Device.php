@@ -14,6 +14,12 @@ class Device
         return $this->call('AmalDevice.Locate', []);
     }
 
+    /** Put $text on the clipboard. */
+    public function copyText(string $text, string $label = ''): bool
+    {
+        return $this->call('AmalDevice.CopyText', ['text' => $text, 'label' => $label]);
+    }
+
     /** Open the phone's location switch. */
     public function openLocationSettings(): bool
     {

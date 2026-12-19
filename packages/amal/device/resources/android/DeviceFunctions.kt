@@ -69,6 +69,19 @@ object DeviceFunctions {
         }
     }
 
+    /** Puts text on the clipboard; Android 13 and later show their own "copied" note. */
+    class CopyText(private val activity: FragmentActivity) : BridgeFunction {
+        override fun execute(parameters: Map<String, Any>): Map<String, Any> {
+            val text = parameters["text"] as? String ?: return BridgeResponse.error("NO_TEXT", "Nothing to copy")
+            val label = parameters["label"] as? String ?: ""
+            activity.runOnUiThread {
+                activity.getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(ClipData.newPlainText(label, text))
+            }
+            return BridgeResponse.success(mapOf("copied" to true))
+        }
+    }
+
     /** Opens the phone's location switch, or with page "app" this app's own settings (permissions). */
     class OpenLocationSettings(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {

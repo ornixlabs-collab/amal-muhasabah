@@ -285,3 +285,75 @@ it('taps softly on every tasbih count, like a bead', function () {
 
     $bridge->assertCalledTimes('SoftHaptics.Play', 2);
 });
+
+it('copies the day as formatted text and confirms it', function () {
+    ['check' => $fajr, 'counter' => $istighfar] = smallList();
+    $bridge = Native::fakeBridge();
+
+    Native::visit('/')
+        ->tap("amal-{$fajr->id}")
+        ->tap("amal-{$fajr->id}-tag")
+        ->tap("amal-{$istighfar->id}-plus")
+        ->tap('copy-day')
+        ->assertSee('কপি হয়েছে');
+
+    $bridge->assertCalled('AmalDevice.CopyText', function (array $params): bool {
+        $lines = explode("\n", $params['text']);
+
+        return $lines[0] === '*আমল মুহাসাবাহ*'
+            && $lines[1] === 'শনিবার, ১৯ ডিসেম্বর ২০২৬'
+            && in_array('*আজ ১/২ আমল হয়েছে (৫০%)*', $lines, true)
+            && in_array('▰▰▰▰▰▱▱▱▱▱', $lines, true)
+            && in_array('*✅ যা করেছি*', $lines, true)
+            && in_array('• ফজর (জামাতে)', $lines, true)
+            && in_array('*⏳ বাকি আছে*', $lines, true)
+            && in_array('• ইস্তিগফার, ১/৩ বার', $lines, true)
+            && array_search('• ফজর (জামাতে)', $lines, true) < array_search('*⏳ বাকি আছে*', $lines, true);
+    });
+});
+
+it('copies a past day with that day\'s date', function () {
+    smallList();
+    $bridge = Native::fakeBridge();
+
+    Native::visit('/')->tap('day-previous')->tap('copy-day');
+
+    $bridge->assertCalled('AmalDevice.CopyText', fn (array $params): bool => str_contains($params['text'], 'শুক্রবার, ১৮ ডিসেম্বর ২০২৬')
+        && str_contains($params['text'], '*সেদিন ০/২ আমল হয়েছে (০%)*')
+        && ! str_contains($params['text'], 'যা করেছি'));
+});
+
+it('shows the copied ribbon below the status bar', function () {
+    smallList();
+    Native::fakeBridge();
+
+    $ribbon = findNode(Native::visit('/')->tap('copy-day')->tree(), 'save-ribbon');
+    $row = (function (array $node) use (&$row): ?array {
+        foreach ($node['children'] ?? [] as $child) {
+            if (($child['children'][0]['ref'] ?? null) === 'save-ribbon') {
+                return $child;
+            }
+            if ($found = $row($child)) {
+                return $found;
+            }
+        }
+
+        return null;
+    });
+
+    expect($ribbon)->not->toBeNull()
+        ->and($row(Native::visit('/')->tap('copy-day')->tree())['layout']['safe_area'] ?? null)->toBe(2);
+});
+
+it('keeps an absolute child on today before and after the ribbon, so the page is not rebuilt', function () {
+    smallList();
+    Native::fakeBridge();
+    $screen = Native::visit('/');
+
+    expect(findNode($screen->tree(), 'save-ribbon-anchor'))->not->toBeNull();
+
+    $screen->tap('copy-day');
+
+    expect(findNode($screen->tree(), 'save-ribbon-anchor'))->toBeNull()
+        ->and(findNode($screen->tree(), 'save-ribbon'))->not->toBeNull();
+});

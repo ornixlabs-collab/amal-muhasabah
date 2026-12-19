@@ -24,6 +24,18 @@ return [
     /* Carbon dayOfWeek order: 0 = Sunday … 6 = Saturday. */
     'weekdays' => ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
 
+    'copy' => [
+        'title' => 'আমল মুহাসাবাহ',
+        'progress' => ':when :done আমল হয়েছে (:percent)',
+        'today' => 'আজ',
+        'that_day' => 'সেদিন',
+        'done' => 'যা করেছি',
+        'left' => 'বাকি আছে',
+        'button' => 'কপি করুন',
+        'copied' => 'কপি হয়েছে',
+        'copied_hint' => 'যেকোনো চ্যাট বা নোটে পেস্ট করুন',
+    ],
+
     'today' => [
         'progress_label' => 'আজকের অগ্রগতি',
         'progress_a11y' => ':done টির মধ্যে :total টি আমল সম্পন্ন',
@@ -31,6 +43,7 @@ return [
         'next_day' => 'পরের দিন',
         'back_to_today' => 'আজকে ফিরুন',
         'past_day' => 'আগের দিনের হিসাব',
+        'clock' => 'এখন সময় :time',
         'left' => 'আজ বাকি আছে',
         'left_count' => ':nটি আমল',
         'left_past' => 'এই দিনে বাকি ছিল',

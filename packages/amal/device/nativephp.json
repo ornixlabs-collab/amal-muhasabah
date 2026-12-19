@@ -22,6 +22,11 @@
             "description": "Ask for location permission and to turn location on if needed, then report one fix with its place name as LocationFound or LocationFailed"
         },
         {
+            "name": "AmalDevice.CopyText",
+            "android": "com.amal.plugins.device.DeviceFunctions.CopyText",
+            "description": "Put text on the clipboard"
+        },
+        {
             "name": "AmalDevice.OpenLocationSettings",
             "android": "com.amal.plugins.device.DeviceFunctions.OpenLocationSettings",
             "description": "Open the phone's location switch, or this app's permission page"

@@ -10,10 +10,11 @@
     bar sits in a tappable track because Android clips only tappable rounded
     nodes, and tapping the track sends the ribbon away, as the close button
     does. Polls only while shown.
-    Params: feedback, title; optional subtitle.
+    Params: feedback, title; optional subtitle, belowStatusBar (on a screen
+    that draws up to the top edge, such as Today).
 --}}
 @if (SaveFeedback::isVisible($feedback))
-    <row class="absolute top-0 left-0 w-full px-4 pt-3">
+    <row class="absolute top-0 left-0 w-full px-4 pt-3 {{ ($belowStatusBar ?? false) ? 'safe-area-top' : '' }}">
         <column
             ref="save-ribbon"
             native:poll="250ms"
@@ -58,4 +59,12 @@
             </pressable>
         </column>
     </row>
+@else
+    {{--
+        Holds the ribbon's place while it is away. The renderer lays out a
+        container with any absolute child differently from one without, so
+        without this the whole screen would be rebuilt (scroll back to the
+        top) the moment the ribbon appears.
+    --}}
+    <column ref="save-ribbon-anchor" class="absolute top-0 left-0 w-0 h-0" />
 @endif
