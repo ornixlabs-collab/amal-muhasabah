@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool locate()
  * @method static bool pickFile(array $mimeTypes = [])
  * @method static bool saveFile(string $path, string $name, string $mimeType = 'application/json')
- * @method static bool shareText(string $title, string $text)
+ * @method static bool sharePdf(string $title, string $name, array $report)
  *
  * @see \Amal\Device\Device
  */

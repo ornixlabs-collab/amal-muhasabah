@@ -30,9 +30,22 @@ class Device
         return $this->call('AmalDevice.SaveFile', ['path' => $path, 'name' => $name, 'mime' => $mimeType]);
     }
 
-    public function shareText(string $title, string $text): bool
+    /**
+     * Draw $report as a PDF called $name and open the share sheet with it.
+     * False when it could not be made.
+     *
+     * @param  array<string, mixed>  $report  as App\Services\ReportExporter describes it
+     */
+    public function sharePdf(string $title, string $name, array $report): bool
     {
-        return $this->call('AmalDevice.ShareText', ['title' => $title, 'text' => $text]);
+        if (! function_exists('nativephp_call')) {
+            return false;
+        }
+
+        $result = nativephp_call('AmalDevice.SharePdf', json_encode(['title' => $title, 'name' => $name, 'report' => $report], JSON_UNESCAPED_UNICODE));
+        $decoded = is_string($result) ? json_decode($result, true) : null;
+
+        return is_array($decoded) && (($decoded['data'] ?? $decoded)['shared'] ?? false) === true;
     }
 
     /**

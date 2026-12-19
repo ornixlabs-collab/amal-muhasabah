@@ -1,7 +1,7 @@
 {
     "name": "amal/device",
     "version": "1.0.0",
-    "description": "One-shot approximate location (for prayer times), a document picker and 'save as' (for backups), and text sharing (for reports).",
+    "description": "One-shot approximate location (for prayer times), a document picker and 'save as' (for backups), and PDF sharing (for reports).",
     "namespace": "AmalDevice",
     "keywords": [
         "location",
@@ -32,9 +32,9 @@
             "description": "Let the user choose where to save a copy of an app file (system 'save as' picker); reported as FileSaved"
         },
         {
-            "name": "AmalDevice.ShareText",
-            "android": "com.amal.plugins.device.DeviceFunctions.ShareText",
-            "description": "Open the share sheet with plain text"
+            "name": "AmalDevice.SharePdf",
+            "android": "com.amal.plugins.device.DeviceFunctions.SharePdf",
+            "description": "Draw a report as an A4 PDF and open the share sheet with it"
         }
     ],
     "android": {

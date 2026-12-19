@@ -2,7 +2,9 @@ package com.amal.plugins.device
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
@@ -11,9 +13,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeResponse
@@ -100,21 +104,36 @@ object DeviceFunctions {
         }
     }
 
-    class ShareText(private val activity: FragmentActivity) : BridgeFunction {
+    /** Draws the report as a PDF in the app's cache and opens the share sheet with it. */
+    class SharePdf(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
+            val report = parameters["report"] as? JSONObject ?: return BridgeResponse.error("NO_REPORT", "Nothing to share")
             val title = parameters["title"] as? String ?: ""
-            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-                .setType("text/plain")
-                .putExtra(android.content.Intent.EXTRA_SUBJECT, title)
-                .putExtra(android.content.Intent.EXTRA_TEXT, parameters["text"] as? String ?: "")
-            activity.runOnUiThread {
-                try {
-                    activity.startActivity(android.content.Intent.createChooser(send, title))
-                } catch (e: Exception) {
-                    android.util.Log.w("AmalDevice", "No share target: ${e.message}")
+            val name = File(parameters["name"] as? String ?: "").name.ifBlank { "report.pdf" }
+
+            return try {
+                val file = File(File(activity.cacheDir, "reports").apply { mkdirs() }, name)
+                ReportPdf(activity, report).writeTo(file)
+                val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("application/pdf")
+                    .putExtra(Intent.EXTRA_SUBJECT, title)
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                // The share sheet itself reads the file too, for its preview.
+                send.clipData = ClipData.newRawUri(name, uri)
+                activity.runOnUiThread {
+                    try {
+                        activity.startActivity(Intent.createChooser(send, title))
+                    } catch (e: Exception) {
+                        Log.w("AmalDevice", "No share target: ${e.message}")
+                    }
                 }
+                BridgeResponse.success(mapOf("shared" to true))
+            } catch (e: Exception) {
+                Log.w("AmalDevice", "Report PDF not made: ${e.message}")
+                BridgeResponse.error("PDF_FAILED", "The report could not be made")
             }
-            return BridgeResponse.success(mapOf("shared" to true))
         }
     }
 

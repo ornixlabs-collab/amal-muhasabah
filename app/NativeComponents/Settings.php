@@ -5,9 +5,9 @@ namespace App\NativeComponents;
 use Amal\Device\Events\FilePicked;
 use Amal\Device\Events\FileSaved;
 use Amal\Device\Facades\Device as AmalDevice;
+use Amal\Reminders\Facades\Reminders;
 use App\Exceptions\BackupException;
 use App\Models\Reminder;
-use Amal\Reminders\Facades\Reminders;
 use App\Services\BackupService;
 use App\Services\PrayerTimeService;
 use App\Services\ReminderPlanner;
@@ -16,8 +16,8 @@ use App\Services\ReportExporter;
 use App\Support\AppLocale;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\LoadsWithSkeleton;
-use App\Support\Preferences;
 use App\Support\Prayer\PrayerLocation;
+use App\Support\Preferences;
 use App\Support\TabStyle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -236,12 +236,24 @@ class Settings extends NativeComponent
 
     public function shareWeek(): void
     {
-        AmalDevice::shareText(__('settings.reports.week'), app(ReportExporter::class)->week($this->now()));
+        $this->shareReport(__('settings.reports.week'), 'week', app(ReportExporter::class)->week($this->now()));
     }
 
     public function shareMonth(): void
     {
-        AmalDevice::shareText(__('settings.reports.month'), app(ReportExporter::class)->month($this->now()));
+        $this->shareReport(__('settings.reports.month'), 'month', app(ReportExporter::class)->month($this->now()));
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     */
+    private function shareReport(string $title, string $period, array $report): void
+    {
+        $this->clearMessage();
+
+        if (! AmalDevice::sharePdf($title, "amal-{$period}-{$this->now()->format('Y-m-d')}.pdf", $report)) {
+            $this->showMessage(__('settings.reports.failed'), isError: true);
+        }
     }
 
     public function askReset(): void

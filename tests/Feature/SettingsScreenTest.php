@@ -95,15 +95,23 @@ it('explains why a picked file cannot be restored', function () {
     expect(AmalItem::query()->count())->toBeGreaterThan(0);
 });
 
-it('shares the week and month reports as text', function () {
-    $bridge = Native::fakeBridge()->respondTo('AmalDevice.ShareText', ['shared' => true]);
+it('shares the week and month reports as PDF files', function () {
+    $bridge = Native::fakeBridge()->respondTo('AmalDevice.SharePdf', ['shared' => true]);
     $screen = Native::visit('/settings')->wait(0.2);
 
     $screen->tap('report-week');
-    $screen->tap('report-month');
+    $screen->tap('report-month')->assertSet('dataMessage', '');
 
-    $bridge->assertCalled('AmalDevice.ShareText', fn (array $params): bool => str_contains($params['text'], 'সাপ্তাহিক হিসাব'))
-        ->assertCalled('AmalDevice.ShareText', fn (array $params): bool => str_contains($params['text'], 'মাসিক হিসাব: ডিসেম্বর'));
+    $bridge->assertCalled('AmalDevice.SharePdf', fn (array $params): bool => $params['name'] === 'amal-week-2026-12-18.pdf' && str_contains($params['report']['heading'], 'সাপ্তাহিক হিসাব'))
+        ->assertCalled('AmalDevice.SharePdf', fn (array $params): bool => $params['name'] === 'amal-month-2026-12-18.pdf' && str_contains($params['report']['heading'], 'মাসিক হিসাব: ডিসেম্বর'));
+});
+
+it('says so when the report PDF cannot be made', function () {
+    Native::fakeBridge()->respondTo('AmalDevice.SharePdf', ['shared' => false]);
+
+    Native::visit('/settings')->wait(0.2)
+        ->tap('report-week')
+        ->assertSee('রিপোর্ট তৈরি করা গেল না। আবার চেষ্টা করুন।');
 });
 
 it('erases everything only after a second confirmation', function () {

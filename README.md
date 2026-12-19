@@ -14,6 +14,7 @@ An Android app for keeping track of daily deeds (amal) and looking back on them 
 - **নামাজের সময় ও হিজরি তারিখ:** জেলা বা জিপিএস অনুযায়ী, ফোনেই হিসাব করা।
 - **রিমাইন্ডার ও আজান:** নামাজের সময় আজানসহ পুরো পর্দার পাতা, তারপর আজানের দোয়া।
 - **তাহাজ্জুদ অ্যালার্ম:** তিনটি নকশা, সঙ্গে আয়াত ও হাদিস।
+- **পিডিএফ রিপোর্ট:** সপ্তাহ বা মাসের হিসাব পিডিএফ হিসেবে শেয়ার করা যায়।
 - **ব্যাকআপ:** সব তথ্য এক ফাইলে সংরক্ষণ ও পুনরুদ্ধার।
 
 ## English
@@ -26,6 +27,7 @@ An Android app for keeping track of daily deeds (amal) and looking back on them 
 - **Prayer times and Hijri dates:** by district or GPS, calculated on the phone.
 - **Reminders and azan:** a full-screen page at each prayer time, followed by the dua after the azan.
 - **Tahajjud alarm:** three designs, with verses and hadiths.
+- **PDF reports:** share a week or a month as a PDF.
 - **Backup:** save and restore everything as one file.
 
 ### Built with

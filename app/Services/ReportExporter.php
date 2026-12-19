@@ -2,17 +2,27 @@
 
 namespace App\Services;
 
+use App\Data\ItemScore;
 use App\Data\ItemStreak;
+use App\Data\WeekDay;
 use App\Data\WeekReport;
 use App\Data\WeekRow;
 use App\Data\WeekSection;
+use App\Enums\WeekCell;
 use App\Support\BanglaNumber;
 use App\Support\DateText;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Date;
 
 /**
- * Plain-text summaries of a week or a month, for the share sheet (a
- * message to oneself, a study circle, or a printed journal).
+ * Describes a week or a month as a page for the amal/device plugin to draw
+ * as a PDF: a header, then blocks of rows. A row has a label and a value,
+ * with either a cell per day or a ratio shown as a bar.
+ *
+ * @phpstan-type Row array{label: string, value: string, cells?: list<string>, ratio?: float}
+ * @phpstan-type Block array{heading: string, columns?: list<string>, rows: list<Row>}
+ * @phpstan-type Page array{app: string, heading: string, summary: string, percent: string, blocks: list<Block>, footer: string}
  */
 class ReportExporter
 {
@@ -21,82 +31,94 @@ class ReportExporter
         private MonthReportService $months,
     ) {}
 
-    public function week(CarbonInterface $date): string
+    /**
+     * @return Page
+     */
+    public function week(CarbonInterface $date): array
     {
         $report = $this->weeks->forWeek($date);
-        $lines = [
+        $columns = array_map(fn (WeekDay $day): string => DateText::shortWeekday($day->date), $report->days);
+
+        return $this->page(
             __('settings.reports.week_heading', ['range' => DateText::range($report->start, $report->end())]),
-            __('settings.reports.score', ['percent' => BanglaNumber::percent($report->ratio()), 'fraction' => BanglaNumber::fraction($report->done, $report->due)]),
-            '',
-        ];
-
-        foreach ($report->sections as $section) {
-            $lines = [...$lines, ...$this->sectionLines($section)];
-        }
-
-        return $this->finish($lines);
+            __('settings.reports.score', ['fraction' => BanglaNumber::fraction($report->done, $report->due)]),
+            $report->ratio(),
+            array_map(fn (WeekSection $section): array => [
+                'heading' => $section->category->label(),
+                'columns' => $columns,
+                'rows' => array_map($this->weekRow(...), $section->rows),
+            ], $report->sections),
+        );
     }
 
-    public function month(CarbonInterface $date): string
+    /**
+     * @return Page
+     */
+    public function month(CarbonInterface $date): array
     {
         $report = $this->months->forMonth($date);
-        $lines = [
-            __('settings.reports.month_heading', ['month' => DateText::month($report->month)]),
-            __('settings.reports.score', ['percent' => BanglaNumber::percent($report->ratio()), 'fraction' => BanglaNumber::fraction($report->done, $report->due)]),
-            __('settings.reports.full_days', ['days' => BanglaNumber::digits($report->fullDays)]),
-            '',
-            __('settings.reports.weeks'),
+        $blocks = [
+            ['heading' => __('settings.reports.weeks'), 'rows' => array_map(fn (WeekReport $week): array => [
+                'label' => DateText::range($week->start, $week->end()),
+                'value' => BanglaNumber::percent($week->ratio()),
+                'ratio' => $week->ratio(),
+            ], $report->weeks)],
+            ['heading' => __('settings.reports.highlights'), 'rows' => array_values(array_filter([
+                $this->scoreRow('consistent', $report->mostConsistent),
+                $this->scoreRow('weakest', $report->weakest),
+            ]))],
+            ['heading' => __('settings.reports.streaks'), 'rows' => array_map(fn (ItemStreak $streak): array => [
+                'label' => $streak->item->name,
+                'value' => __('settings.reports.streak_days', ['days' => BanglaNumber::digits($streak->streak->current)]),
+            ], $report->streaks)],
         ];
 
-        foreach ($report->weeks as $week) {
-            /** @var WeekReport $week */
-            $lines[] = '◆ '.DateText::range($week->start, $week->end()).': '.BanglaNumber::percent($week->ratio());
-        }
-
-        if ($report->mostConsistent !== null) {
-            $lines[] = '';
-            $lines[] = __('settings.reports.consistent', ['name' => $report->mostConsistent->item->name, 'percent' => BanglaNumber::percent($report->mostConsistent->ratio())]);
-        }
-        if ($report->weakest !== null) {
-            $lines[] = __('settings.reports.weakest', ['name' => $report->weakest->item->name, 'percent' => BanglaNumber::percent($report->weakest->ratio())]);
-        }
-
-        if ($report->streaks !== []) {
-            $lines[] = '';
-            $lines[] = __('settings.reports.streaks');
-            foreach ($report->streaks as $streak) {
-                /** @var ItemStreak $streak */
-                $lines[] = '◆ '.__('settings.reports.streak', ['name' => $streak->item->name, 'days' => BanglaNumber::digits($streak->streak->current)]);
-            }
-        }
-
-        return $this->finish($lines);
+        return $this->page(
+            __('settings.reports.month_heading', ['month' => DateText::month($report->month)]),
+            __('settings.reports.score', ['fraction' => BanglaNumber::fraction($report->done, $report->due)])
+                .' · '.__('settings.reports.full_days', ['days' => BanglaNumber::digits($report->fullDays)]),
+            $report->ratio(),
+            array_values(array_filter($blocks, fn (array $block): bool => $block['rows'] !== [])),
+        );
     }
 
     /**
-     * @return list<string>
+     * @return Row
      */
-    private function sectionLines(WeekSection $section): array
+    private function weekRow(WeekRow $row): array
     {
-        $lines = ['◆ '.$section->category->label()];
-
-        foreach ($section->rows as $row) {
-            /** @var WeekRow $row */
-            $lines[] = '   '.$row->item->name.' — '.BanglaNumber::fraction($row->done, $row->due);
-        }
-        $lines[] = '';
-
-        return $lines;
+        return [
+            'label' => $row->item->name,
+            'value' => BanglaNumber::fraction($row->done, $row->due),
+            'cells' => array_values(array_map(fn (WeekCell $cell): string => $cell->value, $row->cells)),
+        ];
     }
 
     /**
-     * @param  list<string>  $lines
+     * @return Row|null
      */
-    private function finish(array $lines): string
+    private function scoreRow(string $text, ?ItemScore $score): ?array
     {
-        $lines[] = '';
-        $lines[] = '— '.__('app.name');
+        return $score === null ? null : [
+            'label' => __("settings.reports.{$text}", ['name' => $score->item->name]),
+            'value' => BanglaNumber::percent($score->ratio()),
+            'ratio' => $score->ratio(),
+        ];
+    }
 
-        return implode("\n", $lines);
+    /**
+     * @param  list<Block>  $blocks
+     * @return Page
+     */
+    private function page(string $heading, string $summary, float $ratio, array $blocks): array
+    {
+        return [
+            'app' => __('app.name'),
+            'heading' => $heading,
+            'summary' => $summary,
+            'percent' => BanglaNumber::percent($ratio),
+            'blocks' => $blocks,
+            'footer' => __('app.name').' · '.DateText::long(CarbonImmutable::instance(Date::now())),
+        ];
     }
 }
