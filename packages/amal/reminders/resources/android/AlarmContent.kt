@@ -56,10 +56,10 @@ class AlarmContent(private val labels: JSONObject, val item: JSONObject) {
 
 /** The app's bundled fonts (resources/fonts → assets/fonts), with system fallbacks. */
 class AlarmFonts(context: Context) {
-    val regular: Typeface = load(context, "HindSiliguri-Regular", Typeface.DEFAULT)
-    val medium: Typeface = load(context, "HindSiliguri-Medium", Typeface.DEFAULT)
-    val semiBold: Typeface = load(context, "HindSiliguri-SemiBold", Typeface.DEFAULT_BOLD)
-    val bold: Typeface = load(context, "HindSiliguri-Bold", Typeface.DEFAULT_BOLD)
+    val regular: Typeface = load(context, "BalooDa2-Regular", Typeface.DEFAULT)
+    val medium: Typeface = load(context, "BalooDa2-Medium", Typeface.DEFAULT)
+    val semiBold: Typeface = load(context, "BalooDa2-SemiBold", Typeface.DEFAULT_BOLD)
+    val bold: Typeface = load(context, "BalooDa2-Bold", Typeface.DEFAULT_BOLD)
     val arabic: Typeface = load(context, "Amiri-Regular", Typeface.SERIF)
 
     private fun load(context: Context, name: String, fallback: Typeface): Typeface =

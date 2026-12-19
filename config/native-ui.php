@@ -150,9 +150,9 @@ return [
     | font-medium / font-semibold / font-bold pick the sibling weight files.
     */
     'fonts' => [
-        'default' => 'HindSiliguri-Regular',
-        'bangla' => 'HindSiliguri-Regular',
-        'bangla-bold' => 'HindSiliguri-Bold',
+        'default' => 'BalooDa2-Regular',
+        'bangla' => 'BalooDa2-Regular',
+        'bangla-bold' => 'BalooDa2-Bold',
         'arabic' => 'Amiri-Regular',
         'arabic-bold' => 'Amiri-Bold',
     ],

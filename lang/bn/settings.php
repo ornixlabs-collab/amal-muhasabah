@@ -80,6 +80,6 @@ return [
         'credit_icons' => 'আইকন: Lucide (ISC লাইসেন্স)',
         'credit_prayer' => 'নামাজের সময়: islamic-network/prayer-times (ফোনেই হিসাব)',
         'credit_hijri' => 'হিজরি তারিখ: উম্মুল কুরা ক্যালেন্ডার (islamic-network/calendar)',
-        'credit_fonts' => 'ফন্ট: Hind Siliguri, Amiri (SIL Open Font License)',
+        'credit_fonts' => 'ফন্ট: Baloo Da 2, Amiri (SIL Open Font License)',
     ],
 ];

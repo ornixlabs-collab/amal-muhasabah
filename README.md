@@ -67,7 +67,7 @@ The Quran verses, hadiths and translations have not yet been reviewed by a schol
 | Azan page photos | rawpixel ([Fajr](https://www.rawpixel.com/image/5918168), [Dhuhr](https://www.rawpixel.com/image/5952060), [Isha](https://www.rawpixel.com/image/5923671)), StockSnap (Asr), Rubel Miah on WordPress.org (Maghrib); all listed as CC0, cropped and adjusted |
 | Prayer times, Hijri dates | [islamic-network](https://github.com/islamic-network) |
 | Icons | [Lucide](https://lucide.dev), ISC |
-| Fonts | Hind Siliguri and Amiri, SIL Open Font License |
+| Fonts | Baloo Da 2 and Amiri, SIL Open Font License |
 
 ### Licence
 
