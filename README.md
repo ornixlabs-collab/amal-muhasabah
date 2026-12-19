@@ -34,7 +34,7 @@ Laravel 13 and [NativePHP Mobile](https://nativephp.com) 4, with native Android 
 
 ### Build it yourself
 
-You need PHP 8.4, Composer, the Android SDK and a phone running Android 13 or newer.
+You need PHP 8.4, Composer, ffmpeg, the Android SDK and a phone running Android 13 or newer.
 
 ```sh
 git clone https://github.com/Minhazul-Islam18/amal-muhasabah.git
@@ -45,7 +45,7 @@ Add the azan audio **before** installing. The recordings used in the author's ow
 
 ```sh
 cd packages/amal/reminders/resources/sounds
-cp amal_adhan_cc0.ogg amal_adhan.mp3
+ffmpeg -i amal_adhan_cc0.ogg amal_adhan.mp3
 cp amal_adhan_cc0.ogg amal_adhan_fajr.ogg
 cd -
 ```
