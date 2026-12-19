@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amal_w_prayer_description">পরের নামাজ, বাকি সময় আর দিনের পাঁচ ওয়াক্ত</string>
+    <string name="amal_w_strip_description">এক লাইনে: পরের নামাজ, বাকি সময় আর আজকের আমল</string>
+    <string name="amal_w_empty">নামাজের সময় আসছে</string>
+</resources>

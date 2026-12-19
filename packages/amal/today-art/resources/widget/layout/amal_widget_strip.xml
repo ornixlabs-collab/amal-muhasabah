@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/amal_w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/amal_w_background_strip" android:clipToOutline="true">
+    <LinearLayout android:id="@+id/amal_w_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="48dp">
+        <FrameLayout android:layout_width="34dp" android:layout_height="34dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/amal_w_node_now" />
+            <ImageView android:id="@+id/amal_w_icon" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+            <TextView android:id="@+id/amal_w_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/amal_w_ink" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal">
+                <TextView android:id="@+id/amal_w_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/amal_w_muted" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+                <TextView android:id="@+id/amal_w_hijri" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="12sp" android:textColor="@color/amal_w_sub" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="72dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:orientation="vertical" android:gravity="end">
+            <ProgressBar android:id="@+id/amal_w_progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progressDrawable="@drawable/amal_w_progress" />
+            <TextView android:id="@+id/amal_w_amal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/amal_w_ink" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+        </LinearLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/amal_w_sky" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="top|end" android:layout_marginTop="10dp" android:layout_marginEnd="14dp" android:src="@drawable/amal_w_sun" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/amal_w_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/amal_w_empty" android:textSize="15sp" android:textColor="@color/amal_w_ink" android:visibility="gone" />
+</FrameLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="48dp" android:viewportWidth="120" android:viewportHeight="48">
+    <path android:pathData="M50 48V30h4c0 -10 8 -16 16 -20c8 4 16 10 16 20h4v18z" android:fillColor="@color/amal_w_mosque" />
+    <path android:pathData="M34 48V16l2 -4l2 4v32z" android:fillColor="@color/amal_w_mosque" />
+    <path android:pathData="M102 48V16l2 -4l2 4v32z" android:fillColor="@color/amal_w_mosque" />
+    <path android:pathData="M40 48V37c0 -5 3 -8 7 -8s7 3 7 8v11z" android:fillColor="@color/amal_w_mosque" />
+    <path android:pathData="M86 48V37c0 -5 3 -8 7 -8s7 3 7 8v11z" android:fillColor="@color/amal_w_mosque" />
+    <path android:pathData="M69.4 3h1.2v7h-1.2z" android:fillColor="@color/amal_w_mosque" />
+</vector>

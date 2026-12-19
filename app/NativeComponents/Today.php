@@ -13,6 +13,7 @@ use App\Services\ChecklistService;
 use App\Services\DayText;
 use App\Services\DayTimeline;
 use App\Services\HijriCalendar;
+use App\Services\HomeWidget;
 use App\Services\PrayerTimeService;
 use App\Services\ReminderInbox;
 use App\Services\ReminderScheduler;
@@ -365,9 +366,12 @@ class Today extends NativeComponent
         $after = $checklist->forDate($day);
         $isComplete = $scoring->forGroups($after)->isComplete();
 
-        // The nightly muhasabah reminder rings only while amal are left today.
+        // The nightly muhasabah reminder rings only while amal are left today
+        // (a sync refreshes the home-screen widgets too).
         if ($this->isShowingToday() && $wasComplete !== $isComplete) {
             app(ReminderScheduler::class)->sync();
+        } elseif ($this->isShowingToday()) {
+            app(HomeWidget::class)->push();
         }
 
         if (! $wasComplete && $isComplete && $this->shouldCelebrate()) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amal_w_prayer_description">Next prayer, its countdown and the day\'s five prayers</string>
+    <string name="amal_w_strip_description">One line: next prayer, time left and today\'s amal</string>
+    <string name="amal_w_empty">Loading prayer times</string>
+</resources>

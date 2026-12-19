@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:angle="270" android:startColor="@color/amal_w_bg_top" android:endColor="@color/amal_w_bg_bottom" /><corners android:radius="22dp" /></shape></item>
+    <item><bitmap android:src="@drawable/amal_w_pattern" android:tileMode="repeat" /></item>
+    <item android:gravity="top|end" android:width="140dp" android:height="140dp" android:top="-50dp" android:right="-40dp"><shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="50%" android:startColor="@color/amal_w_glow" android:endColor="#00000000" /></shape></item>
+</layer-list>

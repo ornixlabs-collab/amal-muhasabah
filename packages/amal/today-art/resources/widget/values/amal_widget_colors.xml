@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="amal_w_bg_top">#FFF9EA</color>
+    <color name="amal_w_bg_bottom">#F2DFAE</color>
+    <color name="amal_w_ink">#0B4234</color>
+    <color name="amal_w_sub">#6B5420</color>
+    <color name="amal_w_muted">#5E6A63</color>
+    <color name="amal_w_gold">#B8913A</color>
+    <color name="amal_w_line">#E2CF9F</color>
+    <color name="amal_w_chip">#FFFDF7</color>
+    <color name="amal_w_done_ink">#FFFDF7</color>
+    <color name="amal_w_future">#A8986E</color>
+    <color name="amal_w_mosque">#E7CF92</color>
+    <color name="amal_w_glow">#66F4D27A</color>
+    <color name="amal_w_sun">#F2CF72</color>
+    <color name="amal_w_star">#00FFFFFF</color>
+</resources>

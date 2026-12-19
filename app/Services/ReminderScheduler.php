@@ -27,6 +27,8 @@ class ReminderScheduler
             $planned = $this->planner->plan($now ?? CarbonImmutable::instance(Date::now()));
 
             Reminders::sync(array_map(fn (PlannedReminder $item): array => $item->toArray(), $planned), self::labels());
+            // Times, location or language may have changed: the widgets follow.
+            app(HomeWidget::class)->push();
 
             return count($planned);
         } catch (Throwable $exception) {

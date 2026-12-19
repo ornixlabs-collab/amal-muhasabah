@@ -1,7 +1,7 @@
 {
     "name": "amal/today-art",
     "version": "1.0.0",
-    "description": "Draws the parts of the Today page that plain elements cannot: the sky with its sun and moon, the star, rings, bars and ticks.",
+    "description": "Draws the parts of the Today page that plain elements cannot (sky, star, rings, bars, ticks) and the two home-screen widgets.",
     "namespace": "TodayArt",
     "keywords": [
         "canvas",
@@ -15,7 +15,13 @@
     "platforms": [
         "android"
     ],
-    "bridge_functions": [],
+    "bridge_functions": [
+        {
+            "name": "TodayArt.UpdateWidgets",
+            "android": "com.amal.plugins.today_art.WidgetFunctions.UpdateWidgets",
+            "description": "Keep the data for the home-screen widgets and redraw them"
+        }
+    ],
     "android": {
         "min_version": 26,
         "permissions": [],
@@ -25,11 +31,89 @@
         },
         "activities": [],
         "services": [],
-        "receivers": [],
+        "receivers": [
+            {
+                "name": "com.amal.plugins.today_art.PrayerWidget",
+                "exported": false,
+                "intent_filters": [
+                    {
+                        "action": [
+                            "android.appwidget.action.APPWIDGET_UPDATE"
+                        ]
+                    }
+                ],
+                "meta_data": [
+                    {
+                        "name": "android.appwidget.provider",
+                        "resource": "@xml/amal_widget_prayer_info"
+                    }
+                ]
+            },
+            {
+                "name": "com.amal.plugins.today_art.StripWidget",
+                "exported": false,
+                "intent_filters": [
+                    {
+                        "action": [
+                            "android.appwidget.action.APPWIDGET_UPDATE"
+                        ]
+                    }
+                ],
+                "meta_data": [
+                    {
+                        "name": "android.appwidget.provider",
+                        "resource": "@xml/amal_widget_strip_info"
+                    }
+                ]
+            }
+        ],
         "providers": []
     },
     "assets": {
-        "android": []
+        "android": {
+            "widget/drawable-night-nodpi/amal_w_pattern.png": "res/drawable-night-nodpi/amal_w_pattern.png",
+            "widget/drawable-night/amal_w_background.xml": "res/drawable-night/amal_w_background.xml",
+            "widget/drawable-night/amal_w_background_strip.xml": "res/drawable-night/amal_w_background_strip.xml",
+            "widget/drawable-nodpi/amal_w_pattern.png": "res/drawable-nodpi/amal_w_pattern.png",
+            "widget/drawable/amal_w_background.xml": "res/drawable/amal_w_background.xml",
+            "widget/drawable/amal_w_background_strip.xml": "res/drawable/amal_w_background_strip.xml",
+            "widget/drawable/amal_w_crescent.xml": "res/drawable/amal_w_crescent.xml",
+            "widget/drawable/amal_w_icon_asr_done.xml": "res/drawable/amal_w_icon_asr_done.xml",
+            "widget/drawable/amal_w_icon_asr_future.xml": "res/drawable/amal_w_icon_asr_future.xml",
+            "widget/drawable/amal_w_icon_asr_now.xml": "res/drawable/amal_w_icon_asr_now.xml",
+            "widget/drawable/amal_w_icon_dhuhr_done.xml": "res/drawable/amal_w_icon_dhuhr_done.xml",
+            "widget/drawable/amal_w_icon_dhuhr_future.xml": "res/drawable/amal_w_icon_dhuhr_future.xml",
+            "widget/drawable/amal_w_icon_dhuhr_now.xml": "res/drawable/amal_w_icon_dhuhr_now.xml",
+            "widget/drawable/amal_w_icon_fajr_done.xml": "res/drawable/amal_w_icon_fajr_done.xml",
+            "widget/drawable/amal_w_icon_fajr_future.xml": "res/drawable/amal_w_icon_fajr_future.xml",
+            "widget/drawable/amal_w_icon_fajr_now.xml": "res/drawable/amal_w_icon_fajr_now.xml",
+            "widget/drawable/amal_w_icon_isha_done.xml": "res/drawable/amal_w_icon_isha_done.xml",
+            "widget/drawable/amal_w_icon_isha_future.xml": "res/drawable/amal_w_icon_isha_future.xml",
+            "widget/drawable/amal_w_icon_isha_now.xml": "res/drawable/amal_w_icon_isha_now.xml",
+            "widget/drawable/amal_w_icon_maghrib_done.xml": "res/drawable/amal_w_icon_maghrib_done.xml",
+            "widget/drawable/amal_w_icon_maghrib_future.xml": "res/drawable/amal_w_icon_maghrib_future.xml",
+            "widget/drawable/amal_w_icon_maghrib_now.xml": "res/drawable/amal_w_icon_maghrib_now.xml",
+            "widget/drawable/amal_w_moon.xml": "res/drawable/amal_w_moon.xml",
+            "widget/drawable/amal_w_mosque.xml": "res/drawable/amal_w_mosque.xml",
+            "widget/drawable/amal_w_node_done.xml": "res/drawable/amal_w_node_done.xml",
+            "widget/drawable/amal_w_node_future.xml": "res/drawable/amal_w_node_future.xml",
+            "widget/drawable/amal_w_node_now.xml": "res/drawable/amal_w_node_now.xml",
+            "widget/drawable/amal_w_progress.xml": "res/drawable/amal_w_progress.xml",
+            "widget/drawable/amal_w_segment_done.xml": "res/drawable/amal_w_segment_done.xml",
+            "widget/drawable/amal_w_segment_todo.xml": "res/drawable/amal_w_segment_todo.xml",
+            "widget/drawable/amal_w_stars.xml": "res/drawable/amal_w_stars.xml",
+            "widget/drawable/amal_w_sun.xml": "res/drawable/amal_w_sun.xml",
+            "widget/drawable/amal_w_tick.xml": "res/drawable/amal_w_tick.xml",
+            "widget/drawable/amal_w_tick_mark.xml": "res/drawable/amal_w_tick_mark.xml",
+            "widget/layout/amal_widget_prayer.xml": "res/layout/amal_widget_prayer.xml",
+            "widget/layout/amal_widget_strip.xml": "res/layout/amal_widget_strip.xml",
+            "widget/values-bn/amal_widget_strings.xml": "res/values-bn/amal_widget_strings.xml",
+            "widget/values-night/amal_widget_colors.xml": "res/values-night/amal_widget_colors.xml",
+            "widget/values/amal_widget_colors.xml": "res/values/amal_widget_colors.xml",
+            "widget/values/amal_widget_strings.xml": "res/values/amal_widget_strings.xml",
+            "widget/xml/amal_widget_prayer_info.xml": "res/xml/amal_widget_prayer_info.xml",
+            "widget/xml/amal_widget_strip_info.xml": "res/xml/amal_widget_strip_info.xml"
+        }
     },
     "secrets": [],
     "events": [],
