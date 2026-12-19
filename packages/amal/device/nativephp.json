@@ -1,7 +1,7 @@
 {
     "name": "amal/device",
     "version": "1.0.0",
-    "description": "One-shot approximate location (for prayer times), a document picker and 'save as' (for backups), and PDF sharing (for reports).",
+    "description": "One-shot location with its place name (for prayer times), a document picker and 'save as' (for backups), and PDF sharing (for reports).",
     "namespace": "AmalDevice",
     "keywords": [
         "location",
@@ -19,7 +19,12 @@
         {
             "name": "AmalDevice.Locate",
             "android": "com.amal.plugins.device.DeviceFunctions.Locate",
-            "description": "Ask for location permission if needed, then report one approximate fix as LocationFound or LocationFailed"
+            "description": "Ask for location permission and to turn location on if needed, then report one fix with its place name as LocationFound or LocationFailed"
+        },
+        {
+            "name": "AmalDevice.OpenLocationSettings",
+            "android": "com.amal.plugins.device.DeviceFunctions.OpenLocationSettings",
+            "description": "Open the phone's location switch, or this app's permission page"
         },
         {
             "name": "AmalDevice.PickFile",
@@ -40,11 +45,14 @@
     "android": {
         "min_version": 26,
         "permissions": [
-            "android.permission.ACCESS_COARSE_LOCATION"
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.ACCESS_FINE_LOCATION"
         ],
         "repositories": [],
         "dependencies": {
-            "implementation": []
+            "implementation": [
+                "com.google.android.gms:play-services-location:21.0.1"
+            ]
         },
         "activities": [],
         "services": [],

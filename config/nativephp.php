@@ -402,6 +402,7 @@ return [
         'watch_paths' => [
             'app',
             'resources',
+            'lang',
             'routes',
             'config',
             'public',

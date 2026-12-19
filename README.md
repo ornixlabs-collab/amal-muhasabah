@@ -24,7 +24,7 @@ An Android app for keeping track of daily deeds (amal) and looking back on them 
 - **Today:** a list of prayers, Quran, dhikr, knowledge and self-purification. Tick a deed or count it like a tasbih, and edit the list to suit you.
 - **Weekly muhasabah:** a score for the week and a journal for your own reflection.
 - **Monthly review, goals and achievements:** consistency, streaks and milestones.
-- **Prayer times and Hijri dates:** by district or GPS, calculated on the phone.
+- **Prayer times and Hijri dates:** by district or GPS, calculated on the phone. With GPS, the name of the place is looked up online through Android's address service (Google).
 - **Reminders and azan:** a full-screen page at each prayer time, followed by the dua after the azan.
 - **Tahajjud alarm:** three designs, with verses and hadiths.
 - **PDF reports:** share a week or a month as a PDF.

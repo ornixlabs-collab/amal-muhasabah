@@ -1,5 +1,6 @@
 <?php
 
+use Amal\Device\Events\LocationFound;
 use Amal\Reminders\Reminders;
 use App\Models\AmalItem;
 use App\Models\DailyLog;
@@ -7,6 +8,7 @@ use App\Models\Reminder;
 use App\Models\Setting;
 use App\Services\ReminderInbox;
 use App\Services\ReminderScheduler;
+use App\Support\Prayer\PrayerLocation;
 use Carbon\CarbonImmutable;
 use Native\Mobile\Testing\Native;
 
@@ -122,13 +124,62 @@ it('changes district, method and school, and re-plans the reminders', function (
         ->and($this->reminders->syncCount())->toBe($before + 3);
 });
 
-it('saves a GPS fix from the device', function () {
+const MIRPUR = [
+    'bn' => ['name' => 'মিরপুর, ঢাকা', 'address' => 'রোড ১০, মিরপুর, ঢাকা ১২১৬'],
+    'en' => ['name' => 'Mirpur, Dhaka', 'address' => 'Road 10, Mirpur, Dhaka 1216'],
+];
+
+it('saves the place GPS found only after the user confirms it', function () {
     $screen = Native::visit('/prayer')->wait(0.2);
+    $before = $this->reminders->syncCount();
 
-    $screen->call('locationFound', 23.7, 90.4)->assertSee('জিপিএস অবস্থান সংরক্ষিত হয়েছে');
-    expect(Setting::get('prayer_location'))->toMatchArray(['source' => 'gps', 'lat' => 23.7]);
+    $screen->emitNative(LocationFound::class, ['latitude' => 23.80691, 'longitude' => 90.36873, 'accuracy' => 18.4, 'places' => MIRPUR])
+        ->assertSet('confirmingLocation', true)
+        ->assertSee('মিরপুর, ঢাকা')
+        ->assertSee('রোড ১০, মিরপুর, ঢাকা ১২১৬')
+        ->assertSee('২৩.৮০৬৯১, ৯০.৩৬৮৭৩ · প্রায় ১৮ মিটার পর্যন্ত সঠিক');
+    expect(Setting::get('prayer_location'))->toBeNull()
+        ->and($this->reminders->syncCount())->toBe($before);
 
-    $screen->call('locationFailed', 'denied')->assertSee('অবস্থান পাওয়া যায়নি');
+    $screen->tap('location-confirm-yes')
+        ->assertSet('confirmingLocation', false)
+        ->assertSee('জিপিএস অবস্থান সংরক্ষিত হয়েছে')
+        ->call('rejectLocation') // the sheet reports its own closing
+        ->assertSee('জিপিএস অবস্থান সংরক্ষিত হয়েছে');
+    expect(Setting::get('prayer_location'))->toMatchArray(['source' => 'gps', 'lat' => 23.8069, 'lng' => 90.3687])
+        ->and(PrayerLocation::label())->toBe('মিরপুর, ঢাকা')
+        ->and($this->reminders->syncCount())->toBe($before + 1);
+
+    app()->setLocale('en');
+    expect(PrayerLocation::label())->toBe('Mirpur, Dhaka');
+});
+
+it('keeps the location in use when the found one is refused', function () {
+    PrayerLocation::setDistrict('sylhet');
+
+    Native::visit('/prayer')->wait(0.2)
+        ->call('locationFound', 23.8069, 90.3687, 18.4, MIRPUR)
+        ->tap('location-reject')
+        ->assertSet('confirmingLocation', false)
+        ->call('confirmLocation');
+
+    expect(PrayerLocation::label())->toBe('সিলেট');
+});
+
+it('offers the nearest district when the place has no name offline', function () {
+    Native::visit('/prayer')->wait(0.2)
+        ->call('locationFound', 23.8069, 90.3687)
+        ->assertSee('ঢাকা (জিপিএস)')
+        ->assertAccessible()
+        ->tap('location-confirm-yes');
+
+    expect(PrayerLocation::label())->toBe('ঢাকা (জিপিএস)');
+});
+
+it('says when location may not be used', function () {
+    Native::visit('/prayer')->wait(0.2)
+        ->call('locationFailed', 'denied')
+        ->assertSee('এই অ্যাপের লোকেশন ব্যবহারের অনুমতি নেই');
 });
 
 it('moves the Hijri date by a day, within two days', function () {
@@ -283,4 +334,26 @@ it('hands the phone every text of the azan page', function () {
         ->and($azan['prayers']['isha'])->toMatchArray(['name' => 'ইশা', 'source' => 'সহীহ মুসলিম, ৬৫৬'])
         ->and($azan['dua']['source'])->toBe('সহীহ বুখারী, ৬১৪')
         ->and($azan['prayed'])->toBe('নামাজ আদায় করেছি');
+});
+
+it('says why there is no location and opens the setting that helps', function (string $reason, string $page) {
+    $bridge = Native::fakeBridge();
+
+    Native::visit('/prayer')->wait(0.2)
+        ->call('locationFailed', $reason)
+        ->assertSee(__("prayer.gps_{$reason}"))
+        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'prayer-gps-settings'
+            && ($node['props']['a11y_label'] ?? null) === __("prayer.gps_open_{$reason}"))
+        ->tap('prayer-gps-settings')
+        ->assertDontSee(__("prayer.gps_{$reason}"));
+
+    $bridge->assertCalled('AmalDevice.OpenLocationSettings', fn (array $params): bool => $params['page'] === $page);
+})->with([['off', 'location'], ['denied', 'app']]);
+
+it('offers no setting when the phone just found no location', function () {
+    Native::visit('/prayer')->wait(0.2)
+        ->call('locationFailed', 'none')
+        ->assertSee(__('prayer.gps_failed'))
+        ->assertDontSee(__('prayer.gps_open_off'))
+        ->assertDontSee(__('prayer.gps_open_denied'));
 });

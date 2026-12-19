@@ -14,6 +14,18 @@ class Device
         return $this->call('AmalDevice.Locate', []);
     }
 
+    /** Open the phone's location switch. */
+    public function openLocationSettings(): bool
+    {
+        return $this->call('AmalDevice.OpenLocationSettings', ['page' => 'location']);
+    }
+
+    /** Open this app's page in the phone's settings, where permissions are. */
+    public function openAppSettings(): bool
+    {
+        return $this->call('AmalDevice.OpenLocationSettings', ['page' => 'app']);
+    }
+
     /**
      * @param  list<string>  $mimeTypes
      */

@@ -54,8 +54,18 @@ it('keeps a GPS fix', function () {
     PrayerLocation::setCoordinates(22.35694, 91.78321);
 
     expect(PrayerLocation::current())->toMatchArray(['source' => 'gps', 'lat' => 22.3569, 'lng' => 91.7832])
-        ->and(PrayerLocation::label())->toBe('জিপিএস অবস্থান');
+        ->and(PrayerLocation::label())->toBe('চট্টগ্রাম (জিপিএস)');
 });
+
+it('names the district nearest to a GPS fix, or shows the coordinates far from all', function (float $lat, float $lng, string $label) {
+    PrayerLocation::setCoordinates($lat, $lng);
+
+    expect(PrayerLocation::label())->toBe($label);
+})->with([
+    'Mirpur' => [23.8069, 90.3687, 'ঢাকা (জিপিএস)'],
+    'Tongi, towards Gazipur' => [23.95, 90.41, 'গাজীপুর (জিপিএস)'],
+    'Makkah' => [21.4225, 39.8262, '২১.৪২, ৩৯.৮৩ (জিপিএস)'],
+]);
 
 it('finds the next prayer, rolling over to tomorrow after Isha', function () {
     $service = app(PrayerTimeService::class);
