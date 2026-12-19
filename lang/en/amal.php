@@ -44,6 +44,9 @@ return [
         'back_to_today' => 'Back to today',
         'past_day' => 'A past day',
         'clock' => 'The time is :time',
+        // English says AM or PM in the time itself, so the words stay empty.
+        'periods' => [0 => '', 4 => '', 6 => '', 12 => '', 15 => '', 18 => '', 20 => ''],
+        'minute_suffix' => '',
         'left' => 'Left for today',
         'left_count' => ':n amal',
         'left_past' => 'Left on that day',

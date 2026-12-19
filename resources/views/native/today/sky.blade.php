@@ -19,7 +19,7 @@
     </column>
     <column class="absolute top-[212] left-[0] w-full items-center gap-1">
         @if ($prayer)
-            @include('native.today.clock', ['class' => 'text-center text-[34px] leading-tight font-bold text-theme-on-header'])
+            @include('native.today.clock', ['class' => 'text-center text-[34px] leading-tight font-bold text-theme-on-header', 'tone' => 'text-lg text-theme-gold-light', 'align' => 'justify-center'])
             <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="items-center">
                 <text ref="prayer-next" class="text-center text-lg font-bold text-theme-gold-light">{{ __('prayer.next') }}: {{ __('prayer.names.'.$prayer['next']['name']) }} · {{ DateText::time($prayer['next']['at']) }}</text>
                 <text ref="prayer-countdown" class="text-sm text-theme-on-header">{{ $prayer['countdown'] }}</text>

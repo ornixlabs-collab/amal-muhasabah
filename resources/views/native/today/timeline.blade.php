@@ -14,7 +14,7 @@
             @php($left = $progress->total - $progress->done)
             @php($leftText = $left === 0 && $progress->total > 0 ? __('amal.today.all_done') : __('amal.today.left_count', ['n' => BanglaNumber::digits($left)]))
             @if ($prayer)
-                @include('native.today.clock', ['class' => 'text-[34px] leading-tight font-bold text-theme-on-header'])
+                @include('native.today.clock', ['class' => 'text-[34px] leading-tight font-bold text-theme-on-header', 'tone' => 'text-lg text-theme-gold-light'])
                 <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="w-full">
                     <row class="items-center gap-2">
                         <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="20" class="text-theme-gold-light" />

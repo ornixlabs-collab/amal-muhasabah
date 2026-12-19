@@ -44,6 +44,9 @@ return [
         'back_to_today' => 'আজকে ফিরুন',
         'past_day' => 'আগের দিনের হিসাব',
         'clock' => 'এখন সময় :time',
+        // The part of the day before the clock, by the hour it starts at.
+        'periods' => [0 => 'রাত', 4 => 'ভোর', 6 => 'সকাল', 12 => 'দুপুর', 15 => 'বিকেল', 18 => 'সন্ধ্যা', 20 => 'রাত'],
+        'minute_suffix' => 'মিনিট',
         'left' => 'আজ বাকি আছে',
         'left_count' => ':nটি আমল',
         'left_past' => 'এই দিনে বাকি ছিল',

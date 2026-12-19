@@ -24,7 +24,7 @@
         </column>
         @if ($prayer)
             <column class="flex-1 items-start gap-1">
-            @include('native.today.clock', ['class' => 'text-[34px] leading-tight font-bold text-theme-primary'])
+            @include('native.today.clock', ['class' => 'text-[28px] leading-tight font-bold text-theme-primary', 'tone' => 'text-[15px] text-theme-gold-ink'])
             <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.97" a11y-label="{{ $prayer['a11y'] }}" class="w-full gap-[2]">
                 <row class="items-center gap-2">
                     <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="18" class="text-theme-gold-ink" />

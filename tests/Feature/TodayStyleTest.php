@@ -8,6 +8,7 @@ use App\NativeComponents\Today;
 use App\Services\BackupService;
 use App\Services\HijriCalendar;
 use App\Support\AmalIcon;
+use App\Support\AppLocale;
 use App\Support\BanglaNumber;
 use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
@@ -248,6 +249,34 @@ it('shows the time now and redraws when the minute changes', function (string $s
         ->and($polls($screen)[0])->toBeGreaterThan(39_000)->toBeLessThanOrEqual(40_000);
 })->with('styles');
 
+it('says the part of the day before the clock and minutes after it', function (string $style, string $at, string $period) {
+    TodayStyle::set($style);
+    $this->travelTo(CarbonImmutable::parse("2026-12-22 {$at}", 'Asia/Dhaka'));
+
+    $tree = Native::visit('/')->tree();
+
+    expect(findNode($tree, 'today-clock-period')['props']['text'])->toBe($period)
+        ->and(findNode($tree, 'today-clock-suffix')['props']['text'])->toBe('মিনিট');
+})->with('styles')->with([
+    'just after midnight' => ['00:08', 'রাত'],
+    'before dawn ends' => ['05:10', 'ভোর'],
+    'morning' => ['10:05', 'সকাল'],
+    'midday' => ['13:30', 'দুপুর'],
+    'afternoon' => ['16:00', 'বিকেল'],
+    'dusk' => ['18:30', 'সন্ধ্যা'],
+    'night' => ['21:00', 'রাত'],
+]);
+
+it('keeps the English clock as hours with AM or PM', function () {
+    AppLocale::set('en');
+    $this->travelTo(CarbonImmutable::parse('2026-12-22 00:08', 'Asia/Dhaka'));
+
+    $tree = Native::visit('/')->tree();
+
+    expect(findNode($tree, 'today-clock')['props']['text'])->toBe('12:08 AM')
+        ->and(findNode($tree, 'today-clock-period'))->toBeNull();
+});
+
 it('shows no clock on a past day', function (string $style) {
     TodayStyle::set($style);
 
@@ -261,7 +290,9 @@ it('shows the hijri date under the location and the clock above the next prayer'
 
     expect(array_search('today-hijri', $refs))->toBe(array_search('today-location', $refs) + 2)
         ->and($refs)->not->toContain('today-date')
-        ->and(array_search('prayer-next', $refs))->toBe(array_search('today-clock', $refs) + 2);
+        // The clock's minutes word sits just after the time, then the next prayer.
+        ->and(array_search('today-clock-suffix', $refs))->toBe(array_search('today-clock', $refs) + 1)
+        ->and(array_search('prayer-next', $refs))->toBe(array_search('today-clock-suffix', $refs) + 2);
 })->with('styles');
 
 it('draws the moon of the hijri day with the night in words', function () {
