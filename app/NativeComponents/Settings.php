@@ -6,6 +6,7 @@ use Amal\Device\Events\FilePicked;
 use Amal\Device\Events\FileSaved;
 use Amal\Device\Facades\Device as AmalDevice;
 use Amal\Reminders\Facades\Reminders;
+use Amal\Splash\Facades\Splash;
 use App\Exceptions\BackupException;
 use App\Models\Reminder;
 use App\Services\BackupService;
@@ -19,6 +20,7 @@ use App\Support\Concerns\LoadsWithSkeleton;
 use App\Support\Prayer\PrayerLocation;
 use App\Support\Preferences;
 use App\Support\TabStyle;
+use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Log;
@@ -94,6 +96,18 @@ class Settings extends NativeComponent
     }
 
     /**
+     * @param  int  $index  position in TodayStyle::SUPPORTED
+     */
+    public function setTodayStyle(int $index): void
+    {
+        $style = TodayStyle::SUPPORTED[$index] ?? null;
+
+        if ($style !== null) {
+            TodayStyle::set($style);
+        }
+    }
+
+    /**
      * @param  int  $index  position in TabStyle::SUPPORTED
      */
     public function setTabStyle(int $index): void
@@ -155,6 +169,7 @@ class Settings extends NativeComponent
     public function setReduceMotion(bool $on): void
     {
         Preferences::setFlag('reduce_motion', $on);
+        Splash::keepStill($on);
     }
 
     /**
@@ -289,6 +304,8 @@ class Settings extends NativeComponent
             'languages' => AppLocale::SUPPORTED,
             'tabStyle' => TabStyle::current(),
             'tabStyles' => TabStyle::SUPPORTED,
+            'todayStyle' => TodayStyle::current(),
+            'todayStyles' => TodayStyle::SUPPORTED,
             'theme' => Preferences::theme(),
             'alarmStyle' => Preferences::alarmStyle(),
             'alarmStyles' => Preferences::ALARM_STYLES,
@@ -313,6 +330,7 @@ class Settings extends NativeComponent
     {
         AppLocale::apply();
         Preferences::apply();
+        Splash::keepStill(Preferences::flag('reduce_motion'));
         System::setAppearance(Preferences::theme());
         app(ReminderScheduler::class)->sync();
     }

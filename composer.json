@@ -39,6 +39,20 @@
                 "symlink": false
             }
         },
+        "splash": {
+            "type": "path",
+            "url": "packages/amal/splash",
+            "options": {
+                "symlink": false
+            }
+        },
+        "today-art": {
+            "type": "path",
+            "url": "packages/amal/today-art",
+            "options": {
+                "symlink": false
+            }
+        },
         "0": {
             "name": "nativephp-plugins",
             "type": "composer",
@@ -50,7 +64,9 @@
         "amal/device": "@dev",
         "amal/reminders": "@dev",
         "amal/soft-haptics": "@dev",
+        "amal/splash": "@dev",
         "amal/tab-bar": "@dev",
+        "amal/today-art": "@dev",
         "codypchristian/nativephp-lottie": "^0.2.5",
         "islamic-network/calendar": "^1.22",
         "islamic-network/prayer-times": "^1.0",

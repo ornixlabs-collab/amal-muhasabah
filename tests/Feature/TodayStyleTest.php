@@ -1,0 +1,234 @@
+<?php
+
+use App\Enums\AmalCategory;
+use App\Models\AmalItem;
+use App\Models\DailyLog;
+use App\Models\Setting;
+use App\NativeComponents\Today;
+use App\Services\BackupService;
+use App\Support\AmalIcon;
+use App\Support\TodayStyle;
+use Carbon\CarbonImmutable;
+use Native\Mobile\Icon\Svg\SvgParser;
+use Native\Mobile\Testing\Native;
+
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-22 10:00', 'Asia/Dhaka'));
+});
+
+dataset('styles', TodayStyle::SUPPORTED);
+
+function seeded(string $key): AmalItem
+{
+    return AmalItem::query()->where('key', $key)->firstOrFail();
+}
+
+/** Refs of every node below (and including) the given one. */
+function refsIn(?array $node): array
+{
+    return array_merge(
+        array_filter([$node['ref'] ?? null]),
+        ...array_map(refsIn(...), $node['children'] ?? []),
+    );
+}
+
+it('starts with the arc and falls back to it for an unknown saved style', function () {
+    expect(TodayStyle::current())->toBe(TodayStyle::ARC);
+
+    Setting::put(TodayStyle::SETTING, 'sideways');
+    expect(TodayStyle::current())->toBe(TodayStyle::ARC);
+});
+
+it('lets the user pick the look in settings', function () {
+    Native::visit('/settings')
+        ->assertSee(__('app.today_style_hints.arc'))
+        ->tap('today-style-star')
+        ->assertSee(__('app.today_style_hints.star'))
+        ->call('setTodayStyle', 9);
+
+    expect(TodayStyle::current())->toBe(TodayStyle::STAR);
+});
+
+it('keeps the look a choice of this phone, out of a restored backup', function () {
+    $device = (new ReflectionClass(BackupService::class))->getConstant('DEVICE_SETTINGS');
+
+    expect($device)->toContain(TodayStyle::SETTING);
+});
+
+it('draws an accessible page for today and for a past day', function (string $style) {
+    TodayStyle::set($style);
+
+    $screen = Native::test(Today::class);
+    $screen->assertAccessible();
+    $screen->tap('day-previous')->assertSee(__('amal.today.back_to_today'))->assertAccessible();
+    $screen->tap('day-today')->assertDontSee(__('amal.today.back_to_today'));
+})->with('styles');
+
+it('draws an accessible page when the list is empty', function (string $style) {
+    AmalItem::query()->delete();
+    TodayStyle::set($style);
+
+    Native::test(Today::class)->assertSee(__('amal.today.nothing_due'))->assertAccessible();
+})->with('styles');
+
+it('never uses one ref twice', function (string $style) {
+    TodayStyle::set($style);
+
+    $screen = Native::visit('/')->tap('amal-'.seeded('fajr')->id);
+    $refs = array_values(refsIn($screen->tree()));
+
+    expect(array_keys(array_filter(array_count_values($refs), fn (int $count): bool => $count > 1)))->toBe([]);
+})->with('styles');
+
+it('ticks a prayer and undoes it', function (string $style) {
+    TodayStyle::set($style);
+    $fajr = seeded('fajr');
+    $done = fn (): bool => DailyLog::where('amal_item_id', $fajr->id)->where('done', true)->exists();
+
+    $screen = Native::visit('/')->tap("amal-{$fajr->id}");
+    expect($done())->toBeTrue();
+
+    $screen->tap("amal-{$fajr->id}");
+    expect($done())->toBeFalse();
+})->with('styles');
+
+it('shows a skeleton in the chosen look', function (string $style, string $element) {
+    TodayStyle::set($style);
+    $bridge = Native::fakeBridge();
+
+    Native::visit('/');
+
+    expect(json_encode($bridge->publishes[0]))->toContain('"skeleton"')->toContain($element);
+})->with([
+    [TodayStyle::ARC, 'amal_sky'],
+    [TodayStyle::TIMELINE, 'amal_status_bar'],
+    [TodayStyle::STAR, 'amal_star'],
+]);
+
+it('keeps the drawings still when motion is reduced', function () {
+    $moving = fn (): bool => findNodeOfType(Native::visit('/')->tree(), 'amal_sky')['props']['moving'];
+
+    expect($moving())->toBeTrue();
+    config(['amal.motion.reduce_motion' => true]);
+    expect($moving())->toBeFalse();
+});
+
+function findNodeOfType(array $node, string $type): ?array
+{
+    if ($node['type'] === $type) {
+        return $node;
+    }
+
+    foreach ($node['children'] ?? [] as $child) {
+        if ($found = findNodeOfType($child, $type)) {
+            return $found;
+        }
+    }
+
+    return null;
+}
+
+it('shows no sun over a past day', function () {
+    $sky = fn ($screen): array => findNodeOfType($screen->tree(), 'amal_sky')['props'];
+
+    $screen = Native::visit('/');
+    expect($sky($screen))->toHaveKey('at');
+
+    $screen->tap('day-previous');
+    expect($sky($screen))->not->toHaveKey('at');
+});
+
+it('shows the time of a prayer taken off the list, without a tick', function () {
+    $asr = seeded('asr');
+    $asr->delete();
+
+    $refs = refsIn(Native::visit('/')->tree());
+
+    expect($refs)->toContain('prayer-time-asr')->not->toContain("amal-{$asr->id}");
+});
+
+it('gives the user\'s own fard amal a row under the five prayers', function () {
+    $own = AmalItem::factory()->create(['category' => AmalCategory::FardSalah, 'name' => 'জুমুআ']);
+
+    expect(refsIn(findNode(Native::visit('/')->tree(), 'salah-card')))->toContain("amal-row-{$own->id}");
+});
+
+it('puts every amal on the timeline exactly once', function () {
+    TodayStyle::set(TodayStyle::TIMELINE);
+    $own = AmalItem::factory()->create(['category' => AmalCategory::Dhikr]);
+
+    $tree = Native::visit('/')->tree();
+    $timeline = array_filter(refsIn($tree), fn (string $ref): bool => preg_match('/^amal-\d+$/', $ref) === 1);
+    TodayStyle::set(TodayStyle::ARC);
+    $arc = array_filter(refsIn(Native::visit('/')->tree()), fn (string $ref): bool => preg_match('/^amal-\d+$/', $ref) === 1);
+
+    expect(array_values($timeline))->toEqualCanonicalizing(array_values($arc))
+        ->and(refsIn(findNode($tree, 'block-any')))->toContain("amal-{$own->id}");
+});
+
+it('turns a finished amal on the timeline into a small chip', function () {
+    TodayStyle::set(TodayStyle::TIMELINE);
+    $asr = seeded('asr');
+
+    $screen = Native::visit('/');
+    expect(refsIn($screen->tree()))->toContain("amal-row-{$asr->id}");
+
+    $screen->tap("amal-{$asr->id}");
+    expect(refsIn($screen->tree()))->toContain("amal-{$asr->id}")->not->toContain("amal-row-{$asr->id}");
+});
+
+it('opens a category of the star look in a sheet and closes it on a day change', function () {
+    TodayStyle::set(TodayStyle::STAR);
+    $tilawah = seeded('tilawah');
+
+    Native::visit('/')
+        ->assertSet('sheetOpen', false)
+        ->tap('tile-quran')
+        ->assertSet('sheetOpen', true)
+        ->tap("amal-{$tilawah->id}")
+        ->assertSet('sheetOpen', true)
+        ->call('closeCategory')
+        ->assertSet('sheetOpen', false)
+        ->tap('tile-quran')
+        ->call('previousDay')
+        ->assertSet('sheetOpen', false)
+        ->call('openCategory', 99)
+        ->assertSet('sheetOpen', false);
+});
+
+it('ships every amal icon as a single-colour stroke svg', function () {
+    $ui = ['chevron-left', 'chevron-right', 'map-pin', 'plus', 'square-pen', 'check', 'clock', 'infinity', 'users-round', 'fingerprint'];
+
+    foreach ([...AmalIcon::all(), ...$ui] as $name) {
+        $path = resource_path("icons/{$name}.svg");
+        expect($path)->toBeFile()
+            ->and(file_get_contents($path))->toContain('stroke="currentColor"')
+            ->and(SvgParser::parse(file_get_contents($path), $path)->width())->toBe(24.0);
+    }
+});
+
+it('has an icon for every seeded amal', function () {
+    foreach (AmalItem::query()->whereNotNull('key')->get() as $item) {
+        expect(AmalIcon::forItem($item))->not->toBe(AmalIcon::forCategory($item->category), $item->key);
+    }
+});
+
+it('places each category icon under its bar by giving both the same width', function () {
+    $card = findNode(Native::visit('/')->tree(), 'progress-card');
+    $weights = array_map(
+        fn (string $part): float => (float) explode(':', $part)[0],
+        explode(';', findNode($card, 'progress-bars')['props']['parts']),
+    );
+    $icons = array_map(fn (array $node): float => (float) ($node['layout']['flex_grow'] ?? 0), end($card['children'])['children']);
+
+    expect($icons)->toBe($weights);
+});
+
+it('joins the prayers of the timeline with a line down to the next one', function () {
+    TodayStyle::set(TodayStyle::TIMELINE);
+
+    $bottom = findNode(Native::visit('/')->tree(), 'line-fajr')['layout']['position'][2] ?? null;
+
+    // The native side reads 0.0 as "not set"; -0.0 pins it to the bottom edge.
+    expect($bottom)->not->toBeNull()->and(fdiv(1, $bottom))->toBe(-INF);
+});

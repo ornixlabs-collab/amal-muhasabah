@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3659eb3111b9fa8a1b437fdb3eda8ff2",
+    "content-hash": "c0efd6b8452cd701652a1b88ab4e1385",
     "packages": [
         {
             "name": "amal/device",
@@ -118,6 +118,43 @@
             }
         },
         {
+            "name": "amal/splash",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/amal/splash",
+                "reference": "02ead309afc224d435d8d2f94e9073022dbeb3c0"
+            },
+            "require": {
+                "nativephp/mobile": "^4.9",
+                "php": "^8.2"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Amal\\Splash\\SplashServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Amal\\Splash\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Animated loading screen (dawn through a star lattice) for Amal Muhasabah.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
+        {
             "name": "amal/tab-bar",
             "version": "dev-main",
             "dist": {
@@ -149,6 +186,43 @@
                 "MIT"
             ],
             "description": "Native bottom bar styles (classic and floating pill) for Amal Muhasabah.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        },
+        {
+            "name": "amal/today-art",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/amal/today-art",
+                "reference": "590d1d099219018ea65c487d49b52a6497b80206"
+            },
+            "require": {
+                "nativephp/mobile": "^4.9",
+                "php": "^8.2"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Amal\\TodayArt\\TodayArtServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Amal\\TodayArt\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Drawn parts of the Today page (sky, star, rings, bars, ticks) for Amal Muhasabah.",
             "transport-options": {
                 "symlink": false,
                 "relative": true
@@ -11372,7 +11446,9 @@
         "amal/device": 20,
         "amal/reminders": 20,
         "amal/soft-haptics": 20,
-        "amal/tab-bar": 20
+        "amal/splash": 20,
+        "amal/tab-bar": 20,
+        "amal/today-art": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

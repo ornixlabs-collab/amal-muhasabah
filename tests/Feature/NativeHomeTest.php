@@ -1,21 +1,17 @@
 <?php
 
 use App\NativeComponents\Today;
+use App\Support\TodayStyle;
 use Illuminate\Support\Facades\Date;
 use Native\Mobile\Testing\Native;
 
 afterEach(fn () => Date::setTestNow());
 
-it('opens on the today screen with the mihrab header', function () {
-    expect(public_path('images/mihrab.png'))->toBeFile();
-
+it('opens on the today screen with the sky over the day', function () {
     Native::visit('/')
         ->assertScreen(Today::class)
         ->assertSee('আসসালামু আলাইকুম')
-        ->assertSee('আমল মুহাসাবাহ')
-        ->assertElement('image', fn (array $node): bool => ($node['ref'] ?? null) === 'mihrab-art'
-            && ($node['props']['src'] ?? null) === public_path('images/mihrab.png')
-            && ($node['props']['alt'] ?? null) === 'মিহরাব ও আট কোণা তারকার নকশা');
+        ->assertElement('amal_sky', fn (array $node): bool => isset($node['props']['nodes'], $node['props']['at']));
 });
 
 it('shows the gregorian date in bengali words and bengali digits', function () {
@@ -28,11 +24,12 @@ it('keeps the header emerald in both light and dark mode', function () {
     $light = config('native-ui.theme.light');
     $dark = config('native-ui.theme.dark');
 
+    TodayStyle::set(TodayStyle::TIMELINE);
+
     Native::visit('/')
-        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'mihrab-header'
+        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'today-header'
             && ($node['style']['bg_color'] ?? null) === $light['header']
-            && ($node['props']['dark_bg_color'] ?? null) === $dark['header']
-            && ($node['style']['border_color'] ?? null) === $light['gold']);
+            && ($node['props']['dark_bg_color'] ?? null) === $dark['header']);
 });
 
 it('uses the journal palette for the page and cards', function () {
@@ -44,7 +41,7 @@ it('uses the journal palette for the page and cards', function () {
         ->and(config('native-ui.theme.dark.background'))->toBe('#0A3A2E');
 
     Native::visit('/')
-        ->assertElement('row', fn (array $node): bool => ($node['ref'] ?? null) === 'progress-card'
+        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'progress-card'
             && ($node['style']['bg_color'] ?? null) === $light['surface']
             && ($node['style']['border_color'] ?? null) === $light['line']);
 });
@@ -69,7 +66,11 @@ it('ships light and dark splash screens at the required size', function () {
 });
 
 it('keeps the header below the status bar since today hides the nav bar', function () {
-    Native::visit('/')
-        ->assertElement('scroll_view', fn (array $node): bool => ($node['ref'] ?? null) === 'today-screen'
-            && ($node['layout']['safe_area'] ?? null) === 2); // 2 = top inset only
+    $hasTopInset = fn (array $node, string $ref): bool => ($node['ref'] ?? null) === $ref
+        && ($node['layout']['safe_area'] ?? null) === 2; // 2 = top inset only
+
+    Native::visit('/')->assertElement('column', fn (array $node): bool => $hasTopInset($node, 'today-top'));
+
+    TodayStyle::set(TodayStyle::STAR);
+    Native::visit('/')->assertElement('scroll_view', fn (array $node): bool => $hasTopInset($node, 'today-screen'));
 });

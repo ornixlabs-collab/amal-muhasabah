@@ -45,6 +45,7 @@ return [
     'settings' => [
         'language' => 'Language',
         'language_hint' => 'All text, numbers and dates in the app use this language.',
+        'today_style' => 'Today page',
         'tab_style' => 'Bottom bar',
         'tab_style_hint' => 'Choose how the navigation bar at the bottom looks.',
     ],
@@ -53,6 +54,18 @@ return [
     'tab_styles' => [
         'classic' => 'Classic',
         'pill' => 'Floating pill',
+    ],
+
+    'today_styles' => [
+        'arc' => 'Sky',
+        'timeline' => 'Timeline',
+        'star' => 'Star',
+    ],
+
+    'today_style_hints' => [
+        'arc' => 'The sun and moon on the path of the five prayers, with your amal by category below.',
+        'timeline' => 'From Fajr to Isha, with each amal under its time.',
+        'star' => 'A star that fills with golden light as you go; tap a tile to open its amal.',
     ],
 
     'languages' => [

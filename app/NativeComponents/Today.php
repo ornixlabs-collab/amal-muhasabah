@@ -2,26 +2,30 @@
 
 namespace App\NativeComponents;
 
+use Amal\Splash\Facades\Splash;
 use App\Data\ChecklistEntry;
 use App\Data\ChecklistGroup;
+use App\Enums\AmalCategory;
 use App\Models\AmalItem;
 use App\Services\AmalLogger;
 use App\Services\ChecklistService;
+use App\Services\DayTimeline;
 use App\Services\HijriCalendar;
 use App\Services\PrayerTimeService;
 use App\Services\ReminderInbox;
 use App\Services\ReminderScheduler;
 use App\Services\Scoring;
 use App\Support\AppTimezone;
-use App\Support\BeadRing;
+use App\Support\BanglaNumber;
 use App\Support\Concerns\LoadsWithSkeleton;
 use App\Support\DateText;
-use App\Support\Onboarding;
-use App\Support\Preferences;
 use App\Support\Haptic;
+use App\Support\Onboarding;
 use App\Support\Prayer\PrayerDay;
 use App\Support\Prayer\PrayerLocation;
-use App\Support\BanglaNumber;
+use App\Support\Prayer\SkyArc;
+use App\Support\Preferences;
+use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\View\View;
@@ -30,15 +34,15 @@ use Native\Mobile\Attributes\Lazy;
 use Native\Mobile\Attributes\On;
 use Native\Mobile\Edge\Layouts\Builders\NavBarOptions;
 use Native\Mobile\Edge\NativeComponent;
-use Native\Mobile\Facades\System;
 use Native\Mobile\Events\App\AppForegrounded;
 use Native\Mobile\Facades\Device;
+use Native\Mobile\Facades\System;
 use NativePHP\MediaPlayer\Facades\MediaPlayer;
 
 /**
- * Home tab: the day's checklist with its mihrab header, bead progress ring,
- * quick tasbih and per-category cards. Swipe or use the arrows to move
- * between days; future days are never shown.
+ * Home tab: the day's checklist in the look chosen in Settings (TodayStyle),
+ * with prayer times, progress and quick tasbih. Swipe or use the arrows to
+ * move between days; future days are never shown.
  */
 #[Lazy]
 class Today extends NativeComponent
@@ -58,6 +62,11 @@ class Today extends NativeComponent
     /** Day (Y-m-d) the completion celebration last played, so it plays once per day. */
     public ?string $celebratedOn = null;
 
+    /** Category (AmalCategory value) in the sheet of the star look; kept while the sheet slides away. */
+    public string $sheetCategory = '';
+
+    public bool $sheetOpen = false;
+
     public function mount(): void
     {
         $this->date = $this->today()->toDateString();
@@ -71,6 +80,7 @@ class Today extends NativeComponent
         $this->catchUpWithReminders();
         $this->syncTasbihItem();
         $this->applyTheme();
+        Splash::keepStill(Preferences::flag('reduce_motion'));
     }
 
     /**
@@ -186,6 +196,24 @@ class Today extends NativeComponent
         $this->navigate('/amal');
     }
 
+    /**
+     * @param  int  $position  position in AmalCategory::cases()
+     */
+    public function openCategory(int $position): void
+    {
+        $category = AmalCategory::cases()[$position] ?? null;
+
+        if ($category !== null) {
+            $this->sheetCategory = $category->value;
+            $this->sheetOpen = true;
+        }
+    }
+
+    public function closeCategory(): void
+    {
+        $this->sheetOpen = false;
+    }
+
     public function closeCelebration(): void
     {
         $this->celebrating = false;
@@ -232,19 +260,32 @@ class Today extends NativeComponent
         $progress = app(Scoring::class)->forGroups($groups);
         $counters = $this->counterEntries($groups);
         $tasbihId = $this->resolveTasbihItem($counters);
-        $ring = new BeadRing;
+        $style = TodayStyle::current();
+        $isToday = $this->isShowingToday();
+        $prayer = $isToday ? $this->prayerCard() : null;
+        $times = app(PrayerTimeService::class)->forDate($isToday ? CarbonImmutable::instance(Date::now()) : $day);
+        $fard = $this->groupOf($groups, AmalCategory::FardSalah);
 
         return view('native.today', [
             ...$this->entrance(),
             'dateLine' => $this->dateLine($day),
             'hijriLine' => app(HijriCalendar::class)->forDate($day)->label(),
             'greeting' => Onboarding::greeting(),
-            'prayer' => $this->isShowingToday() ? $this->prayerCard() : null,
-            'isToday' => $this->isShowingToday(),
+            'location' => PrayerLocation::label(),
+            'style' => $style,
+            'sky' => $isToday ? SkyArc::now(CarbonImmutable::instance(Date::now()), app(PrayerTimeService::class)) : SkyArc::pastDay(),
+            'prayer' => $prayer,
+            'isToday' => $isToday,
+            'fard' => $fard,
+            'salah' => $this->salahRow($fard, $times, $prayer['next']['name'] ?? null),
+            'ownFard' => $this->ownFard($fard),
+            'otherGroups' => array_values(array_filter($groups, fn (ChecklistGroup $group): bool => $group !== $fard)),
+            'blocks' => $style === TodayStyle::TIMELINE
+                ? app(DayTimeline::class)->arrange($groups, $times, $prayer['current'] ?? null, $prayer['next']['name'] ?? null)
+                : [],
+            'sheetGroup' => $this->groupOf($groups, AmalCategory::tryFrom($this->sheetCategory)),
             'groups' => $groups,
             'progress' => $progress,
-            'ring' => $ring,
-            'filledBeads' => $ring->filledCount($progress->ratio()),
             'counters' => $counters,
             'tasbih' => collect($counters)->first(fn (ChecklistEntry $entry): bool => $entry->item->id === $tasbihId),
             'tasbihId' => $tasbihId,
@@ -330,6 +371,46 @@ class Today extends NativeComponent
         ];
     }
 
+    /**
+     * The five prayers of the day with their times and, where the list has
+     * them, their entries.
+     *
+     * @return list<array{name: string, label: string, time: CarbonImmutable, entry: ?ChecklistEntry, isNext: bool}>
+     */
+    private function salahRow(?ChecklistGroup $fard, PrayerDay $times, ?string $next): array
+    {
+        $entries = collect($fard?->entries)->keyBy(fn (ChecklistEntry $entry): string => (string) $entry->item->key);
+
+        return array_map(fn (string $name): array => [
+            'name' => $name,
+            'label' => $entries->get($name)?->item->name ?? __('prayer.names.'.$name),
+            'time' => $times->at($name),
+            'entry' => $entries->get($name),
+            'isNext' => $name === $next,
+        ], PrayerDay::PRAYERS);
+    }
+
+    /**
+     * Amal the user added to the fard prayers; they get rows of their own.
+     *
+     * @return list<ChecklistEntry>
+     */
+    private function ownFard(?ChecklistGroup $fard): array
+    {
+        return array_values(array_filter(
+            $fard->entries ?? [],
+            fn (ChecklistEntry $entry): bool => ! in_array($entry->item->key, PrayerDay::PRAYERS, true),
+        ));
+    }
+
+    /**
+     * @param  list<ChecklistGroup>  $groups
+     */
+    private function groupOf(array $groups, ?AmalCategory $category): ?ChecklistGroup
+    {
+        return collect($groups)->first(fn (ChecklistGroup $group): bool => $group->category === $category);
+    }
+
     private function catchUpWithReminders(): void
     {
         app(ReminderInbox::class)->collect();
@@ -378,6 +459,7 @@ class Today extends NativeComponent
         $this->date = $target->toDateString();
         $this->followsToday = $target->isSameDay($this->today());
         $this->celebrating = false;
+        $this->sheetOpen = false;
         $this->syncTasbihItem();
     }
 

@@ -3,11 +3,12 @@
 namespace App\Services;
 
 use App\Exceptions\BackupException;
+use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DefaultAmalSeeder;
 use Database\Seeders\DefaultReminderSeeder;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -38,7 +39,7 @@ class BackupService
     ];
 
     /** Settings that belong to this phone rather than to the journal. */
-    private const DEVICE_SETTINGS = ['tab_style'];
+    private const DEVICE_SETTINGS = ['tab_style', TodayStyle::SETTING];
 
     /** Largest backup accepted, in bytes (years of daily logs fit in a few MB). */
     private const MAX_BYTES = 20 * 1024 * 1024;

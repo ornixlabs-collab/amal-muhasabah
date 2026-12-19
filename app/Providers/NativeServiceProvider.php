@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use Amal\Device\DeviceServiceProvider;
+use Amal\Reminders\RemindersServiceProvider;
 use Amal\SoftHaptics\SoftHapticsServiceProvider;
+use Amal\Splash\SplashServiceProvider;
+use Amal\TabBar\TabBarServiceProvider;
+use Amal\TodayArt\TodayArtServiceProvider;
 use CodyPChristian\NativeLottie\NativeLottieServiceProvider;
 use Illuminate\Support\ServiceProvider;
 use Native\Mobile\UI\NativeUIServiceProvider;
@@ -42,13 +47,11 @@ class NativeServiceProvider extends ServiceProvider
             NativeLottieServiceProvider::class,
             MediaPlayerServiceProvider::class,
             SoftHapticsServiceProvider::class,
-            \Amal\TabBar\TabBarServiceProvider::class,
-            \Amal\Reminders\RemindersServiceProvider::class,
-            \Amal\Device\DeviceServiceProvider::class,
-        
-        
-        
-
+            TabBarServiceProvider::class,
+            RemindersServiceProvider::class,
+            DeviceServiceProvider::class,
+            SplashServiceProvider::class,
+            TodayArtServiceProvider::class,
         ];
     }
 }

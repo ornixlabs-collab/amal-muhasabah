@@ -1,0 +1,89 @@
+{
+    "name": "amal/today-art",
+    "version": "1.0.0",
+    "description": "Draws the parts of the Today page that plain elements cannot: the sky with its sun and moon, the star, rings, bars and ticks.",
+    "namespace": "TodayArt",
+    "keywords": [
+        "canvas",
+        "progress"
+    ],
+    "category": "interface",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [],
+    "android": {
+        "min_version": 26,
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "implementation": []
+        },
+        "activities": [],
+        "services": [],
+        "receivers": [],
+        "providers": []
+    },
+    "assets": {
+        "android": []
+    },
+    "secrets": [],
+    "events": [],
+    "service_provider": "Amal\\TodayArt\\TodayArtServiceProvider",
+    "hooks": {},
+    "components": [
+        {
+            "type": "amal_sky",
+            "element": "Amal\\TodayArt\\Elements\\Sky",
+            "blade": "Amal\\TodayArt\\Components\\Sky",
+            "android_renderer": "com.amal.plugins.today_art.SkyRenderer",
+            "self_closing": true
+        },
+        {
+            "type": "amal_ring",
+            "element": "Amal\\TodayArt\\Elements\\Ring",
+            "blade": "Amal\\TodayArt\\Components\\Ring",
+            "android_renderer": "com.amal.plugins.today_art.RingRenderer",
+            "self_closing": true
+        },
+        {
+            "type": "amal_star",
+            "element": "Amal\\TodayArt\\Elements\\Star",
+            "blade": "Amal\\TodayArt\\Components\\Star",
+            "android_renderer": "com.amal.plugins.today_art.StarRenderer",
+            "self_closing": true
+        },
+        {
+            "type": "amal_bars",
+            "element": "Amal\\TodayArt\\Elements\\Bars",
+            "blade": "Amal\\TodayArt\\Components\\Bars",
+            "android_renderer": "com.amal.plugins.today_art.BarsRenderer",
+            "self_closing": true
+        },
+        {
+            "type": "amal_check",
+            "element": "Amal\\TodayArt\\Elements\\Check",
+            "blade": "Amal\\TodayArt\\Components\\Check",
+            "android_renderer": "com.amal.plugins.today_art.CheckRenderer",
+            "self_closing": true
+        },
+        {
+            "type": "amal_glide",
+            "element": "Amal\\TodayArt\\Elements\\Glide",
+            "blade": "Amal\\TodayArt\\Components\\Glide",
+            "android_renderer": "com.amal.plugins.today_art.GlideRenderer",
+            "self_closing": false
+        },
+        {
+            "type": "amal_status_bar",
+            "element": "Amal\\TodayArt\\Elements\\StatusBar",
+            "blade": "Amal\\TodayArt\\Components\\StatusBar",
+            "android_renderer": "com.amal.plugins.today_art.StatusBarRenderer",
+            "self_closing": true
+        }
+    ]
+}

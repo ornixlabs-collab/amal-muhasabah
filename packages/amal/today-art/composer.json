@@ -1,0 +1,25 @@
+{
+    "name": "amal/today-art",
+    "description": "Drawn parts of the Today page (sky, star, rings, bars, ticks) for Amal Muhasabah.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amal\\TodayArt\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amal\\TodayArt\\TodayArtServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}

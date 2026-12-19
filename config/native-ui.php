@@ -59,6 +59,20 @@ return [
             /* Mihrab header card: stays emerald in both modes. */
             'header' => '#0D4A3A',
             'on-header' => '#FBF8F0',
+
+            /* The six categories: icon colour, and the tint behind it. */
+            'cat-fard-salah' => '#0D4A3A',
+            'cat-fard-salah-tint' => '#DDEBE3',
+            'cat-sunnah-salah' => '#7A5A14',
+            'cat-sunnah-salah-tint' => '#F5E8C6',
+            'cat-quran' => '#1D5C6B',
+            'cat-quran-tint' => '#DAEBEE',
+            'cat-dhikr' => '#8A4526',
+            'cat-dhikr-tint' => '#F6E3D6',
+            'cat-ilm-huquq' => '#44497F',
+            'cat-ilm-huquq-tint' => '#E4E5F3',
+            'cat-tazkiyah' => '#4C6420',
+            'cat-tazkiyah-tint' => '#E8EED4',
         ],
 
         'dark' => [
@@ -103,6 +117,20 @@ return [
 
             'header' => '#072C23',
             'on-header' => '#FBF8F0',
+
+            /* The six categories: icon colour, and the tint behind it. */
+            'cat-fard-salah' => '#A5DBC5',
+            'cat-fard-salah-tint' => '#1C5E4B',
+            'cat-sunnah-salah' => '#E9CF8E',
+            'cat-sunnah-salah-tint' => '#46502F',
+            'cat-quran' => '#9FD6E3',
+            'cat-quran-tint' => '#17565C',
+            'cat-dhikr' => '#F3BD9F',
+            'cat-dhikr-tint' => '#4C4A38',
+            'cat-ilm-huquq' => '#C6C9F4',
+            'cat-ilm-huquq-tint' => '#34506A',
+            'cat-tazkiyah' => '#C6DD93',
+            'cat-tazkiyah-tint' => '#36592F',
         ],
 
         'radius-sm' => 6,

@@ -1,0 +1,46 @@
+{
+    "name": "amal/splash",
+    "version": "1.0.0",
+    "description": "Draws the loading screen natively: light through a wall of eight-pointed stars, a row of stars while the app starts, and the wall opening onto the app.",
+    "namespace": "Splash",
+    "keywords": [
+        "splash",
+        "loading"
+    ],
+    "category": "interface",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "platforms": [
+        "android"
+    ],
+    "bridge_functions": [
+        {
+            "name": "Splash.KeepStill",
+            "android": "com.amal.plugins.splash.SplashFunctions.KeepStill",
+            "description": "Remember whether the loading screen should do without movement"
+        }
+    ],
+    "android": {
+        "min_version": 26,
+        "permissions": [],
+        "repositories": [],
+        "dependencies": {
+            "implementation": []
+        },
+        "activities": [],
+        "services": [],
+        "receivers": [],
+        "providers": []
+    },
+    "assets": {
+        "android": []
+    },
+    "secrets": [],
+    "events": [],
+    "service_provider": "Amal\\Splash\\SplashServiceProvider",
+    "hooks": {
+        "pre_compile": "nativephp:amal-splash:install"
+    }
+}

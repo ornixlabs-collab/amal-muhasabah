@@ -20,6 +20,14 @@ enum AmalCategory: string
     }
 
     /**
+     * Theme colour of the section; "-tint" is the pale one behind its icon.
+     */
+    public function color(): string
+    {
+        return 'cat-'.str_replace('_', '-', $this->value);
+    }
+
+    /**
      * Position of the section in the journal, starting at 0.
      */
     public function position(): int

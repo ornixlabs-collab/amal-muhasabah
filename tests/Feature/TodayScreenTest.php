@@ -76,16 +76,20 @@ it('shows progress in bengali digits and updates it after a tick', function () {
         ->assertSee('১/২');
 });
 
-it('fills one gold bead per share of the day that is done', function () {
+it('fills the bar of a category by the share of it that is done', function () {
     ['check' => $fajr] = smallList();
 
-    // 1 of 2 done → 16 of 33 beads gold (indexes 0-15).
-    Native::visit('/')
-        ->tap("amal-{$fajr->id}")
-        ->assertElement('circle', fn (array $node): bool => ($node['ref'] ?? null) === 'bead-gold-15'
-            && ($node['props']['scale'] ?? null) === 1.0)
-        ->assertElement('circle', fn (array $node): bool => ($node['ref'] ?? null) === 'bead-gold-16'
-            && ($node['props']['scale'] ?? null) === 0.0);
+    // One bar per category: "weight:value:colour:track".
+    $values = fn ($screen): array => array_map(
+        fn (string $part): float => (float) explode(':', $part)[1],
+        explode(';', findNode($screen->tree(), 'progress-bars')['props']['parts']),
+    );
+
+    $screen = Native::visit('/');
+    expect($values($screen))->toBe([0.0, 0.0]);
+
+    $screen->tap("amal-{$fajr->id}");
+    expect($values($screen))->toBe([1.0, 0.0]);
 });
 
 it('celebrates with a vibration and alhamdulillah when the last amal is done', function () {

@@ -40,6 +40,15 @@
                 @endforeach
             </row>
             <text class="text-xs text-theme-muted">{{ __('settings.theme_hint') }}</text>
+            <column ref="settings-today-style" class="w-full gap-3">
+                <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.today_style') }}</text>
+                <row class="w-full gap-2">
+                    @foreach ($todayStyles as $index => $style)
+                        @include('native.partials.choice-button', ['ref' => "today-style-{$style}", 'action' => "setTodayStyle({$index})", 'label' => __("app.today_styles.$style"), 'selected' => $style === $todayStyle])
+                    @endforeach
+                </row>
+                <text ref="today-style-hint" class="text-xs text-theme-muted">{{ __("app.today_style_hints.$todayStyle") }}</text>
+            </column>
             <column ref="settings-tab-style" class="w-full gap-3">
                 <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.tab_style') }}</text>
                 <row class="w-full gap-2">

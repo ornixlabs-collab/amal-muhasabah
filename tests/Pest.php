@@ -51,3 +51,21 @@ function something()
 {
     // ..
 }
+
+/**
+ * The first node with the given ref in a published tree.
+ */
+function findNode(array $node, string $ref): ?array
+{
+    if (($node['ref'] ?? null) === $ref) {
+        return $node;
+    }
+
+    foreach ($node['children'] ?? [] as $child) {
+        if ($found = findNode($child, $ref)) {
+            return $found;
+        }
+    }
+
+    return null;
+}

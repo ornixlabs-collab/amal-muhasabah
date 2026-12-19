@@ -1,0 +1,25 @@
+{
+    "name": "amal/splash",
+    "description": "Animated loading screen (dawn through a star lattice) for Amal Muhasabah.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amal\\Splash\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amal\\Splash\\SplashServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    }
+}
