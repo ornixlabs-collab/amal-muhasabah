@@ -41,16 +41,15 @@ git clone https://github.com/Minhazul-Islam18/amal-muhasabah.git
 cd amal-muhasabah
 ```
 
-Add the azan audio **before** installing. The recordings used in the author's own build may not be shared, so they are not in this repository. The included CC0 recording can stand in for both:
+Add the azan audio **before** installing. The recording used in the author's own build may not be shared, so it is not in this repository. Convert the included CC0 recording to stand in for it:
 
 ```sh
 cd packages/amal/reminders/resources/sounds
 ffmpeg -i amal_adhan_cc0.ogg amal_adhan.mp3
-cp amal_adhan_cc0.ogg amal_adhan_fajr.ogg
 cd -
 ```
 
-This recording is not a Fajr adhan, so it lacks the line "prayer is better than sleep". Use your own file for Fajr if you have one, and update the `credit_adhan` text in `lang/*/settings.php` to match the audio you use.
+The same adhan plays for all five prayers, so Fajr does not have the added line "prayer is better than sleep". Update the `credit_adhan` text in `lang/*/settings.php` to match the audio you use.
 
 Then install and run:
 

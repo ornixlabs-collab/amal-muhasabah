@@ -6,7 +6,6 @@ return [
         'hint' => 'Play the adhan at prayer times instead of the usual tone. Silent mode keeps it quiet.',
         'listen' => [
             'prayer' => 'Adhan',
-            'fajr' => 'Fajr adhan',
         ],
         'play' => 'Play',
         'stop' => 'Stop',
@@ -83,7 +82,6 @@ return [
     'channels' => [
         'prayer' => 'Prayer times',
         'prayer_adhan' => 'Prayer times (adhan)',
-        'fajr_adhan' => 'Fajr (adhan)',
         'reminder' => 'Reminders',
         'alarm' => 'Tahajjud alarm',
     ],

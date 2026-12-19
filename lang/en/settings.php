@@ -74,7 +74,7 @@ return [
         'privacy' => 'No ads, no tracking. All data stays on this phone.',
         'credits' => 'Credits',
         'credit_sound' => '"Alhamdulillah" audio: :credit',
-        'credit_adhan' => 'Adhan audio: Makkah Azan (FREE COPYRIGHT VIDEOS, YouTube); Fajr: Masjid al-Haram (Internet Archive). Personal use only',
+        'credit_adhan' => 'Adhan audio: Makkah Azan (FREE COPYRIGHT VIDEOS, YouTube). Personal use only',
         'credit_icons' => 'Icons: Lucide (ISC licence)',
         'credit_prayer' => 'Prayer times: islamic-network/prayer-times (calculated on the phone)',
         'credit_hijri' => 'Hijri dates: Umm al-Qura calendar (islamic-network/calendar)',

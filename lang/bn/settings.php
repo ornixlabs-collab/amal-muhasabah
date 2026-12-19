@@ -74,7 +74,7 @@ return [
         'privacy' => 'কোনো বিজ্ঞাপন নেই, কোনো ট্র্যাকিং নেই। সব তথ্য শুধু এই ফোনেই থাকে।',
         'credits' => 'কৃতজ্ঞতা',
         'credit_sound' => '"আলহামদুলিল্লাহ" অডিও: :credit',
-        'credit_adhan' => 'আজানের অডিও: মক্কার আজান (FREE COPYRIGHT VIDEOS, YouTube); ফজর: মসজিদুল হারাম (Internet Archive)। শুধু ব্যক্তিগত ব্যবহারের জন্য',
+        'credit_adhan' => 'আজানের অডিও: মক্কার আজান (FREE COPYRIGHT VIDEOS, YouTube)। শুধু ব্যক্তিগত ব্যবহারের জন্য',
         'credit_icons' => 'আইকন: Lucide (ISC লাইসেন্স)',
         'credit_prayer' => 'নামাজের সময়: islamic-network/prayer-times (ফোনেই হিসাব)',
         'credit_hijri' => 'হিজরি তারিখ: উম্মুল কুরা ক্যালেন্ডার (islamic-network/calendar)',

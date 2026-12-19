@@ -57,7 +57,7 @@ beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-12-18 12:00', 'Asia/Dhaka'));
     $this->reminders = new FakeReminders;
     app()->instance(Reminders::class, $this->reminders);
-    \Amal\Reminders\Facades\Reminders::clearResolvedInstances();
+    Amal\Reminders\Facades\Reminders::clearResolvedInstances();
 });
 
 it('hands the planned week to the phone with Bengali button labels', function () {
@@ -220,45 +220,36 @@ it('shows the adhan switch with the prayer reminders', function () {
         ->assertSee('নামাজের সময় সাধারণ শব্দের বদলে আজান বাজবে। ফোন সাইলেন্টে থাকলে বাজবে না।');
 });
 
-it('ships an adhan for the prayers and one for Fajr', function () {
+it('ships one adhan for every prayer', function () {
     $plugin = base_path('packages/amal/reminders');
     $assets = json_decode(file_get_contents($plugin.'/nativephp.json'), true)['assets']['android'];
 
     $sounds = array_filter($assets, fn (string $target): bool => str_starts_with($target, 'res/raw/'));
 
-    expect(array_values($sounds))->toBe(['res/raw/amal_adhan.mp3', 'res/raw/amal_adhan_fajr.ogg']);
-
-    foreach (array_keys($sounds) as $source) {
-        $signature = str_ends_with($source, '.mp3') ? 'ID3' : 'OggS';
-
-        expect(file_get_contents($plugin.'/resources/'.$source, length: strlen($signature)))->toBe($signature);
-    }
+    expect(array_values($sounds))->toBe(['res/raw/amal_adhan.mp3'])
+        ->and(file_get_contents($plugin.'/resources/'.array_key_first($sounds), length: 3))->toBe('ID3');
 });
 
-it('plays an adhan to listen to, switches to the other, and stops it', function () {
+it('plays the adhan to listen to, and stops it', function () {
     $screen = Native::visit('/reminders')->wait(0.2);
     $adhanCalls = fn (): array => collect($this->reminders->calls)
         ->filter(fn (array $call): bool => str_ends_with($call[0], 'Adhan'))
         ->map(fn (array $call): array => [$call[0], $call[1]['adhan'] ?? null])->values()->all();
 
     $screen->tap('adhan-play-prayer')->assertSet('playingAdhan', 'prayer')
-        ->tap('adhan-play-fajr')->assertSet('playingAdhan', 'fajr')
-        ->tap('adhan-play-fajr')->assertSet('playingAdhan', null);
+        ->assertDontSee('ফজরের আজান')
+        ->tap('adhan-play-prayer')->assertSet('playingAdhan', null);
 
     expect($adhanCalls())->toBe([
         ['Reminders.PlayAdhan', 'prayer'],
-        ['Reminders.PlayAdhan', 'fajr'],
         ['Reminders.StopAdhan', null],
     ]);
 });
 
-it('resets the button when the adhan ends, but not for one already replaced', function () {
-    $screen = Native::visit('/reminders')->wait(0.2)->tap('adhan-play-fajr');
+it('resets the button when the adhan ends', function () {
+    $screen = Native::visit('/reminders')->wait(0.2)->tap('adhan-play-prayer');
 
     $screen->call('adhanFinished', 'prayer');
-    $screen->assertSet('playingAdhan', 'fajr');
-
-    $screen->call('adhanFinished', 'fajr');
     $screen->assertSet('playingAdhan', null);
 });
 

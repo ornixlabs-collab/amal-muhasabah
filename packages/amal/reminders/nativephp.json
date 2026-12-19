@@ -128,7 +128,6 @@
     "assets": {
         "android": {
             "sounds/amal_adhan.mp3": "res/raw/amal_adhan.mp3",
-            "sounds/amal_adhan_fajr.ogg": "res/raw/amal_adhan_fajr.ogg",
             "images/azan_fajr.jpg": "res/drawable-nodpi/amal_azan_fajr.jpg",
             "images/azan_dhuhr.jpg": "res/drawable-nodpi/amal_azan_dhuhr.jpg",
             "images/azan_asr.jpg": "res/drawable-nodpi/amal_azan_asr.jpg",

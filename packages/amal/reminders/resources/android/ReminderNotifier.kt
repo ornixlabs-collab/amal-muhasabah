@@ -24,7 +24,8 @@ object ReminderNotifier {
     const val CHANNEL_ALARM = "amal_alarm_v1"
     /** Prayer times with the adhan (a channel's sound is fixed once created). */
     const val CHANNEL_PRAYER_ADHAN = "amal_prayer_adhan_v1"
-    const val CHANNEL_FAJR_ADHAN = "amal_fajr_adhan_v1"
+    /** Fajr once had its own adhan; its channel is removed from phones that have it. */
+    private const val RETIRED_FAJR_ADHAN = "amal_fajr_adhan_v1"
 
     const val ACTION_DONE = "com.amal.plugins.reminders.DONE"
     const val ACTION_SNOOZE = "com.amal.plugins.reminders.SNOOZE"
@@ -45,9 +46,7 @@ object ReminderNotifier {
         manager.createNotificationChannel(
             adhanChannel(context, CHANNEL_PRAYER_ADHAN, ReminderStore.channelName(context, "prayer_adhan", "Prayer times (adhan)"), "amal_adhan")
         )
-        manager.createNotificationChannel(
-            adhanChannel(context, CHANNEL_FAJR_ADHAN, ReminderStore.channelName(context, "fajr_adhan", "Fajr (adhan)"), "amal_adhan_fajr")
-        )
+        manager.deleteNotificationChannel(RETIRED_FAJR_ADHAN)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_REMINDER, ReminderStore.channelName(context, "reminder", "Reminders"), NotificationManager.IMPORTANCE_DEFAULT)
         )
@@ -84,12 +83,11 @@ object ReminderNotifier {
             !item.optString("id").endsWith(ReminderStore.SNOOZED) &&
             ReminderStore.labels(context).optBoolean("adhan", false)
 
-    /** Fajr has its own adhan; with the adhan off every prayer uses the usual tone. */
+    /** With the adhan off, or for an early or put-off reminder, prayers use the usual tone. */
     private fun prayerChannel(context: Context, id: String): String = when {
         !ReminderStore.labels(context).optBoolean("adhan", false) -> CHANNEL_PRAYER
         id.endsWith(ReminderStore.SNOOZED) -> CHANNEL_PRAYER
         !isAzan(context, ReminderStore.item(context, id)) -> CHANNEL_PRAYER
-        id.startsWith("prayer.fajr@") -> CHANNEL_FAJR_ADHAN
         else -> CHANNEL_PRAYER_ADHAN
     }
 

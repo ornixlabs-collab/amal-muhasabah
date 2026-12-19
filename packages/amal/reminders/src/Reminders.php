@@ -8,8 +8,8 @@ namespace Amal\Reminders;
  */
 class Reminders
 {
-    /** The adhans that come with the app: for Fajr, and for the other prayers. */
-    public const ADHANS = ['prayer', 'fajr'];
+    /** The adhans that come with the app: one, for every prayer. */
+    public const ADHANS = ['prayer'];
 
     public const SETTINGS = ['notifications', 'exact', 'battery', 'full_screen', 'app'];
 
