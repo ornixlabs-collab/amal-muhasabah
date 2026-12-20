@@ -185,6 +185,8 @@ return [
         'DB_PASSWORD',
         'DB_USERNAME',
         // Release signing and store credentials must never ship inside the APK.
+        '*_PASSWORD',
+        'MAIL_USERNAME',
         'ANDROID_*',
         'GOOGLE_*',
         'FCM_*',

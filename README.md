@@ -64,10 +64,16 @@ Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds 
    ANDROID_KEY_PASSWORD=...
    ```
 2. **Version.** Raise `NATIVEPHP_APP_VERSION` in `.env` (for example `1.0.1`) and add `fastlane/metadata/android/*/changelogs/<versionCode>.txt`. `native:package` raises `NATIVEPHP_APP_VERSION_CODE` by itself.
-3. **Only distributable audio.** Move any personal azan recording out of the project, including the copy the last build left behind:
+3. **Only distributable audio.** Move any personal azan recording out of the project. The build reads plugin files from Composer's copy in `vendor/amal`, and leaves copies in the Android project, so clear all three places:
    ```sh
-   rm -f packages/amal/reminders/resources/sounds/amal_adhan.mp3 packages/amal/reminders/resources/sounds/amal_adhan_fajr.ogg
-   rm -f nativephp/android/app/src/main/res/raw/amal_adhan.mp3 nativephp/android/app/src/main/res/raw/amal_adhan_fajr.ogg
+   for d in packages/amal/reminders/resources/sounds vendor/amal/reminders/resources/sounds nativephp/android/app/src/main/res/raw; do
+     rm -f "$d/amal_adhan.mp3" "$d/amal_adhan_fajr.ogg"
+   done
+   ```
+   Release builds also need code shrinking, or the APK is about 90 MB. In `.env` (leave resource shrinking off: it would drop widget icons, photos and sounds that the code loads by name):
+   ```
+   NATIVEPHP_ANDROID_MINIFY_ENABLED=true
+   NATIVEPHP_ANDROID_SHRINK_RESOURCES=false
    ```
 4. **Build.** Composer must run on PHP 8.4:
    ```sh
@@ -75,7 +81,7 @@ Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds 
    ```
 5. **Check the APK** before uploading: no personal audio, no signing keys.
    ```sh
-   unzip -l path/to/app-release.apk | grep -i adhan        # only amal_adhan_cc0.ogg
+   $ANDROID_HOME/build-tools/36.0.0/aapt2 dump resources path/to/app-release.apk | grep raw/   # only amal_adhan_cc0
    unzip -p path/to/app-release.apk assets/laravel_bundle.zip > /tmp/b.zip && unzip -p /tmp/b.zip .env | grep -i android   # nothing
    ```
 6. **Publish.** Tag the commit (`v1.0.1`) and create a GitHub Release with the APK attached. The F-Droid repository updates within a few minutes, and F-Droid offers the update to everyone who added it.
