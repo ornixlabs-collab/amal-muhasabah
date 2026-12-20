@@ -1,0 +1,19 @@
+Amal Muhasabah helps you keep track of your daily deeds (amal) and look back on them each week (muhasabah). It works in Bengali and English. No ads, no tracking, no account: your records stay on your phone.
+
+<b>Features</b>
+<ul>
+<li><b>Today:</b> a list of prayers, Quran, dhikr, knowledge and self-purification. Tick a deed or count it like a tasbih, and edit the list to suit you.</li>
+<li><b>Weekly muhasabah:</b> a score for the week and a journal for your own reflection.</li>
+<li><b>Monthly review, goals and achievements:</b> consistency, streaks and milestones.</li>
+<li><b>Prayer times and Hijri dates:</b> by district or GPS, calculated on the phone.</li>
+<li><b>Reminders and azan:</b> a full-screen page at each prayer time, followed by the dua after the azan.</li>
+<li><b>Tahajjud alarm:</b> three designs, with verses and hadiths.</li>
+<li><b>Home-screen widgets:</b> the next prayer with a countdown, or a one-line strip.</li>
+<li><b>PDF reports and copy:</b> share a week or a month as a PDF, or copy the day as text.</li>
+<li><b>Backup:</b> save and restore everything as one file.</li>
+</ul>
+
+<b>Network use</b>
+The app works offline. Only when you choose "Use GPS location" does it look up the name of the place, through Android's address service, which may send your position to the phone's location provider.
+
+The Quran verses, hadiths and translations have not yet been reviewed by a scholar. If you find a mistake, please open an issue on the project page.

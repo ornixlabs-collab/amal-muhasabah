@@ -48,6 +48,40 @@ php artisan native:run android
 
 The azan comes with the source, so there is no audio to add. The build warns that `amal_adhan.mp3` was not found; that is expected, and the bundled recording is used.
 
+### Releasing
+
+Releases are signed APKs attached to GitHub Releases, which [IzzyOnDroid](https://izzyondroid.org) picks up for F-Droid users. The store text and icon are in [`fastlane/metadata/android`](fastlane/metadata/android).
+
+1. **Signing key (once).** Create it outside the repo and keep a backup: without it the app can never be updated.
+   ```sh
+   keytool -genkeypair -v -keystore ~/keys/amal-release.jks -alias amal -keyalg RSA -keysize 4096 -validity 10000
+   ```
+   Then add to `.env` (never committed; the build strips `ANDROID_*` keys from the copy inside the APK):
+   ```
+   ANDROID_KEYSTORE_FILE=/home/you/keys/amal-release.jks
+   ANDROID_KEYSTORE_PASSWORD=...
+   ANDROID_KEY_ALIAS=amal
+   ANDROID_KEY_PASSWORD=...
+   ```
+2. **Version.** Raise `NATIVEPHP_APP_VERSION` in `.env` (for example `1.0.1`) and add `fastlane/metadata/android/*/changelogs/<versionCode>.txt`. `native:package` raises `NATIVEPHP_APP_VERSION_CODE` by itself.
+3. **Only distributable audio.** Move any personal azan recording out of the project, including the copy the last build left behind:
+   ```sh
+   rm -f packages/amal/reminders/resources/sounds/amal_adhan.mp3 packages/amal/reminders/resources/sounds/amal_adhan_fajr.ogg
+   rm -f nativephp/android/app/src/main/res/raw/amal_adhan.mp3 nativephp/android/app/src/main/res/raw/amal_adhan_fajr.ogg
+   ```
+4. **Build.** Composer must run on PHP 8.4:
+   ```sh
+   PATH="$HOME/.local/php84-bin:$PATH" php8.4 artisan native:package android --build-type=release
+   ```
+5. **Check the APK** before uploading: no personal audio, no signing keys.
+   ```sh
+   unzip -l path/to/app-release.apk | grep -i adhan        # only amal_adhan_cc0.ogg
+   unzip -p path/to/app-release.apk assets/laravel_bundle.zip > /tmp/b.zip && unzip -p /tmp/b.zip .env | grep -i android   # nothing
+   ```
+6. **Publish.** Tag the commit (`v1.0.1`) and create a GitHub Release with the APK attached. IzzyOnDroid checks releases and updates the app for its users.
+
+The first time, ask for inclusion with an "App request" issue at [IzzyOnDroid/repodata](https://codeberg.org/IzzyOnDroid/repodata/issues) on Codeberg.
+
 ### Tests
 
 ```sh

@@ -19,16 +19,10 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
-import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.LocationSettingsRequest
-import com.google.android.gms.location.Priority
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeResponse
 import com.nativephp.mobile.utils.NativeActionCoordinator
@@ -206,37 +200,23 @@ object DeviceFunctions {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) manager.isLocationEnabled else manager.getProviders(true).any { it != LocationManager.PASSIVE_PROVIDER }
 
     /**
-     * Android's popup that turns location on without leaving the app. It
-     * belongs to Google Play services; phones without those get "off", and
-     * the page then offers the location settings instead.
+     * Opens the phone's location switch. Google's in-app popup would need
+     * Play services, which F-Droid builds leave out; on the way back the fix
+     * goes ahead by itself once location is on.
      */
     private fun askToTurnOn(activity: FragmentActivity) {
-        val request = LocationSettingsRequest.Builder()
-            .addLocationRequest(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, FIX_TIMEOUT_MS).build())
-            .setAlwaysShow(true)
-            .build()
-
-        LocationServices.getSettingsClient(activity).checkLocationSettings(request)
-            .addOnSuccessListener { awaitSwitchedOn(activity, System.currentTimeMillis()) }
-            .addOnFailureListener { error ->
-                if (error !is ResolvableApiException || activity.isFinishing) {
-                    Log.w("AmalDevice", "No location popup: ${error.message}")
-                    fail(activity, "off")
-                    return@addOnFailureListener
-                }
-                var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
-                launcher = activity.activityResultRegistry.register("amal_location_${System.nanoTime()}", ActivityResultContracts.StartIntentSenderForResult()) { result ->
-                    launcher?.unregister()
-                    if (result.resultCode == Activity.RESULT_OK) awaitSwitchedOn(activity, System.currentTimeMillis()) else fail(activity, "off")
-                }
-                try {
-                    launcher?.launch(IntentSenderRequest.Builder(error.resolution).build())
-                } catch (e: Exception) {
-                    launcher?.unregister()
-                    Log.w("AmalDevice", "Location popup not shown: ${e.message}")
-                    fail(activity, "off")
-                }
-            }
+        var launcher: ActivityResultLauncher<Intent>? = null
+        launcher = activity.activityResultRegistry.register("amal_location_${System.nanoTime()}", ActivityResultContracts.StartActivityForResult()) {
+            launcher?.unregister()
+            awaitSwitchedOn(activity, System.currentTimeMillis())
+        }
+        try {
+            launcher?.launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        } catch (e: Exception) {
+            launcher?.unregister()
+            Log.w("AmalDevice", "Location settings not shown: ${e.message}")
+            fail(activity, "off")
+        }
     }
 
     /** The switch takes a moment to reach the location service after "OK". */
