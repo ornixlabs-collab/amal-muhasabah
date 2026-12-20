@@ -50,7 +50,7 @@ The azan comes with the source, so there is no audio to add. The build warns tha
 
 ### Releasing
 
-Releases are signed APKs attached to GitHub Releases, which [IzzyOnDroid](https://izzyondroid.org) picks up for F-Droid users. The store text and icon are in [`fastlane/metadata/android`](fastlane/metadata/android).
+Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds them to the app's own F-Droid repository (see below). The store text and icon are in [`fastlane/metadata/android`](fastlane/metadata/android).
 
 1. **Signing key (once).** Create it outside the repo and keep a backup: without it the app can never be updated.
    ```sh
@@ -78,9 +78,27 @@ Releases are signed APKs attached to GitHub Releases, which [IzzyOnDroid](https:
    unzip -l path/to/app-release.apk | grep -i adhan        # only amal_adhan_cc0.ogg
    unzip -p path/to/app-release.apk assets/laravel_bundle.zip > /tmp/b.zip && unzip -p /tmp/b.zip .env | grep -i android   # nothing
    ```
-6. **Publish.** Tag the commit (`v1.0.1`) and create a GitHub Release with the APK attached. IzzyOnDroid checks releases and updates the app for its users.
+6. **Publish.** Tag the commit (`v1.0.1`) and create a GitHub Release with the APK attached. The F-Droid repository updates within a few minutes, and F-Droid offers the update to everyone who added it.
 
-The first time, ask for inclusion with an "App request" issue at [IzzyOnDroid/repodata](https://codeberg.org/IzzyOnDroid/repodata/issues) on Codeberg.
+### F-Droid repository
+
+Install from F-Droid and get updates automatically:
+
+1. In F-Droid, open **Settings → Repositories → +**.
+2. Enter `https://minhazul-islam18.github.io/amal-muhasabah/repo` (or scan the QR code on that page).
+3. Refresh, then search for **Amal Muhasabah**.
+
+**One-time setup for the maintainer.** The repository has its own signing key, separate from the APK key: it signs the index so F-Droid can trust it.
+
+1. Create the repo key outside the project and keep a backup. Changing it later makes every user re-add the repository.
+   ```sh
+   keytool -genkeypair -storetype PKCS12 -keystore ~/keys/amal-fdroid-repo.p12 -alias repo -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Amal Muhasabah"
+   base64 -w0 ~/keys/amal-fdroid-repo.p12   # value for FDROID_KEYSTORE
+   ```
+2. On GitHub, under **Settings → Secrets and variables → Actions**, add `FDROID_KEYSTORE`, `FDROID_KEYSTORE_PASSWORD`, `FDROID_KEY_ALIAS` (`repo`) and `FDROID_KEY_PASSWORD`.
+3. Under **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. Publish a release, or run **Actions → F-Droid repository → Run workflow**. The workflow is [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml); it keeps the newest three releases.
+5. Share the repository's key fingerprint (printed in the workflow log as "Creating signed index with this key") next to the link above, so users can check it.
 
 ### Tests
 

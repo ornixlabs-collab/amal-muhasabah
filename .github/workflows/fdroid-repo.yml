@@ -1,0 +1,122 @@
+name: F-Droid repository
+
+# Builds the app's own F-Droid repository from the APKs attached to GitHub
+# Releases and publishes it with GitHub Pages. Users add the repository once in
+# F-Droid and then get every new release as an update.
+#
+# One-time setup (see README, "F-Droid repository"):
+#   1. Settings > Pages > Source: GitHub Actions.
+#   2. Repository secrets:
+#        FDROID_KEYSTORE           the repo keystore, base64-encoded
+#        FDROID_KEYSTORE_PASSWORD  its store password
+#        FDROID_KEY_ALIAS          its key alias
+#        FDROID_KEY_PASSWORD       its key password
+#   The repo key signs the index only. It is not the APK signing key.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fdroid-repo
+  cancel-in-progress: false
+
+env:
+  APP_ID: site.minhazul.amalmuhasabah
+  # How many recent releases stay in the repository.
+  KEEP_RELEASES: 3
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fdroidserver
+
+      - name: Download release APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fdroid/repo
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --limit "$KEEP_RELEASES" --json tagName --jq '.[].tagName' |
+          while read -r tag; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir fdroid/repo --skip-existing
+          done
+          ls -la fdroid/repo
+          test -n "$(ls fdroid/repo/*.apk 2>/dev/null)" || { echo "No APK attached to any release."; exit 1; }
+
+      - name: Write repository config and listing
+        env:
+          KEYSTORE: ${{ secrets.FDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" || { echo "FDROID_KEYSTORE secret is missing."; exit 1; }
+          cd fdroid
+          echo "$KEYSTORE" | base64 -d > keystore.p12
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          name="${GITHUB_REPOSITORY#*/}"
+          cat > config.yml <<YAML
+          repo_url: https://${owner}.github.io/${name}/repo
+          repo_name: Amal Muhasabah
+          repo_description: >-
+            The official F-Droid repository of Amal Muhasabah, a deeds tracker with
+            prayer times and reminders. Updates come straight from the developer.
+          repo_icon: icon.png
+          archive_older: 0
+          sdk_path: ${ANDROID_HOME}
+          repo_keyalias: ${KEY_ALIAS}
+          keystore: keystore.p12
+          keystorepass: ${KEYSTORE_PASSWORD}
+          keypass: ${KEY_PASSWORD}
+          keydname: CN=Amal Muhasabah, O=Amal Muhasabah
+          YAML
+          chmod 0600 config.yml keystore.p12
+          mkdir -p repo/icons metadata
+          # fdroidserver checks repo_icon from the working folder and reads it from repo/icons.
+          cp ../fastlane/metadata/android/en-US/images/icon.png icon.png
+          cp icon.png repo/icons/icon.png
+          cp -r ../fastlane/metadata/android "metadata/${APP_ID}"
+          cat > "metadata/${APP_ID}.yml" <<YAML
+          Categories:
+            - Religion
+          License: MIT
+          AuthorName: Minhazul-Islam18
+          WebSite: https://github.com/${GITHUB_REPOSITORY}
+          SourceCode: https://github.com/${GITHUB_REPOSITORY}
+          IssueTracker: https://github.com/${GITHUB_REPOSITORY}/issues
+          Changelog: https://github.com/${GITHUB_REPOSITORY}/releases
+          AutoName: Amal Muhasabah
+          YAML
+
+      - name: Build the signed index
+        run: |
+          cd fdroid
+          fdroid update --create-metadata --pretty
+          rm -f keystore.p12 config.yml
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: fdroid
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
