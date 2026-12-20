@@ -2,6 +2,15 @@
 
 An Android app for keeping track of daily deeds (amal) and looking back on them each week (muhasabah). Bengali and English. No ads, no tracking: your records stay on your phone.
 
+**Install / ইনস্টল:** add this repository in [F-Droid](https://f-droid.org) (Settings → Repositories → +), refresh, and install Amal Muhasabah. Updates come automatically.  
+F-Droid-এ (সেটিংস → রিপোজিটরি → +) এই লিংক যোগ করুন, রিফ্রেশ করে Amal Muhasabah ইনস্টল করুন। আপডেট নিজে থেকেই আসবে।
+
+```
+https://minhazul-islam18.github.io/amal-muhasabah/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12
+```
+
+On your phone you can also open the [repository page](https://minhazul-islam18.github.io/amal-muhasabah/repo/) and tap its link or scan its QR code. The APK is attached to each [GitHub Release](https://github.com/Minhazul-Islam18/amal-muhasabah/releases) as well. Needs Android 13 or later on a 64-bit (arm64) phone.
+
 [বাংলা](#বাংলা) · [English](#english)
 
 ## বাংলা
