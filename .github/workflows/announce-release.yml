@@ -1,0 +1,28 @@
+name: Announce release to F-Droid
+
+# Asks the Ornix Labs F-Droid repository (ornixlabs-collab/fdroid) to rebuild
+# as soon as a release is published here. Without the token that repository
+# still picks the release up on its own within six hours.
+#
+# Secret FDROID_DISPATCH_TOKEN: a fine-grained token with access to
+# ornixlabs-collab/fdroid only, permission "Contents: Read and write".
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  announce:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ask the F-Droid repository to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.FDROID_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "FDROID_DISPATCH_TOKEN is not set; the F-Droid repository updates on its next scheduled run."
+            exit 0
+          fi
+          gh api repos/ornixlabs-collab/fdroid/dispatches -f event_type=app-released

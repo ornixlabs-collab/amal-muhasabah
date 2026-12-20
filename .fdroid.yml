@@ -1,0 +1,12 @@
+# Listing fields for the Ornix Labs F-Droid repository
+# (github.com/ornixlabs-collab/fdroid). Store texts and pictures live in
+# fastlane/metadata/android/.
+Categories:
+  - Religion
+License: MIT
+AuthorName: Ornix Labs
+WebSite: https://github.com/ornixlabs-collab/amal-muhasabah
+SourceCode: https://github.com/ornixlabs-collab/amal-muhasabah
+IssueTracker: https://github.com/ornixlabs-collab/amal-muhasabah/issues
+Changelog: https://github.com/ornixlabs-collab/amal-muhasabah/releases
+AutoName: Amal Muhasabah

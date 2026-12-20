@@ -6,10 +6,10 @@ An Android app for keeping track of daily deeds (amal) and looking back on them 
 F-Droid-এ (সেটিংস → রিপোজিটরি → +) এই লিংক যোগ করুন, রিফ্রেশ করে Amal Muhasabah ইনস্টল করুন। আপডেট নিজে থেকেই আসবে।
 
 ```
-https://minhazul-islam18.github.io/amal-muhasabah/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12
+https://ornixlabs-collab.github.io/fdroid/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12
 ```
 
-On your phone you can also open the [repository page](https://minhazul-islam18.github.io/amal-muhasabah/repo/) and tap its link or scan its QR code. The APK is attached to each [GitHub Release](https://github.com/Minhazul-Islam18/amal-muhasabah/releases) as well. Needs Android 13 or later on a 64-bit (arm64) phone.
+On your phone you can also open the [repository page](https://ornixlabs-collab.github.io/fdroid/repo/) and tap its link or scan its QR code. The APK is attached to each [GitHub Release](https://github.com/ornixlabs-collab/amal-muhasabah/releases) as well. Needs Android 13 or later on a 64-bit (arm64) phone.
 
 [বাংলা](#বাংলা) · [English](#english)
 
@@ -48,7 +48,7 @@ Laravel 13 and [NativePHP Mobile](https://nativephp.com) 4, with native Android 
 You need PHP 8.4, Composer, the Android SDK and a phone running Android 13 or newer.
 
 ```sh
-git clone https://github.com/Minhazul-Islam18/amal-muhasabah.git
+git clone https://github.com/ornixlabs-collab/amal-muhasabah.git
 cd amal-muhasabah
 composer run setup
 php artisan native:install
@@ -59,7 +59,7 @@ The azan comes with the source, so there is no audio to add. The build warns tha
 
 ### Releasing
 
-Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds them to the app's own F-Droid repository (see below). The store text and icon are in [`fastlane/metadata/android`](fastlane/metadata/android).
+Releases are signed APKs attached to GitHub Releases. The Ornix Labs F-Droid repository then picks them up (see below). The store text and icon are in [`fastlane/metadata/android`](fastlane/metadata/android).
 
 1. **Signing key (once).** Create it outside the repo and keep a backup: without it the app can never be updated.
    ```sh
@@ -100,20 +100,10 @@ Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds 
 Install from F-Droid and get updates automatically:
 
 1. In F-Droid, open **Settings → Repositories → +**.
-2. Enter `https://minhazul-islam18.github.io/amal-muhasabah/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12` (or scan the QR code on [that page](https://minhazul-islam18.github.io/amal-muhasabah/repo/)). The fingerprint lets F-Droid check that the index really comes from this repository.
+2. Enter `https://ornixlabs-collab.github.io/fdroid/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12` (or scan the QR code on [that page](https://ornixlabs-collab.github.io/fdroid/repo/)). The fingerprint lets F-Droid check that the index really comes from this repository.
 3. Refresh, then search for **Amal Muhasabah**.
 
-**One-time setup for the maintainer.** The repository has its own signing key, separate from the APK key: it signs the index so F-Droid can trust it.
-
-1. Create the repo key outside the project and keep a backup. Changing it later makes every user re-add the repository.
-   ```sh
-   keytool -genkeypair -storetype PKCS12 -keystore ~/keys/amal-fdroid-repo.p12 -alias repo -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Amal Muhasabah"
-   base64 -w0 ~/keys/amal-fdroid-repo.p12   # value for FDROID_KEYSTORE
-   ```
-2. On GitHub, under **Settings → Secrets and variables → Actions**, add `FDROID_KEYSTORE`, `FDROID_KEYSTORE_PASSWORD`, `FDROID_KEY_ALIAS` (`repo`) and `FDROID_KEY_PASSWORD`.
-3. Under **Settings → Pages**, set **Source** to **GitHub Actions**.
-4. Publish a release, or run **Actions → F-Droid repository → Run workflow**. The workflow is [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml); it keeps the newest three releases.
-5. Keep the fingerprint in the link above in step with the repository key. The workflow log prints it as "Creating signed index with this key".
+**How it is published.** The repository is shared by all Ornix Labs apps and lives in [ornixlabs-collab/fdroid](https://github.com/ornixlabs-collab/fdroid). Its workflow collects the newest APKs from this repo's GitHub Releases, takes the store listing from `fastlane/metadata/android/` and the F-Droid fields from [`.fdroid.yml`](.fdroid.yml), and builds one signed index. When a release is published here, [`.github/workflows/announce-release.yml`](.github/workflows/announce-release.yml) asks it to rebuild at once (needs the `FDROID_DISPATCH_TOKEN` secret, a fine-grained token for `ornixlabs-collab/fdroid` with "Contents: Read and write"). Without the token it still updates within six hours.
 
 ### Tests
 
