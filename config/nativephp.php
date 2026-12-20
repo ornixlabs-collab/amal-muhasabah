@@ -184,6 +184,10 @@ return [
         '*_SECRET',
         'DB_PASSWORD',
         'DB_USERNAME',
+        // Release signing and store credentials must never ship inside the APK.
+        'ANDROID_*',
+        'GOOGLE_*',
+        'FCM_*',
     ],
 
     /*
@@ -202,6 +206,16 @@ return [
         'storage/framework/cache',
         'storage/framework/testing',
         'storage/logs/laravel.log',
+        // Plugin images, sounds and Kotlin: the build copies them into the native app,
+        // and no PHP reads them, so the bundle would only carry a second copy.
+        'packages/amal/*/resources',
+        'vendor/amal/*/resources',
+        // Fonts and the app icon are copied into the native app at build time too.
+        'resources/fonts',
+        'public/icon.png',
+        // Editor and AI tooling config, unused on the device.
+        '.mcp.json',
+        'boost.json',
     ],
 
     /*
