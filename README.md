@@ -63,7 +63,7 @@ Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds 
    ANDROID_KEY_ALIAS=amal
    ANDROID_KEY_PASSWORD=...
    ```
-2. **Version.** Raise `NATIVEPHP_APP_VERSION` in `.env` (for example `1.0.1`) and add `fastlane/metadata/android/*/changelogs/<versionCode>.txt`. `native:package` raises `NATIVEPHP_APP_VERSION_CODE` by itself.
+2. **Version.** Raise `NATIVEPHP_APP_VERSION` in `.env` (for example `1.0.1`) and add `fastlane/metadata/android/*/changelogs/<versionCode>.txt`. The APK gets the `NATIVEPHP_APP_VERSION_CODE` that `.env` holds when the build starts; `native:package` then raises the number in `.env` for the next build. So name the changelog after the code in `.env` before you build.
 3. **Only distributable audio.** Move any personal azan recording out of the project. The build reads plugin files from Composer's copy in `vendor/amal`, and leaves copies in the Android project, so clear all three places:
    ```sh
    for d in packages/amal/reminders/resources/sounds vendor/amal/reminders/resources/sounds nativephp/android/app/src/main/res/raw; do
