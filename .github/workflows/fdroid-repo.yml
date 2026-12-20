@@ -63,9 +63,6 @@ jobs:
       - name: Write repository config and listing
         env:
           KEYSTORE: ${{ secrets.FDROID_KEYSTORE }}
-          KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE" || { echo "FDROID_KEYSTORE secret is missing."; exit 1; }
           cd fdroid
@@ -81,10 +78,10 @@ jobs:
           repo_icon: icon.png
           archive_older: 0
           sdk_path: ${ANDROID_HOME}
-          repo_keyalias: ${KEY_ALIAS}
+          repo_keyalias: {env: FDROID_KEY_ALIAS}
           keystore: keystore.p12
-          keystorepass: ${KEYSTORE_PASSWORD}
-          keypass: ${KEY_PASSWORD}
+          keystorepass: {env: FDROID_KEYSTORE_PASSWORD}
+          keypass: {env: FDROID_KEY_PASSWORD}
           keydname: CN=Amal Muhasabah, O=Amal Muhasabah
           YAML
           chmod 0600 config.yml keystore.p12
@@ -105,7 +102,14 @@ jobs:
           AutoName: Amal Muhasabah
           YAML
 
+      # The key settings are read from the environment, so a password made of
+      # digits stays a string (YAML would turn it into a number) and no secret
+      # is written to config.yml.
       - name: Build the signed index
+        env:
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          FDROID_KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
         run: |
           cd fdroid
           fdroid update --create-metadata --pretty
