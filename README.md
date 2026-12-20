@@ -91,7 +91,7 @@ Releases are signed APKs attached to GitHub Releases. A GitHub Action then adds 
 Install from F-Droid and get updates automatically:
 
 1. In F-Droid, open **Settings → Repositories → +**.
-2. Enter `https://minhazul-islam18.github.io/amal-muhasabah/repo` (or scan the QR code on that page).
+2. Enter `https://minhazul-islam18.github.io/amal-muhasabah/repo?fingerprint=6EE1D2C2E2F3942D92E4B2A8EF7598556DC3ACB44E1909BBF2825389FE247D12` (or scan the QR code on [that page](https://minhazul-islam18.github.io/amal-muhasabah/repo/)). The fingerprint lets F-Droid check that the index really comes from this repository.
 3. Refresh, then search for **Amal Muhasabah**.
 
 **One-time setup for the maintainer.** The repository has its own signing key, separate from the APK key: it signs the index so F-Droid can trust it.
@@ -104,7 +104,7 @@ Install from F-Droid and get updates automatically:
 2. On GitHub, under **Settings → Secrets and variables → Actions**, add `FDROID_KEYSTORE`, `FDROID_KEYSTORE_PASSWORD`, `FDROID_KEY_ALIAS` (`repo`) and `FDROID_KEY_PASSWORD`.
 3. Under **Settings → Pages**, set **Source** to **GitHub Actions**.
 4. Publish a release, or run **Actions → F-Droid repository → Run workflow**. The workflow is [`.github/workflows/fdroid-repo.yml`](.github/workflows/fdroid-repo.yml); it keeps the newest three releases.
-5. Share the repository's key fingerprint (printed in the workflow log as "Creating signed index with this key") next to the link above, so users can check it.
+5. Keep the fingerprint in the link above in step with the repository key. The workflow log prints it as "Creating signed index with this key".
 
 ### Tests
 
