@@ -1,0 +1,1 @@
+New package name: io.github.ornixlabs_collab.amalmuhasabah. Back up in the old app, install this one, restore the backup, then remove the old app.
