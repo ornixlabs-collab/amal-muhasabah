@@ -1,0 +1,2 @@
+Settings → About now shows the Ornix Labs logo and maker line.
+Updates now come from the Ornix Labs F-Droid repository.
