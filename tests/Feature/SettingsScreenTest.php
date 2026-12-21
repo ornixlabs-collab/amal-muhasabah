@@ -137,6 +137,14 @@ it('credits the sound clip and the app version', function () {
         ->assertSee('আইকন: Lucide (ISC লাইসেন্স)');
 });
 
+it('names Ornix Labs as the maker in About, with its logo', function () {
+    Native::visit('/settings')->wait(0.2)
+        ->assertSee('তৈরি করেছে Ornix Labs')
+        ->assertSee(__('settings.about.maker_tagline'));
+
+    expect(public_path('images/ornix-labs.png'))->toBeFile();
+});
+
 it('keeps the settings screen accessible', function () {
     Native::visit('/settings')->wait(0.2)->assertAccessible();
 });

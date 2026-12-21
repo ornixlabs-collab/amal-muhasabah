@@ -151,6 +151,13 @@
                 <text class="text-xs text-theme-muted">{{ __('settings.about.credit_prayer') }}</text>
                 <text class="text-xs text-theme-muted">{{ __('settings.about.credit_hijri') }}</text>
                 <text class="text-xs text-theme-muted">{{ __('settings.about.credit_fonts') }}</text>
+                <row ref="about-maker" class="w-full items-center gap-3 pt-3">
+                    <image src="images/ornix-labs.png" alt="{{ __('settings.about.maker_logo') }}" fit="contain" class="w-[44] h-[44]" />
+                    <column class="flex-1 gap-0.5">
+                        <text class="text-sm font-semibold text-theme-ink">{{ __('settings.about.made_by') }}</text>
+                        <text class="text-xs text-theme-muted">{{ __('settings.about.maker_tagline') }}</text>
+                    </column>
+                </row>
             </column>
         </column>
         @include('native.partials.tour-room')
