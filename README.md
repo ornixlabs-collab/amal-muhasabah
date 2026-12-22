@@ -79,6 +79,10 @@ Releases are signed APKs attached to GitHub Releases. The Ornix Labs F-Droid rep
      rm -f "$d/amal_adhan.mp3" "$d/amal_adhan_fajr.ogg"
    done
    ```
+   The build copies `resources/fonts` into the Android project but never removes old files, so also clear that copy before building; the build fills it again with the current fonts:
+   ```sh
+   rm -f nativephp/android/app/src/main/assets/fonts/*
+   ```
    Release builds also need code shrinking, or the APK is about 90 MB. In `.env` (leave resource shrinking off: it would drop widget icons, photos and sounds that the code loads by name):
    ```
    NATIVEPHP_ANDROID_MINIFY_ENABLED=true
