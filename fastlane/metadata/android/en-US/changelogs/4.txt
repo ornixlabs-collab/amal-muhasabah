@@ -1,0 +1,2 @@
+Smaller app: development tools are no longer included.
+About shows a simpler maker line.
