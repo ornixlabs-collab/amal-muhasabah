@@ -82,7 +82,7 @@ return [
         'credit_hijri' => 'হিজরি তারিখ: উম্মুল কুরা ক্যালেন্ডার (islamic-network/calendar)',
         'credit_fonts' => 'ফন্ট: Baloo Da 2, Amiri (SIL Open Font License)',
         'made_by' => 'তৈরি করেছে Ornix Labs',
-        'maker_tagline' => 'বিনামূল্যে ও ওপেন সোর্স, আপডেট আসে F-Droid দিয়ে',
+        'maker_tagline' => 'বিনামূল্যে ও ওপেন সোর্স',
         'maker_logo' => 'Ornix Labs-এর লোগো',
     ],
 ];
