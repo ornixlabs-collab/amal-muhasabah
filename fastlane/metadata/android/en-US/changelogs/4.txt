@@ -1,2 +1,3 @@
 Smaller app: development tools are no longer included.
 About shows a simpler maker line.
+New Bangla font, Noto Sans Bengali: clearer and easier to read.

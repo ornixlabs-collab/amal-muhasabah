@@ -80,7 +80,7 @@ return [
         'credit_icons' => 'Icons: Lucide (ISC licence)',
         'credit_prayer' => 'Prayer times: islamic-network/prayer-times (calculated on the phone)',
         'credit_hijri' => 'Hijri dates: Umm al-Qura calendar (islamic-network/calendar)',
-        'credit_fonts' => 'Fonts: Baloo Da 2, Amiri (SIL Open Font License)',
+        'credit_fonts' => 'Fonts: Noto Sans Bengali, Amiri (SIL Open Font License)',
         'made_by' => 'Made by Ornix Labs',
         'maker_tagline' => 'Free and open source',
         'maker_logo' => 'Ornix Labs logo',

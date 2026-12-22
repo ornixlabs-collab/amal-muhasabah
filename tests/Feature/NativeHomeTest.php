@@ -61,7 +61,7 @@ it('bundles the bengali and arabic fonts the theme points at', function () {
         expect(resource_path("fonts/{$token}.ttf"))->toBeFile();
     }
 
-    foreach (['BalooDa2-Medium', 'BalooDa2-SemiBold', 'BalooDa2-Bold'] as $weight) {
+    foreach (['NotoSansBengali-Medium', 'NotoSansBengali-SemiBold', 'NotoSansBengali-Bold'] as $weight) {
         expect(resource_path("fonts/{$weight}.ttf"))->toBeFile();
     }
 });

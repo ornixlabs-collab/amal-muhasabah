@@ -21,9 +21,9 @@ import java.io.File
  * shape is described by App\Services\ReportExporter.
  */
 class ReportPdf(context: Context, private val report: JSONObject) {
-    private val regular = font(context, "BalooDa2-Regular", Typeface.DEFAULT)
-    private val semiBold = font(context, "BalooDa2-SemiBold", Typeface.DEFAULT_BOLD)
-    private val bold = font(context, "BalooDa2-Bold", Typeface.DEFAULT_BOLD)
+    private val regular = font(context, "NotoSansBengali-Regular", Typeface.DEFAULT)
+    private val semiBold = font(context, "NotoSansBengali-SemiBold", Typeface.DEFAULT_BOLD)
+    private val bold = font(context, "NotoSansBengali-Bold", Typeface.DEFAULT_BOLD)
 
     private val document = PdfDocument()
     private val shape = Paint(Paint.ANTI_ALIAS_FLAG)

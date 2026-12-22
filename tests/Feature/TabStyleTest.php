@@ -45,7 +45,7 @@ it('hands the native bar both light and dark palettes and the app font', functio
 
     $keys = ['bar', 'line', 'active', 'inactive', 'tick', 'capsule', 'pill', 'on_pill', 'page'];
 
-    expect($configuration['font'])->toBe('BalooDa2-Medium')
+    expect($configuration['font'])->toBe('NotoSansBengali-Medium')
         ->and(array_keys($configuration['light']))->toEqualCanonicalizing($keys)
         ->and(array_keys($configuration['dark']))->toEqualCanonicalizing($keys);
 
