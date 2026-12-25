@@ -33,7 +33,7 @@
             <pressable
                 ref="adhkar-item-{{ $set }}-{{ $dhikr['key'] }}"
                 native:key="adhkar-{{ $set }}-{{ $dhikr['key'] }}"
-                @press="openDhikr({{ $index }})"
+                @press="openDhikr({{ array_search($set, Adhkar::SETS, true) * 100 + $index }})"
                 :press-scale="0.98"
                 a11y-label="{{ Adhkar::text($dhikr['key'], 'title', $set) }}, {{ $times($dhikr['count']) }}, {{ $complete ? __('amal.today.state_done') : BanglaNumber::fraction($count, $dhikr['count']) }}"
                 class="w-full min-h-[64] flex-row items-center gap-3 rounded-xl bg-theme-surface border border-theme-line p-4"

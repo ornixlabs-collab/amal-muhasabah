@@ -54,6 +54,12 @@ object CounterRenderer {
 
     @Composable
     fun Render(node: NativeUINode, modifier: Modifier) {
+        // Pages of a pager can hand a slot to another dhikr: keep each one's state apart.
+        androidx.compose.runtime.key(node.id) { Content(node, modifier) }
+    }
+
+    @Composable
+    private fun Content(node: NativeUINode, modifier: Modifier) {
         val moves = node.moves()
         val count = node.props.getFloat("count").coerceAtLeast(0f)
         val target = node.props.getFloat("target", 1f).coerceAtLeast(1f)

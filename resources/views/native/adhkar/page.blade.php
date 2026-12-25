@@ -30,6 +30,7 @@
         <column class="w-full items-center gap-2 pb-2">
             <pressable
                 ref="adhkar-count-{{ $dhikr['key'] }}"
+                native:key="adhkar-count-{{ $set }}-{{ $dhikr['key'] }}"
                 @press="count"
                 @longPress="resetOne"
                 :press-scale="0.97"
@@ -38,6 +39,7 @@
                 class="w-[208] h-[208] items-center justify-center"
             >
                 <amal-counter
+                    native:key="adhkar-counter-{{ $set }}-{{ $dhikr['key'] }}"
                     :count="$count"
                     :target="$dhikr['count']"
                     label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::digits($count) }}"

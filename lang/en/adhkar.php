@@ -12,12 +12,12 @@ return [
     ],
     'times' => '{1} Once|[2,*] :count times',
     'progress' => ':done/:total',
+    'done_count' => 'Done :done',
     'read' => 'Read it',
     'tap' => 'Tap to count',
     'tap_hint' => 'Each tap counts once',
     'swipe_hint' => 'Swipe sideways for the previous or next dua',
     'reset' => 'Start over',
-    'list' => 'List',
     'done_title' => [
         'morning' => 'Morning adhkar done',
         'evening' => 'Evening adhkar done',

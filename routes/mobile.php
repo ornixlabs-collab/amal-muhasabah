@@ -3,6 +3,7 @@
 use App\NativeComponents\AchievementEditor;
 use App\NativeComponents\Achievements;
 use App\NativeComponents\Adhkar;
+use App\NativeComponents\AdhkarReader;
 use App\NativeComponents\AmalList;
 use App\NativeComponents\GoalEditor;
 use App\NativeComponents\Goals;
@@ -34,4 +35,5 @@ Route::nativeGroup(MainLayout::class, function (): void {
     Route::native('/reminders', ReminderSettings::class);
     Route::native('/welcome', Welcome::class);
     Route::native('/adhkar/{set}', Adhkar::class);
+    Route::native('/adhkar/{set}/{dhikr}', AdhkarReader::class);
 });
