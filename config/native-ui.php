@@ -154,9 +154,9 @@ return [
     | font-medium / font-semibold / font-bold pick the sibling weight files.
     */
     'fonts' => [
-        'default' => 'NotoSansBengali-Regular',
-        'bangla' => 'NotoSansBengali-Regular',
-        'bangla-bold' => 'NotoSansBengali-Bold',
+        'default' => 'AnekBangla-Regular',
+        'bangla' => 'AnekBangla-Regular',
+        'bangla-bold' => 'AnekBangla-Bold',
         'arabic' => 'Amiri-Regular',
         'arabic-bold' => 'Amiri-Bold',
     ],

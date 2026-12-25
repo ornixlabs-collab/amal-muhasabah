@@ -1,5 +1,5 @@
 Smaller app: development tools are no longer included.
 About shows a simpler maker line.
-New Bangla font, Noto Sans Bengali: clearer and easier to read.
+New Bangla font, Anek Bangla: modern, clearer and easier to read.
 Prohibited times for salah: Today and the widget show them, and nafl cannot be ticked then.
 Jumuah mode: Jumuah in place of Dhuhr on Fridays, the Friday sunnah in the checklist, a Friday widget look, and a Thursday-night reminder with all the Jumuah sunnah, Al-Kahf included.

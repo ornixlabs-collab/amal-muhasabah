@@ -26,7 +26,7 @@ class MainLayout extends NativeLayout
     /** Tab roots show no back button; pushed screens (e.g. the amal editor) do. */
     private const TAB_SCREENS = [Today::class, Week::class, Goals::class, Achievements::class, Settings::class];
 
-    protected ?string $font = 'NotoSansBengali-Medium';
+    protected ?string $font = 'AnekBangla-Medium';
 
     public function navBar(NativeComponent $screen): ?NavBar
     {

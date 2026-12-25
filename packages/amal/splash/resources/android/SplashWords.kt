@@ -19,8 +19,8 @@ internal class SplashWords(context: Context) {
 
     private val lines = listOf(
         Line("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", 24f, 540f, Color.parseColor("#E9CF8E"), font(context, "Amiri-Regular", Typeface.SERIF)),
-        Line(NAME, 42f, 592f, Color.parseColor("#FBF8F0"), font(context, "NotoSansBengali-Bold", Typeface.DEFAULT_BOLD)),
-        Line("Amal Muhasabah", 16f, 652f, Color.parseColor("#C9D8D0"), font(context, "NotoSansBengali-Medium", Typeface.DEFAULT)),
+        Line(NAME, 42f, 592f, Color.parseColor("#FBF8F0"), font(context, "AnekBangla-Bold", Typeface.DEFAULT_BOLD)),
+        Line("Amal Muhasabah", 16f, 652f, Color.parseColor("#C9D8D0"), font(context, "AnekBangla-Medium", Typeface.DEFAULT)),
     )
     private var laidOutFor = 0f
     private var layouts = emptyList<StaticLayout>()
