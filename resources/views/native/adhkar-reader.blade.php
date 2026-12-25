@@ -12,7 +12,7 @@
     </column>
     <amal-glide-pager ref="adhkar-pages" :page="$position" :delay="$settling ? 380 : 0" :moving="! Motion::reduced()" on-page-change="turnTo" class="w-full flex-1">
         @foreach ($items as $index => $dhikr)
-            @include('native.adhkar.page', ['dhikr' => $dhikr, 'index' => $index, 'total' => $total, 'set' => $set, 'count' => $counts[$dhikr['key']] ?? 0])
+            @include('native.adhkar.page', ['dhikr' => $dhikr, 'index' => $index, 'total' => $total, 'set' => $set, 'count' => $counts[$dhikr['key']] ?? 0, 'items' => $items, 'counts' => $counts])
         @endforeach
     </amal-glide-pager>
 </column>

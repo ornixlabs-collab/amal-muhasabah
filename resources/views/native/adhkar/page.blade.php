@@ -1,4 +1,4 @@
-{{-- One dhikr, a page of the swipeable reader. Params: dhikr, index, total, set, count. --}}
+{{-- One dhikr, a page of the swipeable reader. Params: dhikr, index, total, set, count, items, counts. --}}
 @use('App\Support\Adhkar')
 @use('App\Support\BanglaNumber')
 @use('App\Support\Motion')
@@ -58,12 +58,16 @@
                     <icon name="custom:chevron-right" :size="22" class="text-theme-muted" />
                 </pressable>
             </row>
-            <row class="items-center gap-2 pt-1" a11y-label="{{ __('adhkar.swipe') }}">
-                <icon name="custom:chevron-left" :size="14" class="text-theme-muted" />
-                <column class="w-[5] h-[5] rounded-full bg-theme-line" />
-                <column class="w-[16] h-[5] rounded-full bg-theme-gold" />
-                <column class="w-[5] h-[5] rounded-full bg-theme-line" />
-                <icon name="custom:chevron-right" :size="14" class="text-theme-muted" />
+            <row class="items-center gap-[5] pt-2" a11y-label="{{ __('adhkar.swipe') }}">
+                @foreach ($items as $i => $other)
+                    @if ($i === $index)
+                        <column class="w-[18] h-[6] rounded-full bg-theme-gold" />
+                    @elseif (($counts[$other['key']] ?? 0) >= $other['count'])
+                        <column class="w-[6] h-[6] rounded-full bg-theme-gold/40" />
+                    @else
+                        <column class="w-[6] h-[6] rounded-full bg-theme-line" />
+                    @endif
+                @endforeach
             </row>
         </column>
     </column>
