@@ -136,7 +136,7 @@ object CounterRenderer {
                         val angle = (-90f + 360f * i / total) * (PI.toFloat() / 180f)
                         val at = center + Offset(cos(angle) * beadRing, sin(angle) * beadRing)
                         val on = (lit - i).coerceIn(0f, 1f)
-                        drawCircle(line, bead)
+                        drawCircle(line, bead, at)
                         if (on > 0f) drawCircle(gold, bead * (0.6f + 0.4f * on) * (1f + 0.25f * (1f - on)), at)
                     }
                 } else if (total > MAX_BEADS) {
