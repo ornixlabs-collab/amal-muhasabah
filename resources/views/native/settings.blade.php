@@ -10,6 +10,7 @@
                 @include('native.partials.diamond-heading', ['title' => __('settings.sections.prayer')])
                 @include('native.partials.settings-link', ['ref' => 'open-prayer', 'action' => 'openPrayer', 'title' => __('prayer.settings_title'), 'summary' => $prayerSummary])
                 @include('native.partials.settings-link', ['ref' => 'open-reminders', 'action' => 'openReminders', 'title' => __('reminders.title'), 'summary' => $remindersSummary])
+                @include('native.partials.settings-link', ['ref' => 'open-adhkar', 'action' => 'openAdhkar', 'title' => __('adhkar.title'), 'summary' => __('adhkar.settings_summary')])
             </column>
         </column>
         <column ref="enter-1" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'alarm', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'alarm')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">

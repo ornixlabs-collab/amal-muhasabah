@@ -45,6 +45,18 @@
         </row>
     </pressable>
 
+    @if (in_array($item->key, ['morning_adhkar', 'evening_adhkar'], true))
+        <pressable
+            ref="amal-{{ $item->id }}-adhkar"
+            @press="openAdhkar('{{ $item->key }}')"
+            :press-scale="0.92"
+            a11y-label="{{ $item->name }}: {{ __('adhkar.open') }}"
+            class="w-[44] h-[44] items-center justify-center rounded-full border border-theme-gold"
+        >
+            <icon name="custom:book-open-text" :size="20" class="text-theme-gold-ink" />
+        </pressable>
+    @endif
+
     @if ($item->tag)
         <pressable
             ref="amal-{{ $item->id }}-tag"

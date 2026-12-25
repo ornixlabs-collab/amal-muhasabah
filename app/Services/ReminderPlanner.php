@@ -64,8 +64,8 @@ class ReminderPlanner
         return match ($reminder->kind) {
             ReminderKind::Prayer => $this->prayer($reminder, $day),
             ReminderKind::Tahajjud => $this->tahajjud($reminder, $day),
-            ReminderKind::MorningAdhkar => $this->afterPrayer($reminder, $day, 'fajr'),
-            ReminderKind::EveningAdhkar => $this->afterPrayer($reminder, $day, 'asr'),
+            ReminderKind::MorningAdhkar => $this->afterPrayer($reminder, $day, 'fajr', '/adhkar/morning'),
+            ReminderKind::EveningAdhkar => $this->afterPrayer($reminder, $day, 'asr', '/adhkar/evening'),
             ReminderKind::Bedtime => $this->simple($reminder, $this->at($reminder, $day), '/'),
             ReminderKind::NightlyMuhasabah => $this->nightlyMuhasabah($reminder, $day, $now),
             ReminderKind::WeeklyMuhasabah => $this->weeklyMuhasabah($reminder, $day),
@@ -159,9 +159,9 @@ class ReminderPlanner
         ];
     }
 
-    private function afterPrayer(Reminder $reminder, CarbonImmutable $day, string $prayer): PlannedReminder
+    private function afterPrayer(Reminder $reminder, CarbonImmutable $day, string $prayer, string $route): PlannedReminder
     {
-        return $this->simple($reminder, $this->prayers->forDate($day)->at($prayer)->addMinutes($reminder->offset_minutes), '/');
+        return $this->simple($reminder, $this->prayers->forDate($day)->at($prayer)->addMinutes($reminder->offset_minutes), $route);
     }
 
     private function nightlyMuhasabah(Reminder $reminder, CarbonImmutable $day, CarbonImmutable $now): ?PlannedReminder

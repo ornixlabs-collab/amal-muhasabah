@@ -272,6 +272,11 @@ class Today extends NativeComponent
         }
     }
 
+    public function openAdhkar(string $key): void
+    {
+        $this->navigate('/adhkar/'.($key === 'evening_adhkar' ? 'evening' : 'morning'));
+    }
+
     public function openEditor(): void
     {
         $this->navigate('/amal');

@@ -3,3 +3,4 @@ About shows a simpler maker line.
 New Bangla font, Anek Bangla: modern, clearer and easier to read.
 Prohibited times for salah: Today and the widget show them, and nafl cannot be ticked then.
 Jumuah mode: Jumuah in place of Dhuhr on Fridays, the Friday sunnah in the checklist, a Friday widget look, and a Thursday-night reminder with all the Jumuah sunnah, Al-Kahf included.
+Duas & adhkar: the authentic morning and evening adhkar with Arabic, meaning, source and a tap counter; finishing a set ticks it in Today.

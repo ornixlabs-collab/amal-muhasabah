@@ -103,6 +103,11 @@ class Settings extends NativeComponent
         $this->replace(AppTour::start());
     }
 
+    public function openAdhkar(): void
+    {
+        $this->navigate('/adhkar/now');
+    }
+
     public function openReminders(): void
     {
         $this->navigate('/reminders');
