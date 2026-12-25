@@ -58,7 +58,13 @@
                     <icon name="custom:chevron-right" :size="22" class="text-theme-muted" />
                 </pressable>
             </row>
-            <text class="text-xs text-theme-muted text-center">{{ $dhikr['count'] === 1 ? __('adhkar.read_hint') : __('adhkar.count_hint', ['n' => BanglaNumber::digits($dhikr['count'])]) }}</text>
+            <row class="items-center gap-2 pt-1" a11y-label="{{ __('adhkar.swipe') }}">
+                <icon name="custom:chevron-left" :size="14" class="text-theme-muted" />
+                <column class="w-[5] h-[5] rounded-full bg-theme-line" />
+                <column class="w-[16] h-[5] rounded-full bg-theme-gold" />
+                <column class="w-[5] h-[5] rounded-full bg-theme-line" />
+                <icon name="custom:chevron-right" :size="14" class="text-theme-muted" />
+            </row>
         </column>
     </column>
 </scroll-view>

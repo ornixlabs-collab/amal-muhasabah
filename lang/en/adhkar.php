@@ -17,8 +17,7 @@ return [
     'tap' => 'Tap to count',
     'tap_hint' => 'Each tap counts once',
     'next' => 'Next',
-    'read_hint' => 'Tap when you have read it · swipe for the previous or next dua',
-    'count_hint' => 'Tap the circle · moves on by itself at :n',
+    'swipe' => 'Swipe for the previous or next dua',
     'reset' => 'Start over',
     'done_title' => [
         'morning' => 'Morning adhkar done',
