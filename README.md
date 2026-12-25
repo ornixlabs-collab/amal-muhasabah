@@ -79,6 +79,10 @@ Releases are signed APKs attached to GitHub Releases. The Ornix Labs F-Droid rep
      rm -f "$d/amal_adhan.mp3" "$d/amal_adhan_fajr.ogg"
    done
    ```
+   The local plugins in `packages/amal` are mirrored into `vendor/amal`, not linked, and the build reads only the mirror. After any change to a plugin, refresh the mirror, or the APK ships the old plugin code and files:
+   ```sh
+   PATH="$HOME/.local/php84-bin:$PATH" composer reinstall amal/device amal/reminders amal/soft-haptics amal/splash amal/tab-bar amal/today-art
+   ```
    The build copies `resources/fonts` into the Android project but never removes old files, so also clear that copy before building; the build fills it again with the current fonts:
    ```sh
    rm -f nativephp/android/app/src/main/assets/fonts/*
