@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Data\PlannedReminder;
+use App\Enums\AmalCategory;
 use App\Enums\ReminderKind;
 use App\Models\AmalItem;
 use App\Models\Reminder;
@@ -70,7 +71,7 @@ class ReminderPlanner
             ReminderKind::WeeklyMuhasabah => $this->weeklyMuhasabah($reminder, $day),
             ReminderKind::SunnahFast => $this->sunnahFast($reminder, $day),
             ReminderKind::WhiteDays => $this->whiteDays($reminder, $day),
-            ReminderKind::JumuahKahf, ReminderKind::JumuahLeave, ReminderKind::JumuahDua => $this->jumuahReminder($reminder, $day),
+            ReminderKind::JumuahSunnah => $this->jumuahSunnah($reminder, $day),
             ReminderKind::Custom => $this->custom($reminder, $day),
         };
     }
@@ -221,39 +222,31 @@ class ReminderPlanner
     }
 
     /**
-     * Fridays with Jumuah mode on: Al-Kahf at its clock time, leaving for
-     * the masjid before Jumuah (only for those who pray it), and the hour of
-     * acceptance before Maghrib.
+     * Thursday night, as the night of Jumuah begins: one note with all of
+     * Friday's sunnah, Al-Kahf among them. No done button, since the ticks
+     * belong to Friday.
      */
-    private function jumuahReminder(Reminder $reminder, CarbonImmutable $day): ?PlannedReminder
+    private function jumuahSunnah(Reminder $reminder, CarbonImmutable $day): ?PlannedReminder
     {
-        if (! $this->jumuah->isJumuah($day)) {
+        if (! $this->jumuah->isJumuah($day->addDay())) {
             return null;
         }
 
-        $times = $this->prayers->forDate($day);
+        $names = AmalItem::query()
+            ->where('category', AmalCategory::Jumuah)
+            ->where('is_active', true)
+            ->orderByRaw("key = 'jumuah_kahf' desc")
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn (AmalItem $item): string => $item->name);
 
-        return match ($reminder->kind) {
-            ReminderKind::JumuahKahf => $this->simple($reminder, $this->at($reminder, $day), '/'),
-            ReminderKind::JumuahLeave => $this->jumuah->prays()
-                ? $this->withBody($this->simple($reminder, $times->at('dhuhr')->subMinutes($reminder->offset_minutes), '/'), __('reminders.texts.jumuah_leave_body', [
-                    'time' => DateText::time($times->at('dhuhr')),
-                ]))
-                : null,
-            default => $this->simple($reminder, $times->at('maghrib')->subMinutes($reminder->offset_minutes), '/'),
-        };
-    }
-
-    private function withBody(PlannedReminder $planned, string $body): PlannedReminder
-    {
         return new PlannedReminder(
-            id: $planned->id,
-            at: $planned->at,
-            channel: $planned->channel,
-            title: $planned->title,
-            body: $body,
-            route: $planned->route,
-            amalItemId: $planned->amalItemId,
+            id: $this->id($reminder, $day),
+            at: $this->at($reminder, $day),
+            channel: $reminder->kind->channel(),
+            title: __('reminders.texts.jumuah_sunnah_title'),
+            body: $names->isEmpty() ? __('reminders.texts.jumuah_sunnah_body') : $names->implode(' · '),
+            route: '/',
         );
     }
 

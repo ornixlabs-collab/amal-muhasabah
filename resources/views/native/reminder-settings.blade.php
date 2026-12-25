@@ -133,7 +133,7 @@
                         'name' => __('reminders.names.'.$reminder->key),
                         'hint' => __('reminders.hints.'.$reminder->key),
                         'first' => $loop->first,
-                        'controls' => $reminder->kind->hasClockTime() ? 'time' : 'offset',
+                        'controls' => 'time',
                     ])
                 @endforeach
             </column>

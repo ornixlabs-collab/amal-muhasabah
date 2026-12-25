@@ -37,9 +37,6 @@ class ReminderSettings extends NativeComponent
     /** Minutes after Fajr / Asr the adhkar reminders may ring. */
     public const ADHKAR_OFFSETS = [0, 10, 15, 20, 30, 45, 60];
 
-    /** Minutes before Jumuah or Maghrib for the Friday reminders. */
-    public const JUMUAH_OFFSETS = [15, 30, 45, 60, 90];
-
     /** Permission checks shown, in order; each matches a system settings page. */
     public const CHECKS = ['notifications', 'exact', 'full_screen', 'battery'];
 
@@ -245,7 +242,7 @@ class ReminderSettings extends NativeComponent
             'tahajjudNext' => $this->nextTahajjud($tahajjud),
             'daily' => $this->ofKinds($reminders, [ReminderKind::MorningAdhkar, ReminderKind::EveningAdhkar, ReminderKind::Bedtime, ReminderKind::NightlyMuhasabah]),
             'fasting' => $this->ofKinds($reminders, [ReminderKind::WeeklyMuhasabah, ReminderKind::SunnahFast, ReminderKind::WhiteDays]),
-            'jumuah' => $this->ofKinds($reminders, [ReminderKind::JumuahKahf, ReminderKind::JumuahLeave, ReminderKind::JumuahDua]),
+            'jumuah' => $this->ofKinds($reminders, [ReminderKind::JumuahSunnah]),
             'jumuahOn' => app(JumuahService::class)->isOn(),
             'custom' => $this->ofKinds($reminders, [ReminderKind::Custom]),
             'amalOptions' => AmalItem::activeInJournalOrder()->map(fn (AmalItem $item): string => $item->name)->values()->all(),
@@ -272,11 +269,7 @@ class ReminderSettings extends NativeComponent
      */
     private function offsetsFor(Reminder $reminder): array
     {
-        return match (true) {
-            $reminder->kind === ReminderKind::Prayer => Reminder::OFFSETS,
-            $reminder->kind->isJumuah() => self::JUMUAH_OFFSETS,
-            default => self::ADHKAR_OFFSETS,
-        };
+        return $reminder->kind === ReminderKind::Prayer ? Reminder::OFFSETS : self::ADHKAR_OFFSETS;
     }
 
     private function offsetLabel(Reminder $reminder, int $minutes): string
@@ -285,7 +278,7 @@ class ReminderSettings extends NativeComponent
             return __('reminders.at_time');
         }
 
-        $key = $reminder->kind === ReminderKind::Prayer || $reminder->kind->isJumuah() ? 'reminders.before' : 'reminders.after';
+        $key = $reminder->kind === ReminderKind::Prayer ? 'reminders.before' : 'reminders.after';
 
         return __($key, ['m' => BanglaNumber::digits($minutes)]);
     }
