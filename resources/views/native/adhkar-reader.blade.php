@@ -10,7 +10,7 @@
         </row>
         <amal-bars parts="1:{{ round($total ? $done / $total : 0, 3) }}:{{ Palette::pair('gold') }}:{{ Palette::pair('line') }}" :moving="false" class="w-full h-[5]" />
     </column>
-    <amal-glide-pager ref="adhkar-pages" :page="$position" :delay="$settling ? 700 : 0" :moving="! Motion::reduced()" on-page-change="turnTo" class="w-full flex-1">
+    <amal-glide-pager ref="adhkar-pages" :page="$position" :delay="$settling ? 380 : 0" :moving="! Motion::reduced()" on-page-change="turnTo" class="w-full flex-1">
         @foreach ($items as $index => $dhikr)
             @include('native.adhkar.page', ['dhikr' => $dhikr, 'index' => $index, 'total' => $total, 'set' => $set, 'count' => $counts[$dhikr['key']] ?? 0])
         @endforeach

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AmalItem;
+use App\Models\DailyLog;
 use App\Models\Setting;
 use App\Support\Adhkar;
 use Carbon\CarbonInterface;
@@ -66,6 +67,12 @@ class AdhkarProgress
         $counts = $this->counts($set, $date);
         $current = $counts[$dhikr['key']] ?? 0;
 
+        if ($dhikr['count'] === 1 && $current >= 1) {
+            $this->resetOne($set, $position, $date);
+
+            return $position;
+        }
+
         if ($current < $dhikr['count']) {
             $counts[$dhikr['key']] = $current + 1;
             $this->save($set, $date, $counts);
@@ -99,6 +106,19 @@ class AdhkarProgress
             $counts = $this->counts($set, $date);
             unset($counts[$dhikr['key']]);
             $this->save($set, $date, $counts);
+            $this->untickAmal($set, $date);
+        }
+    }
+
+    /** A set that is no longer complete takes its amal tick back. */
+    private function untickAmal(string $set, CarbonInterface $date): void
+    {
+        $item = AmalItem::query()->where('key', "{$set}_adhkar")->where('is_active', true)->first();
+
+        $wasDone = $item !== null && DailyLog::query()->where('amal_item_id', $item->id)->whereDate('date', $date)->where('done', true)->exists();
+
+        if ($wasDone) {
+            $this->logger->reset($item, $date);
         }
     }
 

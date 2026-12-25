@@ -1,6 +1,5 @@
 package com.amal.plugins.today_art
 
-import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,14 +42,13 @@ object GlidePagerRenderer {
         // an echo of a swipe already matches the current page and does nothing.
         LaunchedEffect(requested) {
             if (requested == state.currentPage) return@LaunchedEffect
-            Log.d("AmalGlidePager", "glide ${state.currentPage} -> $requested after ${pause}ms")
             lastReported = requested
             if (!moves) {
                 state.scrollToPage(requested)
                 return@LaunchedEffect
             }
             if (pause > 0) delay(pause)
-            state.animateScrollToPage(requested, animationSpec = tween(650, easing = SOFT))
+            state.animateScrollToPage(requested, animationSpec = tween(450, easing = SOFT))
         }
 
         if (callback != 0) {

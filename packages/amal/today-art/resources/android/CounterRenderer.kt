@@ -64,7 +64,7 @@ object CounterRenderer {
             if (moves) spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow) else tween(0),
             label = "filled",
         )
-        val finish by animateFloatAsState(if (done) 1f else 0f, glide(moves, 900), label = "finish")
+        val finish by animateFloatAsState(if (done) 1f else 0f, glide(moves, 420), label = "finish")
         val ripple = remember { Animatable(1f) }
         val glow = remember { Animatable(0f) }
         var last by remember { mutableFloatStateOf(count) }

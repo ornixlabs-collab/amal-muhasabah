@@ -3,6 +3,7 @@
 use App\Models\AmalItem;
 use App\Models\DailyLog;
 use App\Models\Setting;
+use App\Services\AmalLogger;
 use App\Services\ReminderPlanner;
 use App\Support\Adhkar;
 use Carbon\CarbonImmutable;
@@ -149,8 +150,25 @@ it('lets the tick play before gliding on, but not after a swipe', function () {
     };
 
     $screen = Native::visit('/adhkar/morning/0')->wait(0.2)->tap('adhkar-count-sayyid_istighfar');
-    expect($find($screen->tree(), 'amal_glide_pager')['props'])->toMatchArray(['page' => 1, 'delay' => 700]);
+    expect($find($screen->tree(), 'amal_glide_pager')['props'])->toMatchArray(['page' => 1, 'delay' => 380]);
 
     $screen->call('turnTo', 3);
     expect($find($screen->tree(), 'amal_glide_pager')['props'])->toMatchArray(['page' => 3, 'delay' => 0]);
+});
+
+it('unchecks a read-once dua on a second tap and takes back the set tick', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-18 08:00'));
+    $counts = collect(Adhkar::for('morning'))->mapWithKeys(fn (array $d): array => [$d['key'] => $d['count']])->all();
+    Setting::put('adhkar.morning', ['date' => '2026-12-18', 'counts' => $counts]);
+    $item = AmalItem::query()->where('key', 'morning_adhkar')->first();
+    app(AmalLogger::class)->complete($item, now());
+
+    $screen = Native::visit('/adhkar/morning/0')->wait(0.2)->tap('adhkar-count-sayyid_istighfar');
+
+    expect($screen->get('dhikr'))->toBe('0')
+        ->and(Setting::get('adhkar.morning')['counts'])->not->toHaveKey('sayyid_istighfar')
+        ->and(DailyLog::query()->where('amal_item_id', $item->id)->where('done', true)->exists())->toBeFalse();
+
+    $screen->tap('adhkar-count-sayyid_istighfar');
+    expect(Setting::get('adhkar.morning')['counts']['sayyid_istighfar'])->toBe(1);
 });
