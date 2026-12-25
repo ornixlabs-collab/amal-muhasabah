@@ -129,7 +129,7 @@ it('hands the counter every colour it draws with', function () {
     $counter = $find(Native::visit('/adhkar/morning/0')->wait(0.2)->tree());
     $props = $counter['props'] ?? [];
 
-    expect($props)->toHaveKeys(['count', 'target', 'label', 'gold', 'deep', 'ink', 'finished', 'mark', 'line'])
+    expect($props)->toHaveKeys(['count', 'target', 'label', 'gold', 'deep', 'ink'])
         ->and($props['target'])->toEqual(1.0)
         ->and($props['deep'])->not->toBe('');
 });

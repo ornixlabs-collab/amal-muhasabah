@@ -2,7 +2,8 @@
 @use('App\Support\Adhkar')
 @use('App\Support\BanglaNumber')
 @use('App\Support\Motion')
-@use('App\Support\Palette')
+@use('App\Icons\Android')
+@use('App\Icons\Ios')
 @php
     $times = trans_choice('adhkar.times', $dhikr['count'], ['count' => BanglaNumber::digits($dhikr['count'])]);
     $virtue = Adhkar::text($dhikr['key'], 'virtue', $set);
@@ -28,32 +29,36 @@
         </column>
 
         <column class="w-full items-center gap-2 pb-2">
-            <pressable
-                ref="adhkar-count-{{ $dhikr['key'] }}"
-                native:key="adhkar-count-{{ $set }}-{{ $dhikr['key'] }}"
-                @press="count"
-                @longPress="resetOne"
-                :press-scale="0.97"
-                a11y-label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::fraction($count, $dhikr['count']) }}"
-                a11y-hint="{{ __('adhkar.tap_hint') }}"
-                class="w-[208] h-[208] items-center justify-center"
-            >
-                <amal-counter
-                    native:key="adhkar-counter-{{ $set }}-{{ $dhikr['key'] }}"
-                    :count="$count"
-                    :target="$dhikr['count']"
-                    label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::digits($count) }}"
-                    gold="{{ Palette::pair('gold-light') }}"
-                    deep="{{ Palette::pair('gold') }}"
-                    ink="#1D2A25|#1D2A25"
-                    finished="#0D4A3A|#1E6A52"
-                    mark="#E3CF98|#E3CF98"
-                    line="{{ Palette::pair('line') }}"
-                    :moving="! Motion::reduced()"
-                    class="w-[208] h-[208]"
-                />
-            </pressable>
-            <text class="text-xs text-theme-muted">{{ __('adhkar.swipe_hint') }}</text>
+            <row class="w-full items-center justify-center gap-4">
+                <pressable ref="adhkar-reset-{{ $dhikr['key'] }}" @press="resetOne" :press-scale="0.9" a11y-label="{{ __('adhkar.reset') }}" class="w-[48] h-[48] items-center justify-center rounded-full border border-theme-line">
+                    <icon :ios="Ios::ArrowCounterclockwise" :android="Android::Replay" :size="22" class="text-theme-muted" />
+                </pressable>
+                <pressable
+                    ref="adhkar-count-{{ $dhikr['key'] }}"
+                    native:key="adhkar-count-{{ $set }}-{{ $dhikr['key'] }}"
+                    @press="count"
+                    :press-scale="0.96"
+                    a11y-label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::fraction($count, $dhikr['count']) }}"
+                    a11y-hint="{{ __('adhkar.tap_hint') }}"
+                    class="w-[160] h-[160] items-center justify-center"
+                >
+                    <amal-counter
+                        native:key="adhkar-counter-{{ $set }}-{{ $dhikr['key'] }}"
+                        :count="$count"
+                        :target="$dhikr['count']"
+                        label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::digits($count) }}"
+                        gold="#F7DFA0|#F7DFA0"
+                        deep="#C9A14E|#C9A14E"
+                        ink="#2A1E05|#2A1E05"
+                        :moving="! Motion::reduced()"
+                        class="w-[160] h-[160]"
+                    />
+                </pressable>
+                <pressable ref="adhkar-next-{{ $dhikr['key'] }}" @press="turnTo({{ $index + 1 < $total ? $index + 1 : $index }})" :press-scale="0.9" a11y-label="{{ __('adhkar.next') }}" class="w-[48] h-[48] items-center justify-center rounded-full border border-theme-line">
+                    <icon name="custom:chevron-right" :size="22" class="text-theme-muted" />
+                </pressable>
+            </row>
+            <text class="text-xs text-theme-muted text-center">{{ $dhikr['count'] === 1 ? __('adhkar.read_hint') : __('adhkar.count_hint', ['n' => BanglaNumber::digits($dhikr['count'])]) }}</text>
         </column>
     </column>
 </scroll-view>

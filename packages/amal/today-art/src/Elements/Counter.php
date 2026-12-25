@@ -15,9 +15,6 @@ class Counter extends Drawing
         'gold' => 'string',
         'deep' => 'string',
         'ink' => 'string',
-        'finished' => 'string',
-        'mark' => 'string',
-        'line' => 'string',
         'moving' => 'bool',
     ];
 

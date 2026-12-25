@@ -30,28 +30,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.nativephp.mobile.ui.nativerender.NativeUINode
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.sin
 
 /**
- * The adhkar tap counter. A gold disc inside a ring of beads (or a smooth
- * arc past 33). Each count lights the next bead, sends a soft ripple out
- * like a drop in still water and rolls the number up. At the target the
- * disc turns emerald, a tick draws itself and an eight-point star blooms
- * behind it.
+ * The adhkar tap counter: the design's gold disc in a soft halo. Each count
+ * sends a ripple out like a drop in still water, breathes a glow and rolls
+ * the number up; at the target the number gives way to a drawn tick.
  */
 object CounterRenderer {
-    private const val MAX_BEADS = 33
-
     @Composable
     fun Render(node: NativeUINode, modifier: Modifier) {
         // Pages of a pager can hand a slot to another dhikr: keep each one's state apart.
@@ -68,9 +58,6 @@ object CounterRenderer {
         val gold = node.color("gold")
         val goldDeep = node.color("deep")
         val ink = node.color("ink")
-        val primary = node.color("finished")
-        val onPrimary = node.color("mark")
-        val line = node.color("line")
 
         val filled by animateFloatAsState(
             (count / target).coerceIn(0f, 1f),
@@ -101,66 +88,31 @@ object CounterRenderer {
         Box(modifier, contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val outer = size.minDimension / 2
-                val beadRing = outer * 0.86f
-                val disc = outer * 0.66f
+                val disc = outer * 0.72f
+                val halo = 6f * density
 
-                // Halo that breathes out after each count, and stays warm when done.
-                val halo = (glow.value * 0.35f + finish * 0.25f).coerceIn(0f, 0.6f)
-                if (halo > 0f) {
-                    drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = halo), gold.copy(alpha = 0f)), center, outer), outer)
+                // Soft glow that breathes out after each count.
+                if (glow.value > 0f) {
+                    drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.35f * glow.value), gold.copy(alpha = 0f)), center, outer), outer)
                 }
 
                 // Ripple: a thin ring that widens from the disc and fades.
                 if (ripple.value < 1f) {
-                    val r = disc + (outer - disc) * ripple.value
-                    drawCircle(gold.copy(alpha = (1f - ripple.value) * 0.7f), r, style = Stroke(2f * density * (1f - ripple.value) + density))
+                    val r = disc + halo + (outer - disc - halo) * ripple.value
+                    drawCircle(gold.copy(alpha = (1f - ripple.value) * 0.6f), r, style = Stroke(density + 1.5f * density * (1f - ripple.value)))
                 }
 
-                // Eight-point star blooming behind the disc when finished.
-                if (finish > 0f) {
-                    val star = disc * (1f + 0.22f * finish)
-                    rotate(45f * finish) {
-                        for (turn in listOf(0f, 45f)) {
-                            rotate(turn) {
-                                drawRect(
-                                    gold.copy(alpha = 0.55f * finish),
-                                    topLeft = center - Offset(star * 0.8f, star * 0.8f),
-                                    size = androidx.compose.ui.geometry.Size(star * 1.6f, star * 1.6f),
-                                    style = Stroke(1.5f * density),
-                                )
-                            }
-                        }
-                    }
-                }
+                // The design's halo ring, filling a little brighter as the count grows.
+                drawCircle(gold.copy(alpha = 0.2f + 0.15f * filled), disc + halo / 2, style = Stroke(halo))
 
-                // Progress: beads for small counts, a smooth arc for large ones.
-                val total = target.toInt()
-                if (total in 2..MAX_BEADS) {
-                    val bead = min(outer * 0.07f, (2f * PI.toFloat() * beadRing / total) * 0.28f)
-                    val lit = filled * total
-                    for (i in 0 until total) {
-                        val angle = (-90f + 360f * i / total) * (PI.toFloat() / 180f)
-                        val at = center + Offset(cos(angle) * beadRing, sin(angle) * beadRing)
-                        val on = (lit - i).coerceIn(0f, 1f)
-                        drawCircle(line, bead, at)
-                        if (on > 0f) drawCircle(gold, bead * (0.6f + 0.4f * on) * (1f + 0.25f * (1f - on)), at)
-                    }
-                } else if (total > MAX_BEADS) {
-                    val stroke = Stroke(outer * 0.07f, cap = StrokeCap.Round)
-                    val arcSize = androidx.compose.ui.geometry.Size(beadRing * 2, beadRing * 2)
-                    val corner = center - Offset(beadRing, beadRing)
-                    drawArc(line, 0f, 360f, false, corner, arcSize, style = stroke)
-                    if (filled > 0f) drawArc(gold, -90f, 360f * filled, false, corner, arcSize, style = stroke)
-                }
+                // Gold disc, lit from above.
+                drawCircle(
+                    Brush.radialGradient(listOf(gold, goldDeep), center - Offset(0f, disc * 0.3f), disc * 1.35f),
+                    disc,
+                )
 
-                // The disc: gold with a light top, warming to emerald when done.
-                val top = lerp(gold, primary, finish)
-                val bottom = lerp(goldDeep, primary, finish)
-                drawCircle(Brush.verticalGradient(listOf(top, bottom), center.y - disc, center.y + disc), disc)
-                drawCircle(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f * (1f - finish)), disc * 0.92f, center - Offset(0f, disc * 0.06f), style = Stroke(density))
-
-                // Tick, drawn after the disc has turned.
-                val tick = ((finish - 0.4f) / 0.6f).coerceIn(0f, 1f)
+                // Tick, drawn when the count is reached.
+                val tick = ((finish - 0.2f) / 0.8f).coerceIn(0f, 1f)
                 if (tick > 0f) {
                     val s = disc / 12f
                     val a = center + Offset(-5f * s, 0f)
@@ -177,7 +129,7 @@ object CounterRenderer {
                             lineTo(end.x, end.y)
                         }
                     }
-                    drawPath(path, onPrimary, style = Stroke(1.6f * s, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                    drawPath(path, ink, style = Stroke(1.6f * s, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 }
             }
 
