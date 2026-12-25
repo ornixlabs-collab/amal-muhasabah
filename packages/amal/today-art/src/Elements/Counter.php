@@ -13,10 +13,10 @@ class Counter extends Drawing
         'target' => 'float',
         'label' => 'string',
         'gold' => 'string',
-        'gold_deep' => 'string',
+        'deep' => 'string',
         'ink' => 'string',
-        'primary' => 'string',
-        'on_primary' => 'string',
+        'finished' => 'string',
+        'mark' => 'string',
         'line' => 'string',
         'moving' => 'bool',
     ];

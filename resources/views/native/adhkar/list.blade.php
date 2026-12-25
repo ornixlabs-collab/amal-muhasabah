@@ -42,7 +42,7 @@
                     <text class="text-base font-semibold {{ $complete ? 'text-theme-muted' : 'text-theme-ink' }}">{{ Adhkar::text($dhikr['key'], 'title', $set) }}</text>
                     <text class="text-xs text-theme-muted">{{ $times($dhikr['count']) }} · {{ Adhkar::text($dhikr['key'], 'source', $set) }}</text>
                 </column>
-                <column class="w-[44] h-[44] items-center justify-center rounded-full border-2 border-theme-gold {{ $complete ? 'bg-theme-gold-light' : '' }}">
+                <column class="h-[44] min-w-[44] px-2 items-center justify-center rounded-full border-2 border-theme-gold {{ $complete ? 'bg-theme-gold-light' : '' }}">
                     @if ($complete)
                         <icon name="custom:check" :size="18" class="text-[#1D2A25]" />
                     @else

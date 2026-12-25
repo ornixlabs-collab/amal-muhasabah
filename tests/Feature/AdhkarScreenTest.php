@@ -111,3 +111,25 @@ it('sends the adhkar reminders to their set', function () {
     expect($routes['morning_adhkar'] ?? null)->toBe('/adhkar/morning')
         ->and($routes['evening_adhkar'] ?? null)->toBe('/adhkar/evening');
 });
+
+it('hands the counter every colour it draws with', function () {
+    $find = function (array $node) use (&$find): ?array {
+        if (($node['type'] ?? null) === 'amal_counter') {
+            return $node;
+        }
+        foreach ($node['children'] ?? [] as $child) {
+            if ($found = $find($child)) {
+                return $found;
+            }
+        }
+
+        return null;
+    };
+
+    $counter = $find(Native::visit('/adhkar/morning/0')->wait(0.2)->tree());
+    $props = $counter['props'] ?? [];
+
+    expect($props)->toHaveKeys(['count', 'target', 'label', 'gold', 'deep', 'ink', 'finished', 'mark', 'line'])
+        ->and($props['target'])->toEqual(1.0)
+        ->and($props['deep'])->not->toBe('');
+});

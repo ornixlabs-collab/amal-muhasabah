@@ -66,10 +66,10 @@ object CounterRenderer {
         val done = count >= target
         val label = node.props.getString("label")
         val gold = node.color("gold")
-        val goldDeep = node.color("gold_deep")
+        val goldDeep = node.color("deep")
         val ink = node.color("ink")
-        val primary = node.color("primary")
-        val onPrimary = node.color("on_primary")
+        val primary = node.color("finished")
+        val onPrimary = node.color("mark")
         val line = node.color("line")
 
         val filled by animateFloatAsState(
