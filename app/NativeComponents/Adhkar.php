@@ -50,7 +50,6 @@ class Adhkar extends NativeComponent
         if ($set !== null && $set !== $this->set) {
             $this->set = $set;
             $this->open = -1;
-            Haptic::select();
         }
     }
 
@@ -64,11 +63,6 @@ class Adhkar extends NativeComponent
     public function closeDhikr(): void
     {
         $this->open = -1;
-    }
-
-    public function previous(): void
-    {
-        $this->open = max(0, $this->open - 1);
     }
 
     public function next(): void
@@ -125,18 +119,22 @@ class Adhkar extends NativeComponent
 
     public function render(): View
     {
-        $items = $this->items();
-        $counts = $this->counts();
-        $done = count(array_filter($items, fn (array $dhikr): bool => ($counts[$dhikr['key']] ?? 0) >= $dhikr['count']));
+        $sets = [];
+
+        foreach (AdhkarText::SETS as $set) {
+            $items = AdhkarText::for($set);
+            $counts = $this->progress()->counts($set, $this->today());
+            $done = count(array_filter($items, fn (array $dhikr): bool => ($counts[$dhikr['key']] ?? 0) >= $dhikr['count']));
+            $sets[$set] = ['items' => $items, 'counts' => $counts, 'done' => $done, 'finished' => $done === count($items)];
+        }
 
         return view('native.adhkar', [
             'set' => $this->set,
-            'items' => $items,
-            'counts' => $counts,
-            'done' => $done,
-            'finished' => $done === count($items),
-            'open' => $items[$this->open] ?? null,
+            'setIndex' => (int) array_search($this->set, AdhkarText::SETS, true),
+            'sets' => $sets,
+            'current' => $sets[$this->set],
             'position' => $this->open,
+            'reading' => isset($sets[$this->set]['items'][$this->open]),
         ]);
     }
 

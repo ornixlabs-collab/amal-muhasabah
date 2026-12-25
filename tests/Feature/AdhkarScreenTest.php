@@ -52,7 +52,7 @@ it('lists the set with each count and switches sets', function () {
     Native::visit('/adhkar/morning')->wait(0.2)
         ->assertSee(Adhkar::text('tasbih', 'title', 'morning'))
         ->assertSee('১০০ বার')
-        ->tap('adhkar-set-evening')
+        ->call('showSet', 1)
         ->assertSee(Adhkar::text('kalimat', 'title', 'evening'));
 });
 
@@ -61,10 +61,10 @@ it('counts taps and moves on when a dhikr reaches its count', function () {
 
     $screen->assertSee(Adhkar::text('tahlil', 'title', 'morning'));
     foreach (range(1, 10) as $tap) {
-        $screen->tap('adhkar-count');
+        $screen->tap('adhkar-count-tahlil');
     }
 
-    $screen->assertSee(Adhkar::text('tasbih', 'title', 'morning'));
+    expect($screen->get('open'))->toBe(2);
     expect(Setting::get('adhkar.morning'))->toBe(['date' => '2026-12-18', 'counts' => ['tahlil' => 10]]);
 });
 
@@ -80,7 +80,7 @@ it('ticks the morning adhkar amal when the whole set is done', function () {
     Setting::put('adhkar.morning', ['date' => '2026-12-18', 'counts' => $counts]);
 
     $screen = Native::visit('/adhkar/morning')->wait(0.2)->call('openDhikr', 15);
-    $screen->tap('adhkar-count')->assertSee(__('adhkar.done_title.morning'));
+    $screen->tap('adhkar-count-hasbi')->assertSee(__('adhkar.done_title.morning'));
 
     $item = AmalItem::where('key', 'morning_adhkar')->first();
     expect(DailyLog::where('amal_item_id', $item->id)->whereDate('date', '2026-12-18')->value('done'))->toBeTruthy();
@@ -100,4 +100,14 @@ it('sends the adhkar reminders to their set', function () {
 
     expect($routes['morning_adhkar'] ?? null)->toBe('/adhkar/morning')
         ->and($routes['evening_adhkar'] ?? null)->toBe('/adhkar/evening');
+});
+
+it('follows a swipe to another dua and back to the list', function () {
+    $screen = Native::visit('/adhkar/evening')->wait(0.2)->call('openDhikr', 0);
+
+    $screen->call('openDhikr', 4)->assertSee(Adhkar::text('afiyah', 'title', 'evening'));
+    expect($screen->get('open'))->toBe(4);
+
+    $screen->tap('adhkar-back');
+    expect($screen->get('open'))->toBe(-1);
 });
