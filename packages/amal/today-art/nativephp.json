@@ -196,6 +196,13 @@
             "blade": "Amal\\TodayArt\\Components\\Counter",
             "android_renderer": "com.amal.plugins.today_art.CounterRenderer",
             "self_closing": true
+        },
+        {
+            "type": "amal_glide_pager",
+            "element": "Amal\\TodayArt\\Elements\\GlidePager",
+            "blade": "Amal\\TodayArt\\Components\\GlidePager",
+            "android_renderer": "com.amal.plugins.today_art.GlidePagerRenderer",
+            "self_closing": false
         }
     ]
 }

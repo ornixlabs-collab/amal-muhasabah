@@ -133,3 +133,24 @@ it('hands the counter every colour it draws with', function () {
         ->and($props['target'])->toEqual(1.0)
         ->and($props['deep'])->not->toBe('');
 });
+
+it('lets the tick play before gliding on, but not after a swipe', function () {
+    $find = function (array $node, string $type) use (&$find): ?array {
+        if (($node['type'] ?? null) === $type) {
+            return $node;
+        }
+        foreach ($node['children'] ?? [] as $child) {
+            if ($found = $find($child, $type)) {
+                return $found;
+            }
+        }
+
+        return null;
+    };
+
+    $screen = Native::visit('/adhkar/morning/0')->wait(0.2)->tap('adhkar-count-sayyid_istighfar');
+    expect($find($screen->tree(), 'amal_glide_pager')['props'])->toMatchArray(['page' => 1, 'delay' => 700]);
+
+    $screen->call('turnTo', 3);
+    expect($find($screen->tree(), 'amal_glide_pager')['props'])->toMatchArray(['page' => 3, 'delay' => 0]);
+});

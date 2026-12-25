@@ -22,6 +22,9 @@ class AdhkarReader extends NativeComponent
     /** The dhikr's position, from the route. */
     public string $dhikr = '0';
 
+    /** True right after a dhikr reached its count: the pager lets its tick play before gliding on. */
+    public bool $settling = false;
+
     public function mount(): void
     {
         if (! AdhkarText::isSet($this->set)) {
@@ -44,6 +47,8 @@ class AdhkarReader extends NativeComponent
     /** The pager settled on another page. */
     public function turnTo(int $position): void
     {
+        $this->settling = false;
+
         if (isset(AdhkarText::for($this->set)[$position])) {
             $this->dhikr = (string) $position;
         }
@@ -51,6 +56,7 @@ class AdhkarReader extends NativeComponent
 
     public function count(): void
     {
+        $this->settling = false;
         $position = (int) $this->dhikr;
         $next = app(AdhkarProgress::class)->tap($this->set, $position, $this->today());
 
@@ -68,11 +74,13 @@ class AdhkarReader extends NativeComponent
         }
 
         Haptic::success();
+        $this->settling = true;
         $this->dhikr = (string) $next;
     }
 
     public function resetOne(): void
     {
+        $this->settling = false;
         app(AdhkarProgress::class)->resetOne($this->set, (int) $this->dhikr, $this->today());
     }
 
@@ -83,6 +91,7 @@ class AdhkarReader extends NativeComponent
         return view('native.adhkar-reader', [
             'set' => $this->set,
             'position' => (int) $this->dhikr,
+            'settling' => $this->settling,
             ...$summary,
         ]);
     }

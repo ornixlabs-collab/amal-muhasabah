@@ -88,7 +88,8 @@ object CounterRenderer {
         Box(modifier, contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val outer = size.minDimension / 2
-                val disc = outer * 0.72f
+                // A soft swell as the count is reached, settling back.
+                val disc = outer * 0.72f * (1f + 0.06f * kotlin.math.sin(Math.PI.toFloat() * finish))
                 val halo = 6f * density
 
                 // Soft glow that breathes out after each count.
