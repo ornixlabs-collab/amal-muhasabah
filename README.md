@@ -55,6 +55,8 @@ php artisan native:install
 php artisan native:run android
 ```
 
+If the phone also has the released app (from F-Droid or a GitHub release), build with `composer android:dev` instead of `php artisan native:run android`. It installs a debug copy as a separate app, "Amal Dev" (`io.github.ornixlabs_collab.amalmuhasabah.dev`), next to the real one. A plain `native:run` uses the release package name, and when the installed app is signed with another key it **uninstalls it, with all its data**, before installing the debug build.
+
 The azan comes with the source, so there is no audio to add. The build warns that `amal_adhan.mp3` was not found; that is expected, and the bundled recording is used.
 
 ### Releasing
@@ -96,8 +98,9 @@ Releases are signed APKs attached to GitHub Releases. The Ornix Labs F-Droid rep
    ```sh
    PATH="$HOME/.local/php84-bin:$PATH" php8.4 artisan native:package android --build-type=release
    ```
-5. **Check the APK** before uploading: no personal audio, no signing keys.
+5. **Check the APK** before uploading: the release package name (never `….dev`), no personal audio, no signing keys.
    ```sh
+   $ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging path/to/app-release.apk | grep package   # name='io.github.ornixlabs_collab.amalmuhasabah'
    $ANDROID_HOME/build-tools/36.0.0/aapt2 dump resources path/to/app-release.apk | grep raw/   # only amal_adhan_cc0
    unzip -p path/to/app-release.apk assets/laravel_bundle.zip > /tmp/b.zip && unzip -p /tmp/b.zip .env | grep -i android   # nothing
    ```

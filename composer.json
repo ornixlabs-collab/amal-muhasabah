@@ -131,6 +131,10 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "android:dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "NATIVEPHP_APP_ID=io.github.ornixlabs_collab.amalmuhasabah.dev APP_NAME=\"Amal Dev\" php8.4 artisan native:run android"
         ]
     },
     "extra": {
@@ -148,5 +152,8 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "android:dev": "Build and run a debug copy as a separate app (….amalmuhasabah.dev, \"Amal Dev\"), so it never replaces the installed release app."
+    }
 }
