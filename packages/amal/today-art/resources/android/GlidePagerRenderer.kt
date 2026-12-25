@@ -1,5 +1,6 @@
 package com.amal.plugins.today_art
 
+import android.util.Log
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,11 +39,11 @@ object GlidePagerRenderer {
         val state = rememberPagerState(initialPage = requested) { pages.size }
         var lastReported by remember { mutableIntStateOf(requested) }
 
+        // A page PHP asks for that the pager is not on is a programmatic move;
+        // an echo of a swipe already matches the current page and does nothing.
         LaunchedEffect(requested) {
-            if (requested == lastReported || requested == state.settledPage) {
-                lastReported = requested
-                return@LaunchedEffect
-            }
+            if (requested == state.currentPage) return@LaunchedEffect
+            Log.d("AmalGlidePager", "glide ${state.currentPage} -> $requested after ${pause}ms")
             lastReported = requested
             if (!moves) {
                 state.scrollToPage(requested)
