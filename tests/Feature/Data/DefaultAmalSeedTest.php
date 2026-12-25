@@ -8,12 +8,13 @@ use Carbon\CarbonInterface;
 use Database\Seeders\DefaultAmalSeeder;
 
 it('seeds the journal default list through the migration', function () {
-    expect(AmalItem::count())->toBe(25);
+    expect(AmalItem::count())->toBe(30);
 
     $countsPerCategory = AmalItem::all()->countBy(fn (AmalItem $item): string => $item->category->value)->all();
 
     expect($countsPerCategory)->toBe([
         AmalCategory::FardSalah->value => 5,
+        AmalCategory::Jumuah->value => 5,
         AmalCategory::SunnahSalah->value => 4,
         AmalCategory::Quran->value => 3,
         AmalCategory::Dhikr->value => 6,
@@ -31,7 +32,8 @@ it('seeds counters, tags and day schedules from the journal', function () {
         ->and($istighfar->unit)->toBe('বার')
         ->and(AmalItem::where('key', 'fajr')->sole()->tag)->toBe('জামাতে')
         ->and($fast->schedule)->toBe(AmalSchedule::Days)
-        ->and($fast->schedule_days)->toBe([CarbonInterface::MONDAY, CarbonInterface::THURSDAY]);
+        ->and($fast->schedule_days)->toBe([CarbonInterface::MONDAY, CarbonInterface::THURSDAY])
+        ->and(AmalItem::where('key', 'jumuah_kahf')->sole()->schedule_days)->toBe([CarbonInterface::FRIDAY]);
 });
 
 it('does not duplicate or overwrite items when seeding again on update', function () {
@@ -40,6 +42,6 @@ it('does not duplicate or overwrite items when seeding again on update', functio
 
     (new DefaultAmalSeeder)->run();
 
-    expect(AmalItem::count())->toBe(25)
+    expect(AmalItem::count())->toBe(30)
         ->and(AmalItem::where('key', 'fajr')->sole()->name)->toBe('ফজর (নিজের নাম)');
 });

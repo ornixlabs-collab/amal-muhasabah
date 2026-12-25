@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  */
 class DefaultAmalSeeder extends Seeder
 {
+    /** The Friday sunnah, in the order of the day. */
+    public const JUMUAH = ['jumuah_ghusl', 'jumuah_attar', 'jumuah_kahf', 'jumuah_early', 'jumuah_dua'];
+
     public function run(): void
     {
         $existingKeys = DB::table('amal_items')->whereNotNull('key')->pluck('key')->all();
@@ -52,6 +55,10 @@ class DefaultAmalSeeder extends Seeder
                 ['key' => 'maghrib'],
                 ['key' => 'isha'],
             ],
+            AmalCategory::Jumuah->value => array_map(
+                fn (string $key): array => ['key' => $key, 'schedule' => AmalSchedule::Days->value, 'schedule_days' => [CarbonInterface::FRIDAY]],
+                self::JUMUAH,
+            ),
             AmalCategory::SunnahSalah->value => [
                 ['key' => 'sunnah_muakkadah'],
                 ['key' => 'witr'],

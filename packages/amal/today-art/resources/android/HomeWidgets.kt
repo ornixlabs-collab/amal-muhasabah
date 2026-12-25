@@ -53,7 +53,14 @@ object HomeWidgets {
         views.setOnClickPendingIntent(id(context, "amal_w_root"), openApp(context))
         if (data == null || moment == null) return showEmpty(context, views)
 
-        views.setTextViewText(id(context, "amal_w_header"), listOf(moment.day.hijri, data.location).filter { it.isNotBlank() }.joinToString(" · "))
+        val jumuah = moment.day.jumuah
+        views.setTextViewText(id(context, "amal_w_header"), listOf(jumuah?.day ?: "", moment.day.hijri, data.location).filter { it.isNotBlank() }.joinToString(" · "))
+        // Friday: the gold mosque, and the part of the day in its cartouche in place of the sun times.
+        views.setInt(id(context, "amal_w_root"), "setBackgroundResource", res(context, "drawable", if (jumuah != null) "amal_w_background_jumuah" else "amal_w_background"))
+        val part = jumuah?.partAt(now)
+        views.setViewVisibility(id(context, "amal_w_badge"), if (part != null) View.VISIBLE else View.GONE)
+        views.setViewVisibility(id(context, "amal_w_suntimes"), if (part != null) View.GONE else View.VISIBLE)
+        views.setTextViewText(id(context, "amal_w_badge_text"), part?.label ?: "")
         views.setTextViewText(id(context, "amal_w_next_name"), moment.next.name)
         views.setTextViewText(id(context, "amal_w_next_time"), moment.next.time)
         views.setTextViewText(id(context, "amal_w_clock"), clock(data, now))
@@ -69,7 +76,10 @@ object HomeWidgets {
                 index == moment.nextIndex -> "now"
                 else -> "future"
             }
-            views.setImageViewResource(id(context, "amal_w_node_$index"), res(context, "drawable", "amal_w_node_$state"))
+            val isJumuah = prayer.key == "jumuah"
+            val node = if (isJumuah && state == "future") "jumuah" else state
+            views.setImageViewResource(id(context, "amal_w_node_$index"), res(context, "drawable", "amal_w_node_$node"))
+            views.setTextColor(id(context, "amal_w_name_$index"), context.getColor(res(context, "color", if (isJumuah) "amal_w_gold" else "amal_w_ink")))
             views.setImageViewResource(id(context, "amal_w_icon_$index"), res(context, "drawable", "amal_w_icon_${prayer.key}_$state"))
             views.setViewVisibility(id(context, "amal_w_tick_$index"), if (prayer.done) View.VISIBLE else View.GONE)
             views.setTextViewText(id(context, "amal_w_name_$index"), prayer.name)
@@ -90,9 +100,13 @@ object HomeWidgets {
         views.setOnClickPendingIntent(id(context, "amal_w_root"), openApp(context))
         if (data == null || moment == null) return showEmpty(context, views)
 
+        val jumuah = moment.day.jumuah
+        views.setInt(id(context, "amal_w_root"), "setBackgroundResource", res(context, "drawable", if (jumuah != null) "amal_w_background_strip_jumuah" else "amal_w_background_strip"))
         views.setImageViewResource(id(context, "amal_w_icon"), res(context, "drawable", "amal_w_icon_${moment.next.key}_now"))
         views.setTextViewText(id(context, "amal_w_next"), moment.next.name + "  " + moment.next.time)
-        views.setTextViewText(id(context, "amal_w_hijri"), if (moment.day.hijri.isBlank()) "" else "  ·  " + moment.day.hijri)
+        // Friday: the sunnah count takes the place of the Hijri date.
+        val second = jumuah?.sunnah?.takeIf { it.isNotBlank() } ?: moment.day.hijri
+        views.setTextViewText(id(context, "amal_w_hijri"), if (second.isBlank()) "" else "  ·  " + second)
         views.setTextViewText(id(context, "amal_w_countdown"), countdown(data, moment, now, words = false))
         sky(context, views, moment, now)
         val percent = if (moment.day.total > 0) moment.day.done * 100 / moment.day.total else 0

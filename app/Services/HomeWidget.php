@@ -6,6 +6,7 @@ use Amal\TodayArt\Facades\HomeWidgets;
 use App\Data\ChecklistEntry;
 use App\Data\ChecklistGroup;
 use App\Enums\AmalCategory;
+use App\Support\BanglaNumber;
 use App\Support\DateText;
 use App\Support\Prayer\PrayerDay;
 use App\Support\Prayer\PrayerLocation;
@@ -28,6 +29,7 @@ class HomeWidget
         private ChecklistService $checklist,
         private Scoring $scoring,
         private ProhibitedTimeService $prohibited,
+        private JumuahService $jumuah,
     ) {}
 
     /** Send fresh data to the widgets; never lets a screen fail. */
@@ -63,7 +65,7 @@ class HomeWidget
     }
 
     /**
-     * @return array{date: string, hijri: string, done: int, total: int, sunrise: array{time: string, at: int}, sunset: array{time: string, at: int}, prayers: list<array{key: string, name: string, time: string, at: int, done: bool}>, prohibited: list<array{kind: string, label: string, start: int, end: int}>}
+     * @return array{date: string, hijri: string, done: int, total: int, sunrise: array{time: string, at: int}, sunset: array{time: string, at: int}, prayers: list<array{key: string, name: string, time: string, at: int, done: bool}>, prohibited: list<array{kind: string, label: string, start: int, end: int}>, jumuah: ?array<string, mixed>}
      */
     private function day(CarbonImmutable $date): array
     {
@@ -85,8 +87,8 @@ class HomeWidget
             // Maghrib begins at sunset.
             'sunset' => $this->moment($times->at('maghrib')),
             'prayers' => array_map(fn (string $name): array => [
-                'key' => $name,
-                'name' => __('prayer.names.'.$name),
+                'key' => $this->jumuah->prayerName($name, $date),
+                'name' => __('prayer.names.'.$this->jumuah->prayerName($name, $date)),
                 'time' => DateText::time($times->at($name)),
                 'at' => $times->at($name)->getTimestampMs(),
                 'done' => in_array($name, $done, true),
@@ -98,6 +100,37 @@ class HomeWidget
                 'start' => $window->start->getTimestampMs(),
                 'end' => $window->end->getTimestampMs(),
             ], $this->prohibited->windows($date)),
+            'jumuah' => $this->jumuahDay($date, $groups),
+        ];
+    }
+
+    /**
+     * What a Friday adds: its name for the header, the sunnah count and the
+     * parts of the day with their badge words. Null on other days.
+     *
+     * @param  list<ChecklistGroup>  $groups
+     * @return ?array{day: string, sunnah: string, parts: list<array{label: string, start: int, end: int}>}
+     */
+    private function jumuahDay(CarbonImmutable $date, array $groups): ?array
+    {
+        if (! $this->jumuah->isJumuah($date)) {
+            return null;
+        }
+
+        $sunnah = collect($groups)->first(fn (ChecklistGroup $group): bool => $group->category === AmalCategory::Jumuah);
+        $entries = collect($sunnah?->entries);
+
+        return [
+            'day' => __('prayer.jumuah.day'),
+            'sunnah' => $entries->isEmpty() ? '' : BanglaNumber::digits(__('prayer.jumuah.sunnah', [
+                'done' => $entries->filter(fn (ChecklistEntry $entry): bool => $entry->isDone)->count(),
+                'total' => $entries->count(),
+            ])),
+            'parts' => array_map(fn (array $part): array => [
+                'label' => $part['label'],
+                'start' => $part['start']->getTimestampMs(),
+                'end' => $part['end']->getTimestampMs(),
+            ], $this->jumuah->parts($date)),
         ];
     }
 

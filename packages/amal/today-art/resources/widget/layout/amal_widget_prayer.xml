@@ -14,10 +14,20 @@
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:orientation="horizontal" android:gravity="center_vertical">
             <TextView android:id="@+id/amal_w_countdown" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="13sp" android:textColor="@color/amal_w_muted" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+            <LinearLayout android:id="@+id/amal_w_suntimes" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="14dp" android:layout_height="14dp" android:layout_marginStart="8dp" android:src="@drawable/amal_w_icon_fajr_now" android:importantForAccessibility="no" />
             <TextView android:id="@+id/amal_w_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="12sp" android:textColor="@color/amal_w_sub" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
             <ImageView android:layout_width="14dp" android:layout_height="14dp" android:layout_marginStart="10dp" android:src="@drawable/amal_w_icon_maghrib_now" android:importantForAccessibility="no" />
             <TextView android:id="@+id/amal_w_sunset" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="12sp" android:textColor="@color/amal_w_sub" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+            </LinearLayout>
+            <!-- Friday: the part of the day in a cartouche, in place of the sun times. -->
+            <LinearLayout android:id="@+id/amal_w_badge" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_marginStart="8dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+                <ImageView android:layout_width="5dp" android:layout_height="5dp" android:layout_marginEnd="3dp" android:src="@drawable/amal_w_badge_diamond" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="12dp" android:layout_height="24dp" android:src="@drawable/amal_w_badge_start" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/amal_w_badge_text" android:layout_width="wrap_content" android:layout_height="24dp" android:background="@drawable/amal_w_badge_body" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp" android:drawableStart="@drawable/amal_w_badge_star" android:drawablePadding="5dp" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/amal_w_badge_ink" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" />
+                <ImageView android:layout_width="12dp" android:layout_height="24dp" android:src="@drawable/amal_w_badge_end" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="5dp" android:layout_height="5dp" android:layout_marginStart="3dp" android:src="@drawable/amal_w_badge_diamond" android:importantForAccessibility="no" />
+            </LinearLayout>
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="6dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">

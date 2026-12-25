@@ -4,6 +4,7 @@ namespace App\NativeComponents;
 
 use App\Models\Setting;
 use App\Services\HijriCalendar;
+use App\Services\JumuahService;
 use App\Services\PrayerTimeService;
 use App\Services\ReminderScheduler;
 use App\Support\Concerns\ChoosesPrayerLocation;
@@ -60,6 +61,18 @@ class PrayerSettings extends NativeComponent
         }
     }
 
+    public function setJumuahMode(bool $on): void
+    {
+        app(JumuahService::class)->setOn($on);
+        $this->replan();
+    }
+
+    public function setJumuahPrays(bool $on): void
+    {
+        app(JumuahService::class)->setPrays($on);
+        $this->replan();
+    }
+
     public function adjustHijri(int $delta): void
     {
         $value = max(-HijriCalendar::MAX_ADJUSTMENT, min(HijriCalendar::MAX_ADJUSTMENT, HijriCalendar::adjustment() + $delta));
@@ -88,6 +101,8 @@ class PrayerSettings extends NativeComponent
             'hijriToday' => app(HijriCalendar::class)->forDate($now)->label(),
             'times' => array_combine(PrayerDay::PRAYERS, array_map(fn (string $name): CarbonImmutable => $day->at($name), PrayerDay::PRAYERS)),
             'sunrise' => $day->at('sunrise'),
+            'jumuahMode' => app(JumuahService::class)->isOn(),
+            'jumuahPrays' => app(JumuahService::class)->prays(),
         ]);
     }
 

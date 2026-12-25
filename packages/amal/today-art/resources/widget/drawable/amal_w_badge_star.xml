@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="11dp" android:height="11dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M5 5h14v14h-14z" android:fillColor="@color/amal_w_badge_ink" />
+    <path android:pathData="M12 2.1L21.9 12L12 21.9L2.1 12z" android:fillColor="@color/amal_w_badge_ink" />
+    <path android:pathData="M9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0" android:fillColor="@color/amal_w_badge_fill" />
+</vector>

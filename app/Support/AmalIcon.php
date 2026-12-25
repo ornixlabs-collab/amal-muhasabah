@@ -17,6 +17,12 @@ final class AmalIcon
         'asr' => 'haze',
         'maghrib' => 'sunset',
         'isha' => 'moon-star',
+        'jumuah' => 'mosque',
+        'jumuah_ghusl' => 'droplets',
+        'jumuah_attar' => 'sparkles',
+        'jumuah_kahf' => 'book-open-text',
+        'jumuah_early' => 'mosque',
+        'jumuah_dua' => 'hand-helping',
         'sunnah_muakkadah' => 'scroll-text',
         'witr' => 'moon',
         'tahajjud' => 'star',
@@ -41,6 +47,7 @@ final class AmalIcon
 
     private const CATEGORIES = [
         AmalCategory::FardSalah->value => 'mosque',
+        AmalCategory::Jumuah->value => 'star',
         AmalCategory::SunnahSalah->value => 'sparkles',
         AmalCategory::Quran->value => 'book-open-text',
         AmalCategory::Dhikr->value => 'hand-helping',

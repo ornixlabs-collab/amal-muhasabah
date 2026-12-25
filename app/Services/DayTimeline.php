@@ -14,9 +14,9 @@ use App\Support\Prayer\PrayerDay;
 class DayTimeline
 {
     private const BLOCKS = [
-        'fajr' => ['fajr', 'morning_adhkar', 'tilawah', 'duha'],
-        'dhuhr' => ['dhuhr', 'post_salah_tasbih', 'tafsir', 'ilm', 'sadaqah'],
-        'asr' => ['asr', 'evening_adhkar'],
+        'fajr' => ['fajr', 'morning_adhkar', 'tilawah', 'duha', 'jumuah_ghusl', 'jumuah_attar', 'jumuah_kahf'],
+        'dhuhr' => ['jumuah_early', 'dhuhr', 'post_salah_tasbih', 'tafsir', 'ilm', 'sadaqah'],
+        'asr' => ['asr', 'evening_adhkar', 'jumuah_dua'],
         'maghrib' => ['maghrib', 'hifz', 'family_ties'],
         'isha' => ['isha', 'witr', 'bedtime_amal', 'self_reckoning', 'tahajjud'],
     ];

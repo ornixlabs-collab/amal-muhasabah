@@ -14,4 +14,10 @@
     <color name="amal_w_glow">#66F4D27A</color>
     <color name="amal_w_sun">#F2CF72</color>
     <color name="amal_w_star">#00FFFFFF</color>
+    <color name="amal_w_mosque_jumuah">#59D9B562</color>
+    <color name="amal_w_badge_fill">#0D4A3A</color>
+    <color name="amal_w_badge_edge">#E8C877</color>
+    <color name="amal_w_badge_rule">#E8C877</color>
+    <color name="amal_w_badge_ink">#F7DFA0</color>
+    <color name="amal_w_badge_tip">#0D4A3A</color>
 </resources>

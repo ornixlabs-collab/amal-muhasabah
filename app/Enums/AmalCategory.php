@@ -3,11 +3,13 @@
 namespace App\Enums;
 
 /**
- * The six sections of the printed journal, in journal order.
+ * The sections of the printed journal, in journal order. Jumu'ah holds the
+ * Friday sunnah and only has amal on Fridays.
  */
 enum AmalCategory: string
 {
     case FardSalah = 'fard_salah';
+    case Jumuah = 'jumuah';
     case SunnahSalah = 'sunnah_salah';
     case Quran = 'quran';
     case Dhikr = 'dhikr';

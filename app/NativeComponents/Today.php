@@ -15,6 +15,7 @@ use App\Services\DayText;
 use App\Services\DayTimeline;
 use App\Services\HijriCalendar;
 use App\Services\HomeWidget;
+use App\Services\JumuahService;
 use App\Services\PrayerTimeService;
 use App\Services\ProhibitedTimeService;
 use App\Services\ReminderInbox;
@@ -436,7 +437,7 @@ class Today extends NativeComponent
     }
 
     /**
-     * @return array{next: array{name: string, at: CarbonImmutable}, current: ?string, countdown: string, times: array<string, CarbonImmutable>, location: string, a11y: string}
+     * @return array{next: array{name: string, at: CarbonImmutable}, next_label: string, next_icon: string, current: ?string, countdown: string, times: array<string, CarbonImmutable>, location: string, a11y: string}
      */
     private function prayerCard(): array
     {
@@ -445,17 +446,20 @@ class Today extends NativeComponent
         $next = $service->next($now);
         $day = $service->forDate($now);
         $minutes = (int) ceil($now->diffInSeconds($next['at']) / 60);
+        $nextName = app(JumuahService::class)->prayerName($next['name'], $next['at']);
         $countdown = __('prayer.in', ['time' => BanglaNumber::digits($minutes >= 60
             ? __('prayer.hours_minutes', ['h' => intdiv($minutes, 60), 'm' => $minutes % 60])
             : __('prayer.minutes', ['m' => $minutes]))]);
 
         return [
             'next' => $next,
+            'next_label' => __('prayer.names.'.$nextName),
+            'next_icon' => $nextName,
             'current' => $service->current($now),
             'countdown' => $countdown,
             'times' => array_combine(PrayerDay::PRAYERS, array_map(fn (string $name): CarbonImmutable => $day->at($name), PrayerDay::PRAYERS)),
             'location' => PrayerLocation::label(),
-            'a11y' => __('prayer.next').': '.__('prayer.names.'.$next['name']).', '.$countdown,
+            'a11y' => __('prayer.next').': '.__('prayer.names.'.$nextName).', '.$countdown,
         ];
     }
 
@@ -463,15 +467,17 @@ class Today extends NativeComponent
      * The five prayers of the day with their times and, where the list has
      * them, their entries.
      *
-     * @return list<array{name: string, label: string, time: CarbonImmutable, entry: ?ChecklistEntry, isNext: bool}>
+     * @return list<array{name: string, icon: string, label: string, time: CarbonImmutable, entry: ?ChecklistEntry, isNext: bool}>
      */
     private function salahRow(?ChecklistGroup $fard, PrayerDay $times, ?string $next): array
     {
         $entries = collect($fard?->entries)->keyBy(fn (ChecklistEntry $entry): string => (string) $entry->item->key);
+        $jumuah = app(JumuahService::class);
 
         return array_map(fn (string $name): array => [
             'name' => $name,
-            'label' => $entries->get($name)?->item->name ?? __('prayer.names.'.$name),
+            'icon' => $jumuah->prayerName($name, $times->date),
+            'label' => $jumuah->prayerName($name, $times->date) === 'jumuah' ? __('prayer.names.jumuah') : ($entries->get($name)?->item->name ?? __('prayer.names.'.$name)),
             'time' => $times->at($name),
             'entry' => $entries->get($name),
             'isNext' => $name === $next,

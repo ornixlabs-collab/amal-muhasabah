@@ -9,14 +9,15 @@
     $reached = $block->hasBegun;
     $node = $reached ? 'bg-theme-cat-fard-salah border-theme-cat-fard-salah' : ($block->isNext ? 'bg-theme-cat-sunnah-salah-tint border-theme-gold' : 'bg-theme-surface border-theme-line');
     $ink = $reached ? 'text-theme-surface' : ($block->isNext ? 'text-theme-gold-ink' : 'text-theme-muted');
-    $title = $block->prayer === null ? __('amal.today.any_time') : __('prayer.names.'.$block->prayer);
+    $shown = $block->prayer === null ? null : app(\App\Services\JumuahService::class)->prayerName($block->prayer, $block->time);
+    $title = $shown === null ? __('amal.today.any_time') : __('prayer.names.'.$shown);
 @endphp
 <row ref="block-{{ $block->prayer ?? 'any' }}" class="relative w-full items-start gap-3">
     @if ($block->prayer !== null)
         <column ref="line-{{ $block->prayer }}" class="absolute top-[44] bottom-0 left-[21] w-[2] {{ $reached && ! $block->isNow ? 'bg-theme-cat-fard-salah' : 'bg-theme-line' }}" />
     @endif
     <column class="w-[44] h-[44] items-center justify-center rounded-full border-2 {{ $node }}">
-        <icon name="{{ $block->prayer === null ? 'custom:infinity' : AmalIcon::forPrayer($block->prayer) }}" :size="22" class="{{ $ink }}" />
+        <icon name="{{ $block->prayer === null ? 'custom:infinity' : AmalIcon::forPrayer($shown) }}" :size="22" class="{{ $ink }}" />
     </column>
     <column class="flex-1 gap-2 pb-5">
         <row class="w-full min-h-[44] items-center gap-2">

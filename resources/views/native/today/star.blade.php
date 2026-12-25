@@ -27,10 +27,10 @@
             @include('native.today.clock', ['class' => 'text-[28px] leading-tight font-bold text-theme-primary', 'tone' => 'text-[15px] text-theme-gold-ink'])
             <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.97" a11y-label="{{ $prayer['a11y'] }}" class="w-full gap-[2]">
                 <row class="items-center gap-2">
-                    <icon name="{{ AmalIcon::forPrayer($prayer['next']['name']) }}" :size="18" class="text-theme-gold-ink" />
+                    <icon name="{{ AmalIcon::forPrayer($prayer['next_icon']) }}" :size="18" class="text-theme-gold-ink" />
                     <text class="text-sm text-theme-muted">{{ __('prayer.next') }}</text>
                 </row>
-                <text ref="prayer-next" class="text-lg font-bold text-theme-primary">{{ __('prayer.names.'.$prayer['next']['name']) }} · {{ DateText::time($prayer['next']['at']) }}</text>
+                <text ref="prayer-next" class="text-lg font-bold text-theme-primary">{{ $prayer['next_label'] }} · {{ DateText::time($prayer['next']['at']) }}</text>
                 <text ref="prayer-countdown" class="text-sm font-semibold text-theme-gold-ink">{{ $prayer['countdown'] }}</text>
             </pressable>
             </column>

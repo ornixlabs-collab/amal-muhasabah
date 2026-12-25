@@ -60,9 +60,11 @@ return [
             'header' => '#0D4A3A',
             'on-header' => '#FBF8F0',
 
-            /* The six categories: icon colour, and the tint behind it. */
+            /* The categories: icon colour, and the tint behind it. */
             'cat-fard-salah' => '#0D4A3A',
             'cat-fard-salah-tint' => '#DDEBE3',
+            'cat-jumuah' => '#8A5A12',
+            'cat-jumuah-tint' => '#F7E9C4',
             'cat-sunnah-salah' => '#7A5A14',
             'cat-sunnah-salah-tint' => '#F5E8C6',
             'cat-quran' => '#1D5C6B',
@@ -118,9 +120,11 @@ return [
             'header' => '#072C23',
             'on-header' => '#FBF8F0',
 
-            /* The six categories: icon colour, and the tint behind it. */
+            /* The categories: icon colour, and the tint behind it. */
             'cat-fard-salah' => '#A5DBC5',
             'cat-fard-salah-tint' => '#1C5E4B',
+            'cat-jumuah' => '#F2D38A',
+            'cat-jumuah-tint' => '#4D4320',
             'cat-sunnah-salah' => '#E9CF8E',
             'cat-sunnah-salah-tint' => '#46502F',
             'cat-quran' => '#9FD6E3',

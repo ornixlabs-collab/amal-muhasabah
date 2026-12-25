@@ -2,7 +2,7 @@
 @use('App\Support\AmalIcon')
 <column class="relative w-[52] h-[52]">
     <column class="absolute top-[0] left-[0] w-[50] h-[50] items-center justify-center rounded-full border-2 {{ $disc }}">
-        <icon name="{{ AmalIcon::forPrayer($prayerOfDay['name']) }}" :size="24" class="{{ $ink }}" />
+        <icon name="{{ AmalIcon::forPrayer($prayerOfDay['icon'] ?? $prayerOfDay['name']) }}" :size="24" class="{{ $ink }}" />
     </column>
     <column
         :scale="$done ? 1 : 0"

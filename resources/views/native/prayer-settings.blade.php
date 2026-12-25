@@ -46,6 +46,13 @@
             </row>
         </column>
 
+        {{-- Friday (Jumu'ah) mode --}}
+        <column ref="prayer-jumuah" class="w-full rounded-xl bg-theme-surface border border-theme-line p-4 gap-1">
+            @include('native.partials.diamond-heading', ['title' => __('prayer.jumuah.title')])
+            @include('native.partials.settings-toggle', ['ref' => 'jumuah-mode', 'action' => 'setJumuahMode', 'title' => __('prayer.jumuah.mode'), 'hint' => __('prayer.jumuah.mode_hint'), 'value' => $jumuahMode, 'first' => true])
+            @include('native.partials.settings-toggle', ['ref' => 'jumuah-prays', 'action' => 'setJumuahPrays', 'title' => __('prayer.jumuah.prays'), 'hint' => __('prayer.jumuah.prays_hint'), 'value' => $jumuahPrays, 'first' => false])
+        </column>
+
         {{-- Hijri adjustment --}}
         <column ref="prayer-hijri" class="w-full rounded-xl bg-theme-surface border border-theme-line p-4 gap-3">
             @include('native.partials.diamond-heading', ['title' => __('prayer.hijri_adjust')])

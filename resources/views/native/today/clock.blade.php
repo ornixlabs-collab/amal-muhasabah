@@ -8,6 +8,17 @@
 --}}
 @use('App\Support\DateText')
 @php($clock = DateText::clock(now()))
+@php($jumuah = app(\App\Services\JumuahService::class))
+@if ($jumuah->isJumuah(now()))
+    @php($part = $jumuah->partAt(\Carbon\CarbonImmutable::now()))
+    @php($badge = __('prayer.jumuah.day').($part ? ' · '.$part['label'] : ''))
+    <row ref="today-jumuah" class="w-full pb-2 {{ $align ?? '' }}">
+        <row a11y-label="{{ $badge }}" class="items-center gap-2 rounded-full px-3 py-[4] bg-theme-gold border border-theme-gold-light">
+            <icon name="custom:star" :size="13" class="text-theme-header" />
+            <text class="text-xs font-bold text-theme-header">{{ $badge }}</text>
+        </row>
+    </row>
+@endif
 <column :native-poll="DateText::untilNextMinute(now())" class="w-0 h-0" />
 <row a11y-label="{{ __('amal.today.clock', ['time' => trim($clock['period'].' '.$clock['time'].' '.$clock['suffix'])]) }}" class="items-end gap-[6] {{ $align ?? '' }}">
     @if ($clock['period'] !== '')

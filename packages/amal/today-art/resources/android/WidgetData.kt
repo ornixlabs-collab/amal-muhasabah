@@ -12,8 +12,14 @@ data class WidgetTime(val time: String, val at: Long)
 /** A prohibited time for salah as the app sent it, with its words ready. */
 data class WidgetWindow(val label: String, val start: Long, val end: Long)
 
+/** What a Friday adds, as the app sent it: its name, the sunnah count and the parts of the day. */
+data class WidgetJumuah(val day: String, val sunnah: String, val parts: List<WidgetWindow>) {
+    /** The part of the day at [now], if any. */
+    fun partAt(now: Long): WidgetWindow? = parts.firstOrNull { now >= it.start && now < it.end }
+}
+
 /** One day as the app sent it. */
-data class WidgetDay(val date: String, val hijri: String, val done: Int, val total: Int, val sunrise: WidgetTime?, val sunset: WidgetTime?, val prayers: List<WidgetPrayer>, val prohibited: List<WidgetWindow> = emptyList()) {
+data class WidgetDay(val date: String, val hijri: String, val done: Int, val total: Int, val sunrise: WidgetTime?, val sunset: WidgetTime?, val prayers: List<WidgetPrayer>, val prohibited: List<WidgetWindow> = emptyList(), val jumuah: WidgetJumuah? = null) {
     /** The window open at [now], if any. */
     fun prohibitedAt(now: Long): WidgetWindow? = prohibited.firstOrNull { now >= it.start && now < it.end }
 }
@@ -80,6 +86,7 @@ data class WidgetData(
                     val day = days.getJSONObject(index)
                     val prayers = day.getJSONArray("prayers")
                     val windows = day.optJSONArray("prohibited")
+                    val jumuah = day.optJSONObject("jumuah")
                     WidgetDay(
                         date = day.getString("date"),
                         hijri = day.optString("hijri"),
@@ -94,6 +101,17 @@ data class WidgetData(
                         prohibited = (0 until (windows?.length() ?: 0)).map { w ->
                             val window = windows!!.getJSONObject(w)
                             WidgetWindow(window.optString("label"), window.getLong("start"), window.getLong("end"))
+                        },
+                        jumuah = jumuah?.let { json ->
+                            val parts = json.optJSONArray("parts")
+                            WidgetJumuah(
+                                day = json.optString("day"),
+                                sunnah = json.optString("sunnah"),
+                                parts = (0 until (parts?.length() ?: 0)).map { p ->
+                                    val part = parts!!.getJSONObject(p)
+                                    WidgetWindow(part.optString("label"), part.getLong("start"), part.getLong("end"))
+                                },
+                            )
                         },
                     )
                 },
