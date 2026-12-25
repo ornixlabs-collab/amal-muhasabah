@@ -31,6 +31,9 @@ class DefaultReminderSeeder extends Seeder
             ['key' => 'weekly_muhasabah', 'kind' => ReminderKind::WeeklyMuhasabah->value, 'enabled' => true, 'offset_minutes' => 0, 'time' => '20:30', 'mode' => null],
             ['key' => 'sunnah_fast', 'kind' => ReminderKind::SunnahFast->value, 'enabled' => true, 'offset_minutes' => 0, 'time' => '21:00', 'mode' => null],
             ['key' => 'white_days', 'kind' => ReminderKind::WhiteDays->value, 'enabled' => true, 'offset_minutes' => 0, 'time' => '21:00', 'mode' => null],
+            ['key' => 'jumuah_kahf', 'kind' => ReminderKind::JumuahKahf->value, 'enabled' => true, 'offset_minutes' => 0, 'time' => '09:00', 'mode' => null],
+            ['key' => 'jumuah_leave', 'kind' => ReminderKind::JumuahLeave->value, 'enabled' => true, 'offset_minutes' => 45, 'time' => null, 'mode' => null],
+            ['key' => 'jumuah_dua', 'kind' => ReminderKind::JumuahDua->value, 'enabled' => false, 'offset_minutes' => 30, 'time' => null, 'mode' => null],
         ];
     }
 

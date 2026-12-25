@@ -1,12 +1,16 @@
 <?php
 
+use App\Data\PlannedReminder;
 use App\Enums\AmalCategory;
 use App\Models\AmalItem;
+use App\Models\Reminder;
 use App\Services\ChecklistService;
 use App\Services\HomeWidget;
 use App\Services\JumuahService;
 use App\Services\PrayerTimeService;
+use App\Services\ReminderPlanner;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Native\Mobile\Testing\Native;
 
 /**
@@ -86,4 +90,50 @@ it('sends Jumuah to the home-screen widget on Fridays', function () {
         ->and($friday['jumuah']['sunnah'])->not->toBe('')
         ->and($saturday['jumuah'])->toBeNull()
         ->and($saturday['prayers'][1]['key'])->toBe('dhuhr');
+});
+
+/**
+ * The Friday reminders planned for the week from Thursday 2026-12-24 noon.
+ *
+ * @return Collection<string, PlannedReminder>
+ */
+function fridayReminders(): Collection
+{
+    return collect(app(ReminderPlanner::class)->plan(fridayMoment('dhuhr', 0, '2026-12-24'), 3))
+        ->filter(fn (PlannedReminder $planned): bool => str_starts_with($planned->id, 'jumuah_'))
+        ->keyBy(fn (PlannedReminder $planned): string => strstr($planned->id, '@', true));
+}
+
+it('plans Al-Kahf and leaving for the masjid on Friday', function () {
+    $planned = fridayReminders();
+
+    expect($planned->keys()->sort()->values()->all())->toBe(['jumuah_kahf', 'jumuah_leave'])
+        ->and($planned['jumuah_kahf']->at->format('Y-m-d H:i'))->toBe('2026-12-25 09:00')
+        ->and($planned['jumuah_leave']->at->equalTo(fridayMoment('dhuhr', -45)))->toBeTrue()
+        ->and($planned['jumuah_leave']->amalItemId)->toBe(AmalItem::where('key', 'jumuah_early')->value('id'));
+});
+
+it('plans the hour of acceptance before Maghrib once turned on', function () {
+    Reminder::where('key', 'jumuah_dua')->update(['enabled' => true]);
+
+    expect(fridayReminders()['jumuah_dua']->at->equalTo(fridayMoment('maghrib', -30)))->toBeTrue();
+});
+
+it('drops the leave reminder for those who do not pray Jumuah', function () {
+    app(JumuahService::class)->setPrays(false);
+
+    expect(fridayReminders()->keys()->all())->toBe(['jumuah_kahf']);
+});
+
+it('plans no Friday reminders with Jumuah mode off', function () {
+    app(JumuahService::class)->setOn(false);
+
+    expect(fridayReminders())->toBeEmpty();
+});
+
+it('shows the Friday reminders in reminder settings', function () {
+    Native::visit('/reminders')->wait(0.2)
+        ->assertSee(__('reminders.sections.jumuah'))
+        ->assertSee(__('reminders.names.jumuah_kahf'))
+        ->assertSee(__('reminders.names.jumuah_leave'));
 });

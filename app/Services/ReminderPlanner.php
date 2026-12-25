@@ -30,6 +30,7 @@ class ReminderPlanner
         private PrayerTimeService $prayers,
         private HijriCalendar $hijri,
         private Scoring $scoring,
+        private JumuahService $jumuah,
     ) {}
 
     /**
@@ -69,6 +70,7 @@ class ReminderPlanner
             ReminderKind::WeeklyMuhasabah => $this->weeklyMuhasabah($reminder, $day),
             ReminderKind::SunnahFast => $this->sunnahFast($reminder, $day),
             ReminderKind::WhiteDays => $this->whiteDays($reminder, $day),
+            ReminderKind::JumuahKahf, ReminderKind::JumuahLeave, ReminderKind::JumuahDua => $this->jumuahReminder($reminder, $day),
             ReminderKind::Custom => $this->custom($reminder, $day),
         };
     }
@@ -215,6 +217,43 @@ class ReminderPlanner
             title: __('reminders.texts.white_days_title'),
             body: __('reminders.texts.white_days_body', ['date' => $tomorrow->label()]),
             route: '/',
+        );
+    }
+
+    /**
+     * Fridays with Jumuah mode on: Al-Kahf at its clock time, leaving for
+     * the masjid before Jumuah (only for those who pray it), and the hour of
+     * acceptance before Maghrib.
+     */
+    private function jumuahReminder(Reminder $reminder, CarbonImmutable $day): ?PlannedReminder
+    {
+        if (! $this->jumuah->isJumuah($day)) {
+            return null;
+        }
+
+        $times = $this->prayers->forDate($day);
+
+        return match ($reminder->kind) {
+            ReminderKind::JumuahKahf => $this->simple($reminder, $this->at($reminder, $day), '/'),
+            ReminderKind::JumuahLeave => $this->jumuah->prays()
+                ? $this->withBody($this->simple($reminder, $times->at('dhuhr')->subMinutes($reminder->offset_minutes), '/'), __('reminders.texts.jumuah_leave_body', [
+                    'time' => DateText::time($times->at('dhuhr')),
+                ]))
+                : null,
+            default => $this->simple($reminder, $times->at('maghrib')->subMinutes($reminder->offset_minutes), '/'),
+        };
+    }
+
+    private function withBody(PlannedReminder $planned, string $body): PlannedReminder
+    {
+        return new PlannedReminder(
+            id: $planned->id,
+            at: $planned->at,
+            channel: $planned->channel,
+            title: $planned->title,
+            body: $body,
+            route: $planned->route,
+            amalItemId: $planned->amalItemId,
         );
     }
 

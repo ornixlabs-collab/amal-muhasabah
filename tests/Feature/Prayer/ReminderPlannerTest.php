@@ -18,9 +18,10 @@ function planAt(string $now, int $days = 1): array
     return collect($plan)->keyBy('id')->all();
 }
 
-it('seeds the built-in reminders with Tahajjud off', function () {
-    expect(Reminder::query()->count())->toBe(13)
-        ->and(Reminder::query()->where('key', 'tahajjud')->value('enabled'))->toBeFalse();
+it('seeds the built-in reminders with Tahajjud and the Friday dua hour off', function () {
+    expect(Reminder::query()->count())->toBe(16)
+        ->and(Reminder::query()->where('key', 'tahajjud')->value('enabled'))->toBeFalse()
+        ->and(Reminder::query()->where('key', 'jumuah_dua')->value('enabled'))->toBeFalse();
 });
 
 it('plans the five prayers at their times with a done button for the matching amal', function () {

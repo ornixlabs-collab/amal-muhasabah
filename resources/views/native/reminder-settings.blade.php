@@ -124,6 +124,21 @@
             @endforeach
         </column>
 
+        {{-- Friday (Jumu'ah) --}}
+        @if ($jumuahOn && $jumuah->isNotEmpty())
+            <column ref="reminder-section-jumuah" class="w-full rounded-xl bg-theme-surface border border-theme-line p-4 gap-2">
+                @include('native.partials.diamond-heading', ['title' => __('reminders.sections.jumuah')])
+                @foreach ($jumuah as $reminder)
+                    @include('native.partials.reminder-row', [
+                        'name' => __('reminders.names.'.$reminder->key),
+                        'hint' => __('reminders.hints.'.$reminder->key),
+                        'first' => $loop->first,
+                        'controls' => $reminder->kind->hasClockTime() ? 'time' : 'offset',
+                    ])
+                @endforeach
+            </column>
+        @endif
+
         {{-- Custom reminders --}}
         <column ref="reminder-section-custom" class="w-full rounded-xl bg-theme-surface border border-theme-line p-4 gap-2">
             @include('native.partials.diamond-heading', ['title' => __('reminders.sections.custom')])
