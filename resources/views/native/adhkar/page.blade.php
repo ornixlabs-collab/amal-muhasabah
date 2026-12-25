@@ -1,8 +1,9 @@
 {{-- One dhikr, a page of the swipeable reader. Params: dhikr, index, total, set, count. --}}
 @use('App\Support\Adhkar')
 @use('App\Support\BanglaNumber')
+@use('App\Support\Motion')
+@use('App\Support\Palette')
 @php
-    $complete = $count >= $dhikr['count'];
     $times = trans_choice('adhkar.times', $dhikr['count'], ['count' => BanglaNumber::digits($dhikr['count'])]);
     $virtue = Adhkar::text($dhikr['key'], 'virtue', $set);
 @endphp
@@ -31,18 +32,24 @@
                 ref="adhkar-count-{{ $dhikr['key'] }}"
                 @press="count"
                 @longPress="resetOne"
-                :press-scale="0.94"
+                :press-scale="0.97"
                 a11y-label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::fraction($count, $dhikr['count']) }}"
                 a11y-hint="{{ __('adhkar.tap_hint') }}"
-                class="w-[112] h-[112] items-center justify-center rounded-full {{ $complete ? 'bg-theme-primary' : 'bg-theme-gold-light' }}"
+                class="w-[208] h-[208] items-center justify-center"
             >
-                @if ($complete)
-                    <icon name="custom:check" :size="40" class="text-theme-on-primary" />
-                @elseif ($dhikr['count'] === 1)
-                    <text class="text-lg font-bold text-[#1D2A25]">{{ __('adhkar.read') }}</text>
-                @else
-                    <text class="text-3xl font-bold text-[#1D2A25]">{{ BanglaNumber::digits($count) }}</text>
-                @endif
+                <amal-counter
+                    :count="$count"
+                    :target="$dhikr['count']"
+                    label="{{ $dhikr['count'] === 1 ? __('adhkar.read') : BanglaNumber::digits($count) }}"
+                    gold="{{ Palette::pair('gold-light') }}"
+                    gold_deep="{{ Palette::pair('gold') }}"
+                    ink="#1D2A25|#1D2A25"
+                    primary="{{ Palette::pair('primary') }}"
+                    on_primary="{{ Palette::pair('on-primary') }}"
+                    line="{{ Palette::pair('line') }}"
+                    :moving="! Motion::reduced()"
+                    class="w-[208] h-[208]"
+                />
             </pressable>
             <text class="text-xs text-theme-muted">{{ __('adhkar.swipe_hint') }}</text>
         </column>

@@ -189,6 +189,13 @@
             "blade": "Amal\\TodayArt\\Components\\Moon",
             "android_renderer": "com.amal.plugins.today_art.MoonRenderer",
             "self_closing": true
+        },
+        {
+            "type": "amal_counter",
+            "element": "Amal\\TodayArt\\Elements\\Counter",
+            "blade": "Amal\\TodayArt\\Components\\Counter",
+            "android_renderer": "com.amal.plugins.today_art.CounterRenderer",
+            "self_closing": true
         }
     ]
 }
