@@ -9,7 +9,7 @@ return [
     'asr' => ['name' => 'Asr', 'tag' => 'In congregation'],
     'maghrib' => ['name' => 'Maghrib', 'tag' => 'In congregation'],
     'isha' => ['name' => 'Isha', 'tag' => 'In congregation'],
-    'jumuah_ghusl' => ['name' => 'Jumuah ghusl'],
+    'jumuah_ghusl' => ['name' => 'Jumu’ah ghusl'],
     'jumuah_attar' => ['name' => 'Clean clothes and attar'],
     'jumuah_kahf' => ['name' => 'Surah Al-Kahf', 'note' => 'Thursday Maghrib to Friday Maghrib'],
     'jumuah_early' => ['name' => 'Going early to the masjid'],

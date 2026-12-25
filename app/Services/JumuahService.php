@@ -89,7 +89,7 @@ class JumuahService
         return $window !== null && $now->greaterThanOrEqualTo($window['start']) && $now->lessThan($window['end']);
     }
 
-    /** "জুমার রাত" on Thursday night, "জুমার দিন" on Friday. */
+    /** "জুমুআর রাত" on Thursday night, "জুমুআর দিন" on Friday. */
     public function labelAt(CarbonImmutable $now): string
     {
         return __($now->isThursday() ? 'prayer.jumuah.night' : 'prayer.jumuah.day');

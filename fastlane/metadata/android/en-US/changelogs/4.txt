@@ -1,5 +1,5 @@
 Smaller app, simpler About line.
 New Bangla font: Anek Bangla, clearer and easier to read.
 Prohibited salah times on Today and the widget; nafl cannot be ticked then.
-Jumuah mode: Jumuah for Dhuhr on Fridays, Friday sunnah, a Friday widget look and a Thursday-night reminder with Al-Kahf.
+Jumu’ah mode: Jumu’ah for Dhuhr on Fridays, Friday sunnah, a Friday widget look and a Thursday-night reminder with Al-Kahf.
 Duas & adhkar: authentic morning and evening adhkar with meaning, source and a counter; finishing a set ticks it in Today.

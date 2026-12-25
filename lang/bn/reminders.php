@@ -20,10 +20,10 @@ return [
         'daily' => 'দৈনিক রিমাইন্ডার',
         'fasting' => 'রোজা ও সাপ্তাহিক',
         'custom' => 'নিজের রিমাইন্ডার',
-        'jumuah' => 'জুমার দিন',
+        'jumuah' => 'জুমুআর দিন',
     ],
     'names' => [
-        'jumuah_sunnah' => 'জুমার সুন্নত',
+        'jumuah_sunnah' => 'জুমুআর সুন্নত',
         'tahajjud' => 'তাহাজ্জুদ অ্যালার্ম',
         'morning_adhkar' => 'সকালের আযকার',
         'evening_adhkar' => 'সন্ধ্যার আযকার',
@@ -90,7 +90,7 @@ return [
     ],
     'done_toast' => ':name সম্পন্ন হিসেবে লেখা হয়েছে',
     'texts' => [
-        'jumuah_sunnah_title' => 'জুমার রাত শুরু, আগামীকাল জুমা',
+        'jumuah_sunnah_title' => 'জুমুআর রাত শুরু, আগামীকাল জুমুআ',
         'jumuah_sunnah_body' => 'সূরা কাহফ, গোসল, আতর, আগেভাগে মসজিদে যাওয়া ও আসরের পর দোয়া।',
         'prayer_now' => ':name সময় হয়েছে',
         'prayer_soon' => ':minutes মিনিট পর :name',

@@ -3,7 +3,7 @@
 return [
     'categories' => [
         'fard_salah' => 'Fard prayers',
-        'jumuah' => 'Jumuah sunnah',
+        'jumuah' => 'Jumu’ah sunnah',
         'sunnah_salah' => 'Sunnah & nafl prayers',
         'quran' => 'Quran',
         'dhikr' => 'Dhikr & dua',

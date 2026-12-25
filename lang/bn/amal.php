@@ -3,7 +3,7 @@
 return [
     'categories' => [
         'fard_salah' => 'ফরজ নামাজ',
-        'jumuah' => 'জুমার সুন্নত',
+        'jumuah' => 'জুমুআর সুন্নত',
         'sunnah_salah' => 'সুন্নাহ ও নফল নামাজ',
         'quran' => 'কুরআন',
         'dhikr' => 'যিকির ও দোয়া',

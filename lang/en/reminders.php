@@ -20,10 +20,10 @@ return [
         'daily' => 'Daily reminders',
         'fasting' => 'Fasting & weekly',
         'custom' => 'Your reminders',
-        'jumuah' => 'Jumuah',
+        'jumuah' => 'Jumu’ah',
     ],
     'names' => [
-        'jumuah_sunnah' => 'Jumuah sunnah',
+        'jumuah_sunnah' => 'Jumu’ah sunnah',
         'tahajjud' => 'Tahajjud alarm',
         'morning_adhkar' => 'Morning adhkar',
         'evening_adhkar' => 'Evening adhkar',
@@ -90,7 +90,7 @@ return [
     ],
     'done_toast' => ':name marked as done',
     'texts' => [
-        'jumuah_sunnah_title' => 'The night of Jumuah: tomorrow is Jumuah',
+        'jumuah_sunnah_title' => 'The night of Jumu’ah: tomorrow is Jumu’ah',
         'jumuah_sunnah_body' => 'Surah Al-Kahf, ghusl, attar, going early to the masjid and dua after Asr.',
         'prayer_now' => 'Time for :name',
         'prayer_soon' => ':name in :minutes minutes',
