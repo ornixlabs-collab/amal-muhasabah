@@ -21,7 +21,7 @@ return [
         'kahf' => 'Surah Al-Kahf',
         'day' => 'Jumuah day',
         'prepare' => 'Ghusl, attar, Al-Kahf',
-        'leave' => 'Time to leave',
+        'leave' => 'Time for the masjid',
         'dua' => 'Hour of acceptance',
         'sunnah' => 'Sunnah :done/:total',
         'title' => 'Jumuah mode',
