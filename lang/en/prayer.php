@@ -59,4 +59,16 @@ return [
     'hijri_adjust_hint' => 'Move it a day or two to match the local moon sighting.',
     'days' => ':n days',
     'tahajjud_window' => 'Last third of the night',
+    'prohibited' => [
+        'strict' => 'Prohibited time for prayer',
+        'nafl' => 'No nafl prayer now',
+        'sunrise' => 'Sunrise',
+        'zawal' => 'Zawal (noon)',
+        'sunset' => 'Sunset',
+        'after_fajr' => 'After Fajr',
+        'after_asr' => 'After Asr',
+        'until' => 'until :time',
+        'blocked' => 'Not the time for nafl',
+        'blocked_hint' => ':reason, until :time',
+    ],
 ];

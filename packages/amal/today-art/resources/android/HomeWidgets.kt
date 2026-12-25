@@ -57,7 +57,8 @@ object HomeWidgets {
         views.setTextViewText(id(context, "amal_w_next_name"), moment.next.name)
         views.setTextViewText(id(context, "amal_w_next_time"), moment.next.time)
         views.setTextViewText(id(context, "amal_w_clock"), clock(data, now))
-        views.setTextViewText(id(context, "amal_w_countdown"), countdown(data, moment, now, words = true))
+        // During a prohibited time the countdown line says so, and until when.
+        views.setTextViewText(id(context, "amal_w_countdown"), moment.day.prohibitedAt(now)?.label ?: countdown(data, moment, now, words = true))
         views.setTextViewText(id(context, "amal_w_sunrise"), moment.day.sunrise?.time ?: "")
         views.setTextViewText(id(context, "amal_w_sunset"), moment.day.sunset?.time ?: "")
         sky(context, views, moment, now)

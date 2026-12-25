@@ -26,7 +26,7 @@
     </gesture-area>
 
     @includeWhen($style === TodayStyle::STAR, 'native.today.category-sheet')
-    @include('native.partials.save-ribbon', ['title' => __('amal.copy.copied'), 'subtitle' => __('amal.copy.copied_hint'), 'belowStatusBar' => true])
+    @include('native.partials.save-ribbon', ['title' => $ribbonTitle ?? __('amal.copy.copied'), 'subtitle' => $ribbonHint ?? __('amal.copy.copied_hint'), 'belowStatusBar' => true])
     @include('native.partials.tour-card')
     @include('native.partials.celebration')
 </column>

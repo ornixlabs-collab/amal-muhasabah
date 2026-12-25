@@ -8,6 +8,7 @@ use App\Data\ChecklistEntry;
 use App\Data\ChecklistGroup;
 use App\Enums\AmalCategory;
 use App\Models\AmalItem;
+use App\Models\DailyLog;
 use App\Services\AmalLogger;
 use App\Services\ChecklistService;
 use App\Services\DayText;
@@ -15,6 +16,7 @@ use App\Services\DayTimeline;
 use App\Services\HijriCalendar;
 use App\Services\HomeWidget;
 use App\Services\PrayerTimeService;
+use App\Services\ProhibitedTimeService;
 use App\Services\ReminderInbox;
 use App\Services\ReminderScheduler;
 use App\Services\Scoring;
@@ -24,6 +26,7 @@ use App\Support\BanglaNumber;
 use App\Support\Concerns\ConfirmsSave;
 use App\Support\Concerns\LoadsWithSkeleton;
 use App\Support\Concerns\ShowsTour;
+use App\Support\DateText;
 use App\Support\Haptic;
 use App\Support\Onboarding;
 use App\Support\Prayer\PrayerDay;
@@ -87,6 +90,11 @@ class Today extends NativeComponent
 
     /** Day (Y-m-d) the completion celebration last played, so it plays once per day. */
     public ?string $celebratedOn = null;
+
+    /** Words on the gold ribbon; null shows the copy confirmation. */
+    public ?string $ribbonTitle = null;
+
+    public ?string $ribbonHint = null;
 
     /** Category (AmalCategory value) in the sheet of the star look; kept while the sheet slides away. */
     public string $sheetCategory = '';
@@ -168,7 +176,40 @@ class Today extends NativeComponent
 
     public function toggle(int $itemId): void
     {
+        if ($this->heldBackByProhibitedTime($itemId)) {
+            return;
+        }
+
         $this->logAndMaybeCelebrate($itemId, fn (AmalLogger $logger, AmalItem $item, CarbonImmutable $day) => $logger->toggle($item, $day));
+    }
+
+    /**
+     * A nafl salah is not ticked during a prohibited time today; the ribbon
+     * says why. Unticking, other days and other amal are never held back.
+     */
+    private function heldBackByProhibitedTime(int $itemId): bool
+    {
+        $item = AmalItem::find($itemId);
+        $now = CarbonImmutable::now();
+
+        if ($item === null || $item->key === null || ! $this->day()->isSameDay($now)) {
+            return false;
+        }
+
+        $window = app(ProhibitedTimeService::class)->blocksNafl($item->key, $now);
+        $alreadyDone = DailyLog::where('amal_item_id', $item->id)->whereDate('date', $this->day()->toDateString())->where('done', true)->exists();
+        if ($window === null || $alreadyDone) {
+            return false;
+        }
+
+        $this->ribbonTitle = __('prayer.prohibited.blocked');
+        $this->ribbonHint = __('prayer.prohibited.blocked_hint', [
+            'reason' => __('prayer.prohibited.'.$window->kind),
+            'time' => DateText::time($window->end),
+        ]);
+        $this->confirmSaved();
+
+        return true;
     }
 
     public function increment(int $itemId): void
@@ -224,6 +265,8 @@ class Today extends NativeComponent
         $text = app(DayText::class)->render($day, app(ChecklistService::class)->forDate($day));
 
         if (AmalDevice::copyText($text, __('amal.copy.title'))) {
+            $this->ribbonTitle = null;
+            $this->ribbonHint = null;
             $this->confirmSaved();
         }
     }

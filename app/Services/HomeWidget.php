@@ -9,6 +9,7 @@ use App\Enums\AmalCategory;
 use App\Support\DateText;
 use App\Support\Prayer\PrayerDay;
 use App\Support\Prayer\PrayerLocation;
+use App\Support\Prayer\ProhibitedWindow;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,7 @@ class HomeWidget
         private HijriCalendar $hijri,
         private ChecklistService $checklist,
         private Scoring $scoring,
+        private ProhibitedTimeService $prohibited,
     ) {}
 
     /** Send fresh data to the widgets; never lets a screen fail. */
@@ -61,7 +63,7 @@ class HomeWidget
     }
 
     /**
-     * @return array{date: string, hijri: string, done: int, total: int, sunrise: array{time: string, at: int}, sunset: array{time: string, at: int}, prayers: list<array{key: string, name: string, time: string, at: int, done: bool}>}
+     * @return array{date: string, hijri: string, done: int, total: int, sunrise: array{time: string, at: int}, sunset: array{time: string, at: int}, prayers: list<array{key: string, name: string, time: string, at: int, done: bool}>, prohibited: list<array{kind: string, label: string, start: int, end: int}>}
      */
     private function day(CarbonImmutable $date): array
     {
@@ -89,6 +91,13 @@ class HomeWidget
                 'at' => $times->at($name)->getTimestampMs(),
                 'done' => in_array($name, $done, true),
             ], PrayerDay::PRAYERS),
+            // The widget shows the open window in place of the countdown.
+            'prohibited' => array_map(fn (ProhibitedWindow $window): array => [
+                'kind' => $window->kind,
+                'label' => $window->title().' · '.__('prayer.prohibited.until', ['time' => DateText::time($window->end)]),
+                'start' => $window->start->getTimestampMs(),
+                'end' => $window->end->getTimestampMs(),
+            ], $this->prohibited->windows($date)),
         ];
     }
 

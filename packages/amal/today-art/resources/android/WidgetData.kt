@@ -9,8 +9,14 @@ data class WidgetPrayer(val key: String, val name: String, val time: String, val
 /** A time of day as the app sent it: shown text and its moment. */
 data class WidgetTime(val time: String, val at: Long)
 
+/** A prohibited time for salah as the app sent it, with its words ready. */
+data class WidgetWindow(val label: String, val start: Long, val end: Long)
+
 /** One day as the app sent it. */
-data class WidgetDay(val date: String, val hijri: String, val done: Int, val total: Int, val sunrise: WidgetTime?, val sunset: WidgetTime?, val prayers: List<WidgetPrayer>)
+data class WidgetDay(val date: String, val hijri: String, val done: Int, val total: Int, val sunrise: WidgetTime?, val sunset: WidgetTime?, val prayers: List<WidgetPrayer>, val prohibited: List<WidgetWindow> = emptyList()) {
+    /** The window open at [now], if any. */
+    fun prohibitedAt(now: Long): WidgetWindow? = prohibited.firstOrNull { now >= it.start && now < it.end }
+}
 
 /**
  * The last data the app gave the widgets (today and tomorrow), and what to
@@ -73,6 +79,7 @@ data class WidgetData(
                 days = (0 until days.length()).map { index ->
                     val day = days.getJSONObject(index)
                     val prayers = day.getJSONArray("prayers")
+                    val windows = day.optJSONArray("prohibited")
                     WidgetDay(
                         date = day.getString("date"),
                         hijri = day.optString("hijri"),
@@ -83,6 +90,10 @@ data class WidgetData(
                         prayers = (0 until prayers.length()).map { p ->
                             val prayer = prayers.getJSONObject(p)
                             WidgetPrayer(prayer.getString("key"), prayer.optString("name"), prayer.optString("time"), prayer.getLong("at"), prayer.optBoolean("done"))
+                        },
+                        prohibited = (0 until (windows?.length() ?: 0)).map { w ->
+                            val window = windows!!.getJSONObject(w)
+                            WidgetWindow(window.optString("label"), window.getLong("start"), window.getLong("end"))
                         },
                     )
                 },

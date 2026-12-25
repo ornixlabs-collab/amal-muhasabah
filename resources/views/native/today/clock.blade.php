@@ -18,3 +18,20 @@
         <text ref="today-clock-suffix" class="font-semibold mb-[5] {{ $tone ?? 'text-lg' }}">{{ $clock['suffix'] }}</text>
     @endif
 </row>
+@php($prohibited = app(\App\Services\ProhibitedTimeService::class)->at(\Carbon\CarbonImmutable::now()))
+@if ($prohibited !== null)
+    @php($onDark = str_contains($tone ?? '', 'gold-light'))
+    @php($ink = $onDark ? 'text-theme-gold-light' : 'text-theme-gold-ink')
+    <row ref="today-prohibited" class="w-full pt-2 {{ $align ?? '' }}">
+        <row
+            a11y-label="{{ $prohibited->title().', '.$prohibited->detail() }}"
+            class="items-center gap-2 rounded-full px-3 py-[6] border border-theme-gold/40 {{ $onDark ? 'bg-theme-gold/15' : 'bg-theme-gold/10' }}"
+        >
+            <icon name="custom:{{ ['zawal' => 'sun', 'sunset' => 'sunset', 'after_asr' => 'sunset'][$prohibited->kind] ?? 'sunrise' }}" :size="16" class="{{ $ink }}" />
+            <column class="gap-0">
+                <text class="text-xs font-semibold {{ $ink }}">{{ $prohibited->title() }}</text>
+                <text class="text-xs {{ $ink }}">{{ $prohibited->detail() }}</text>
+            </column>
+        </row>
+    </row>
+@endif
