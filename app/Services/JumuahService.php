@@ -14,6 +14,8 @@ use Carbon\CarbonInterface;
  * Friday (Jumu'ah) mode: on Fridays Dhuhr is shown as Jumu'ah, the Friday
  * sunnah join the checklist, and the day has three parts with words of their
  * own: getting ready, leaving for the masjid, and the hour of acceptance.
+ * Like the Islamic day, the Jumu'ah look runs from Thursday's Maghrib (the
+ * night of Jumu'ah, for Al-Kahf) until Friday's Maghrib.
  */
 class JumuahService
 {
@@ -53,6 +55,44 @@ class JumuahService
     public function isJumuah(CarbonInterface $date): bool
     {
         return $this->isOn() && $date->isFriday();
+    }
+
+    /**
+     * When the Jumu'ah look lasts for the Friday of $date's week, or null
+     * when $date is neither that Thursday nor that Friday.
+     *
+     * @return ?array{start: CarbonImmutable, end: CarbonImmutable}
+     */
+    public function window(CarbonInterface $date): ?array
+    {
+        $friday = CarbonImmutable::instance($date)->startOfDay();
+
+        if ($friday->isThursday()) {
+            $friday = $friday->addDay();
+        }
+
+        if (! $this->isJumuah($friday)) {
+            return null;
+        }
+
+        return [
+            'start' => $this->prayers->forDate($friday->subDay())->at('maghrib'),
+            'end' => $this->prayers->forDate($friday)->at('maghrib'),
+        ];
+    }
+
+    /** Is $now inside the Jumu'ah look (Thursday's Maghrib to Friday's)? */
+    public function isJumuahAt(CarbonImmutable $now): bool
+    {
+        $window = $this->window($now);
+
+        return $window !== null && $now->greaterThanOrEqualTo($window['start']) && $now->lessThan($window['end']);
+    }
+
+    /** "জুমার রাত" on Thursday night, "জুমার দিন" on Friday. */
+    public function labelAt(CarbonImmutable $now): string
+    {
+        return __($now->isThursday() ? 'prayer.jumuah.night' : 'prayer.jumuah.day');
     }
 
     /**
@@ -100,6 +140,14 @@ class JumuahService
      */
     public function partAt(CarbonImmutable $now): ?array
     {
+        if (! $this->isJumuahAt($now)) {
+            return null;
+        }
+
+        if ($now->isThursday()) {
+            return $this->part('kahf', $this->window($now)['start'], $now->addDay()->startOfDay());
+        }
+
         foreach ($this->parts($now) as $part) {
             if ($now->greaterThanOrEqualTo($part['start']) && $now->lessThan($part['end'])) {
                 return $part;

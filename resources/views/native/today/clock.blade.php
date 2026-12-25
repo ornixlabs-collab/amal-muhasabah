@@ -9,9 +9,10 @@
 @use('App\Support\DateText')
 @php($clock = DateText::clock(now()))
 @php($jumuah = app(\App\Services\JumuahService::class))
-@if ($jumuah->isJumuah(now()))
-    @php($part = $jumuah->partAt(\Carbon\CarbonImmutable::now()))
-    @php($badge = __('prayer.jumuah.day').($part ? ' · '.$part['label'] : ''))
+@php($jumuahNow = \Carbon\CarbonImmutable::now())
+@if ($jumuah->isJumuahAt($jumuahNow))
+    @php($part = $jumuah->partAt($jumuahNow))
+    @php($badge = $jumuah->labelAt($jumuahNow).($part ? ' · '.$part['label'] : ''))
     <row ref="today-jumuah" class="w-full pb-2 {{ $align ?? '' }}">
         <row a11y-label="{{ $badge }}" class="items-center gap-2 rounded-full px-3 py-[4] bg-theme-gold border border-theme-gold-light">
             <icon name="custom:star" :size="13" class="text-theme-header" />

@@ -53,7 +53,7 @@ object HomeWidgets {
         views.setOnClickPendingIntent(id(context, "amal_w_root"), openApp(context))
         if (data == null || moment == null) return showEmpty(context, views)
 
-        val jumuah = moment.day.jumuah
+        val jumuah = moment.day.jumuah?.takeIf { it.isActive(now) }
         views.setTextViewText(id(context, "amal_w_header"), listOf(jumuah?.day ?: "", moment.day.hijri, data.location).filter { it.isNotBlank() }.joinToString(" · "))
         // Friday: the gold mosque, and the part of the day in its cartouche in place of the sun times.
         views.setInt(id(context, "amal_w_root"), "setBackgroundResource", res(context, "drawable", if (jumuah != null) "amal_w_background_jumuah" else "amal_w_background"))
@@ -100,7 +100,7 @@ object HomeWidgets {
         views.setOnClickPendingIntent(id(context, "amal_w_root"), openApp(context))
         if (data == null || moment == null) return showEmpty(context, views)
 
-        val jumuah = moment.day.jumuah
+        val jumuah = moment.day.jumuah?.takeIf { it.isActive(now) }
         views.setInt(id(context, "amal_w_root"), "setBackgroundResource", res(context, "drawable", if (jumuah != null) "amal_w_background_strip_jumuah" else "amal_w_background_strip"))
         views.setImageViewResource(id(context, "amal_w_icon"), res(context, "drawable", "amal_w_icon_${moment.next.key}_now"))
         views.setTextViewText(id(context, "amal_w_next"), moment.next.name + "  " + moment.next.time)

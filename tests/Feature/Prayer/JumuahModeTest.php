@@ -62,6 +62,26 @@ it('shows the Jumuah badge and name on Today', function () {
         ->assertSee(__('amal_defaults.jumuah_ghusl.name'));
 });
 
+it('ends the Jumuah look at Friday Maghrib, as the Islamic day ends', function () {
+    $this->travelTo(fridayMoment('maghrib', 5));
+
+    Native::visit('/')->assertDontSee(__('prayer.jumuah.day'));
+});
+
+it('starts the night of Jumuah at Thursday Maghrib with Al-Kahf', function () {
+    $this->travelTo(fridayMoment('maghrib', 10, '2026-12-24'));
+
+    Native::visit('/')->assertSee(__('prayer.jumuah.night').' · '.__('prayer.jumuah.kahf'));
+});
+
+it('shows nothing on Thursday before Maghrib', function () {
+    $this->travelTo(fridayMoment('maghrib', -10, '2026-12-24'));
+
+    Native::visit('/')
+        ->assertDontSee(__('prayer.jumuah.night'))
+        ->assertDontSee(__('prayer.jumuah.day'));
+});
+
 it('shows no Jumuah badge on other days', function () {
     $this->travelTo(fridayMoment('dhuhr', -30, '2026-12-24'));
 
@@ -87,6 +107,8 @@ it('sends Jumuah to the home-screen widget on Fridays', function () {
         ->and($friday['jumuah']['day'])->toBe(__('prayer.jumuah.day'))
         ->and(collect($friday['jumuah']['parts'])->pluck('label')->all())->toBe([__('prayer.jumuah.prepare'), __('prayer.jumuah.leave'), __('prayer.jumuah.dua')])
         ->and($friday['jumuah']['sunnah'])->not->toBe('')
+        ->and($friday['jumuah']['start'])->toBe(fridayMoment('maghrib', 0, '2026-12-24')->getTimestampMs())
+        ->and($friday['jumuah']['end'])->toBe(fridayMoment('maghrib')->getTimestampMs())
         ->and($saturday['jumuah'])->toBeNull()
         ->and($saturday['prayers'][1]['key'])->toBe('dhuhr');
 });
@@ -124,4 +146,13 @@ it('shows the Jumuah reminder in reminder settings', function () {
     Native::visit('/reminders')->wait(0.2)
         ->assertSee(__('reminders.sections.jumuah'))
         ->assertSee(__('reminders.names.jumuah_sunnah'));
+});
+
+it('sends the night of Jumuah to the widget on Thursday', function () {
+    $thursday = app(HomeWidget::class)->payload(fridayMoment('maghrib', 10, '2026-12-24'))['days'][0];
+
+    expect($thursday['jumuah']['day'])->toBe(__('prayer.jumuah.night'))
+        ->and($thursday['jumuah']['start'])->toBe(fridayMoment('maghrib', 0, '2026-12-24')->getTimestampMs())
+        ->and($thursday['jumuah']['parts'][0]['label'])->toBe(__('prayer.jumuah.kahf'))
+        ->and($thursday['prayers'][1]['key'])->toBe('dhuhr');
 });

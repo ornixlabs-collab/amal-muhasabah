@@ -13,7 +13,10 @@ data class WidgetTime(val time: String, val at: Long)
 data class WidgetWindow(val label: String, val start: Long, val end: Long)
 
 /** What a Friday adds, as the app sent it: its name, the sunnah count and the parts of the day. */
-data class WidgetJumuah(val day: String, val sunnah: String, val parts: List<WidgetWindow>) {
+data class WidgetJumuah(val day: String, val sunnah: String, val start: Long, val end: Long, val parts: List<WidgetWindow>) {
+    /** Like the Islamic day, the look runs from Thursday's Maghrib until Friday's. */
+    fun isActive(now: Long): Boolean = now >= start && now < end
+
     /** The part of the day at [now], if any. */
     fun partAt(now: Long): WidgetWindow? = parts.firstOrNull { now >= it.start && now < it.end }
 }
@@ -107,6 +110,8 @@ data class WidgetData(
                             WidgetJumuah(
                                 day = json.optString("day"),
                                 sunnah = json.optString("sunnah"),
+                                start = json.optLong("start"),
+                                end = json.optLong("end"),
                                 parts = (0 until (parts?.length() ?: 0)).map { p ->
                                     val part = parts!!.getJSONObject(p)
                                     WidgetWindow(part.optString("label"), part.getLong("start"), part.getLong("end"))

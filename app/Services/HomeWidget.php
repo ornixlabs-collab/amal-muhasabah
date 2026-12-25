@@ -105,16 +105,35 @@ class HomeWidget
     }
 
     /**
-     * What a Friday adds: its name for the header, the sunnah count and the
-     * parts of the day with their badge words. Null on other days.
+     * What Jumu'ah adds: its name for the header, the sunnah count, when the
+     * look lasts (Thursday's Maghrib to Friday's) and the parts with their
+     * badge words. Thursday carries the night of Jumu'ah; null on other days.
      *
      * @param  list<ChecklistGroup>  $groups
-     * @return ?array{day: string, sunnah: string, parts: list<array{label: string, start: int, end: int}>}
+     * @return ?array{day: string, sunnah: string, start: int, end: int, parts: list<array{label: string, start: int, end: int}>}
      */
     private function jumuahDay(CarbonImmutable $date, array $groups): ?array
     {
-        if (! $this->jumuah->isJumuah($date)) {
+        $window = $this->jumuah->window($date);
+
+        if ($window === null) {
             return null;
+        }
+
+        $ms = fn (array $part): array => [
+            'label' => $part['label'],
+            'start' => $part['start']->getTimestampMs(),
+            'end' => $part['end']->getTimestampMs(),
+        ];
+
+        if ($date->isThursday()) {
+            return [
+                'day' => __('prayer.jumuah.night'),
+                'sunnah' => '',
+                'start' => $window['start']->getTimestampMs(),
+                'end' => $window['end']->getTimestampMs(),
+                'parts' => [$ms(['label' => __('prayer.jumuah.kahf'), 'start' => $window['start'], 'end' => $date->addDay()->startOfDay()])],
+            ];
         }
 
         $sunnah = collect($groups)->first(fn (ChecklistGroup $group): bool => $group->category === AmalCategory::Jumuah);
@@ -126,11 +145,9 @@ class HomeWidget
                 'done' => $entries->filter(fn (ChecklistEntry $entry): bool => $entry->isDone)->count(),
                 'total' => $entries->count(),
             ])),
-            'parts' => array_map(fn (array $part): array => [
-                'label' => $part['label'],
-                'start' => $part['start']->getTimestampMs(),
-                'end' => $part['end']->getTimestampMs(),
-            ], $this->jumuah->parts($date)),
+            'start' => $window['start']->getTimestampMs(),
+            'end' => $window['end']->getTimestampMs(),
+            'parts' => array_map($ms, $this->jumuah->parts($date)),
         ];
     }
 

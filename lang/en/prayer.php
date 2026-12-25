@@ -17,6 +17,8 @@ return [
         'fajr' => 'Fajr', 'dhuhr' => 'Dhuhr', 'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha', 'jumuah' => 'Jumuah',
     ],
     'jumuah' => [
+        'night' => 'Night of Jumuah',
+        'kahf' => 'Surah Al-Kahf',
         'day' => 'Jumuah day',
         'prepare' => 'Ghusl, attar, Al-Kahf',
         'leave' => 'Time to leave',
