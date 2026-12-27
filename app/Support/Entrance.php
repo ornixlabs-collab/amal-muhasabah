@@ -17,6 +17,9 @@ final class Entrance
     /** First frame: this many dp below the resting place. */
     public const START_SHIFT = 10;
 
+    /** First frame after a day change: this many dp to the side it comes from. */
+    public const SLIDE = 36;
+
     /** How soon the settling redraw may come. */
     public const ENTER_MS = 50;
 
@@ -43,9 +46,25 @@ final class Entrance
         return $entering ? self::START_OPACITY : 1.0;
     }
 
-    public static function shift(bool $entering): int
+    /**
+     * @param  ?string  $slideFrom  left or right when a new day slides in; it then comes in sideways, not from below
+     */
+    public static function shift(bool $entering, ?string $slideFrom = null): int
     {
-        return $entering ? self::START_SHIFT : 0;
+        return $entering && $slideFrom === null ? self::START_SHIFT : 0;
+    }
+
+    /**
+     * Sideways start of a new day's content: from the left for an earlier day,
+     * from the right for a later one.
+     */
+    public static function slide(bool $entering, ?string $slideFrom): int
+    {
+        if (! $entering || $slideFrom === null) {
+            return 0;
+        }
+
+        return $slideFrom === 'left' ? -self::SLIDE : self::SLIDE;
     }
 
     /**

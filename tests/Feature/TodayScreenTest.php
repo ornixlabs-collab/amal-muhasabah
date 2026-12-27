@@ -136,6 +136,34 @@ it('moves to the previous day by button and by swiping right', function () {
         ->assertSet('date', '2026-12-19');
 });
 
+it('slides an earlier day in from the left and a later one from the right', function () {
+    Native::visit('/')
+        ->call('previousDay')
+        ->assertSet('slideFrom', 'left')
+        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'enter-prayer' && str_contains(json_encode($node), '"translate-x":-36'))
+        ->call('nextDay')
+        ->assertSet('slideFrom', 'right');
+});
+
+it('lets the content settle after a day change', function () {
+    $screen = Native::visit('/')->call('previousDay');
+
+    Date::setTestNow(Date::now()->addSecond());
+
+    $screen->call('onResume')->assertSet('slideFrom', null);
+});
+
+it('shows the week as dots and opens a day from its dot', function () {
+    Native::visit('/')
+        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'today-week-6')
+        ->tap('today-week-4')
+        ->assertSet('date', '2026-12-17')
+        ->call('goToDate', 'not-a-date')
+        ->assertSet('date', '2026-12-17')
+        ->call('goToDate', '2027-01-05')
+        ->assertSet('date', '2026-12-17');
+});
+
 it('never moves past today', function () {
     Native::visit('/')
         ->call('nextDay')

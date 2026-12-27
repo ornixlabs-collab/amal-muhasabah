@@ -15,6 +15,12 @@ final class DateText
         return self::format($date, 'dddd, D MMMM YYYY');
     }
 
+    /** "শনিবার, ১৯ ডিসেম্বর" / "Saturday, 19 December": a nearby day, without its year. */
+    public static function nearDay(CarbonInterface $date): string
+    {
+        return self::format($date, 'dddd, D MMMM');
+    }
+
     /** "১৯ ডিসেম্বর ২০২৬" / "19 December 2026" */
     public static function day(CarbonInterface $date): string
     {
