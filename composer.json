@@ -134,7 +134,7 @@
         ],
         "android:dev": [
             "Composer\\Config::disableProcessTimeout",
-            "NATIVEPHP_APP_ID=io.github.ornixlabs_collab.amalmuhasabah.dev APP_NAME=\"Amal Dev\" php8.4 artisan native:run android"
+            "PATH=\"$HOME/.local/php84-bin:$PATH\" NATIVEPHP_APP_ID=io.github.ornixlabs_collab.amalmuhasabah.dev APP_NAME=\"Amal Dev\" php8.4 artisan native:run android"
         ]
     },
     "extra": {
