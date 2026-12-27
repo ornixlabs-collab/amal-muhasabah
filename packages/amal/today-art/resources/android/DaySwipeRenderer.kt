@@ -110,6 +110,10 @@ object DaySwipeRenderer {
         var waiting by remember { mutableIntStateOf(0) }
         val canOlder by rememberUpdatedState(older)
         val canNewer by rememberUpdatedState(newer)
+        val prevNow by rememberUpdatedState(prevText)
+        val nextNow by rememberUpdatedState(nextText)
+        // The day the indicator names, fixed for the whole pull and its way back.
+        var label by remember { mutableStateOf("") }
 
         // A new day: it comes in from the side it lies on.
         LaunchedEffect(day) {
@@ -152,6 +156,7 @@ object DaySwipeRenderer {
                         val dp = amount / density
                         val open = (dp > 0 && canOlder) || (dp < 0 && canNewer)
                         val eased = resist(dp, open)
+                        label = if (dp > 0) prevNow else nextNow
                         scope.launch { pull.snapTo(eased) }
                         val past = open && abs(eased) >= TRIGGER_DP
                         if (past != armed) {
@@ -199,7 +204,7 @@ object DaySwipeRenderer {
                     progress = min(abs(toward) / TRIGGER_DP, 1f),
                     armed = abs(toward) >= TRIGGER_DP && ((before && older) || (!before && newer)),
                     before = before,
-                    text = if (before) prevText else nextText,
+                    text = label,
                     font = font,
                     modifier = Modifier.align(if (before) Alignment.CenterStart else Alignment.CenterEnd),
                 )
