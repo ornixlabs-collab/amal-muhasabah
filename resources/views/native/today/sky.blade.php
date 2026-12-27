@@ -7,7 +7,7 @@
 @use('App\Support\Palette')
 @use('App\Support\Prayer\SkyArc')
 @php($names = collect(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha', 'tahajjud'])->map(fn ($name) => $name.'='.($name === 'dhuhr' && app(\App\Services\JumuahService::class)->prayerName('dhuhr', now()) === 'jumuah' ? __('prayer.names.jumuah') : __('prayer.names.'.$name)))->implode('|'))
-<column ref="today-sky" class="relative w-full h-[356]">
+<column ref="today-sky" class="relative w-full h-[386]">
     <amal-sky
         :night="$sky->isNight"
         sun="{{ SkyArc::encode($sky->day) }}"
@@ -18,14 +18,14 @@
         names="{{ $names }}"
         ground="{{ Palette::pair('background') }}"
         :moving="! Motion::reduced()"
-        class="absolute top-[0] left-[0] w-full h-[356]"
+        class="absolute top-[0] left-[0] w-full h-[386]"
     />
     <column class="absolute top-[4] left-[0] w-full">
         @include('native.today.date-bar', ['onDark' => true])
     </column>
-    <column class="absolute top-[151] left-[0] w-full items-center gap-1">
+    <column class="absolute top-[180] left-[0] w-full items-center gap-1">
         @if ($prayer)
-            @include('native.today.clock', ['class' => 'text-center text-[46px] leading-tight font-bold text-theme-on-header', 'tone' => 'text-lg text-theme-gold-light', 'align' => 'justify-center', 'alarm' => true])
+            @include('native.today.clock', ['class' => 'text-center text-[42px] leading-tight font-bold text-theme-on-header', 'tone' => 'text-lg text-theme-gold-light', 'align' => 'justify-center', 'alarm' => true])
             <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="items-center">
                 <text ref="prayer-next" class="text-center text-[15px] font-semibold text-theme-gold-light">{{ __('prayer.next') }}: {{ $prayer['next_label'] }} · {{ DateText::time($prayer['next']['at']) }}</text>
                 @php($prohibited = app(\App\Services\ProhibitedTimeService::class)->at(\Carbon\CarbonImmutable::now()))

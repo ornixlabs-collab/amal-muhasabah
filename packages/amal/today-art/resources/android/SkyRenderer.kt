@@ -54,21 +54,21 @@ import kotlin.math.sqrt
  * (Maghrib to Isha dotted, as dusk), past the start of the last third.
  * At Maghrib and at Fajr the sky blends over and the new path draws in.
  *
- * The frame is the design's 360 x 356: widths stretch with the phone,
+ * The frame is 360 x 386, the arc's top kept below the date header: widths stretch with the phone,
  * heights and sizes are dp.
  */
 object SkyRenderer {
     private const val WIDTH = 360f
-    private const val HORIZON = 300f
+    private const val HORIZON = 330f
     private const val CENTER_X = 180f
-    private const val FOOT = 24f
-    private const val TOP = 104f
+    private const val FOOT = 18f
+    private const val TOP = 152f
     private const val SINK = 70f
     private const val RADIUS_Y = HORIZON - TOP + SINK
     private val RADIUS_X = (CENTER_X - FOOT) / sqrt(1 - (SINK / RADIUS_Y) * (SINK / RADIUS_Y))
     private val START_ANGLE = asin(SINK / RADIUS_Y)
     private const val SUNSET_X = WIDTH - FOOT
-    private const val ISHA_X = WIDTH - 8f
+    private const val ISHA_X = WIDTH - 6f
     private const val TRACK = 3f
 
     private const val SWITCH_MS = 1600
@@ -309,7 +309,7 @@ object SkyRenderer {
                 last -> label(text, p.x + 5f * dp, HORIZON * dp + 20f * dp, Paint.Align.RIGHT, isNext)
                 sunset && hidden -> label(text, p.x - 30f * dp, p.y - 6f * dp, Paint.Align.RIGHT, isNext)
                 sunset -> label(text, p.x - 12f * dp, HORIZON * dp - 8f * dp, Paint.Align.RIGHT, isNext)
-                hidden && bodyAt != null -> label(text, p.x, p.y - 36f * dp, Paint.Align.CENTER, isNext)
+                hidden && bodyAt != null -> label(text, bodyAt.x + 32f * dp, bodyAt.y + 4f * dp, Paint.Align.LEFT, isNext)
                 else -> {
                     val angle = angleOf(mark.place)
                     var nx = cos(angle) / RADIUS_X
