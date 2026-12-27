@@ -179,7 +179,8 @@ object SkyRenderer {
             }
             // The day path.
             Layer({ 1f - blend.value }, { if (night) 1f else reveal(1f - blend.value) }) { piece ->
-                val dayAt = if (night || at == null) 1f else place.value
+                // A past day has run its whole path, out to Isha on the horizon.
+                val dayAt = if (at == null) 2f else if (night) 1f else place.value
                 val sunAt = if (at != null && dayAt >= rise) dayAt else null
                 val state = Paths(dayMarks, next.takeIf { !night && at != null }, dayAt, rise, blocked, sunAt, false, shown, fonts)
                 state.draw(this, piece)
