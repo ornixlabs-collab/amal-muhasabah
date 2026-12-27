@@ -60,7 +60,7 @@ class AlarmFonts(context: Context) {
     val medium: Typeface = load(context, "AnekBangla-Medium", Typeface.DEFAULT)
     val semiBold: Typeface = load(context, "AnekBangla-SemiBold", Typeface.DEFAULT_BOLD)
     val bold: Typeface = load(context, "AnekBangla-Bold", Typeface.DEFAULT_BOLD)
-    val arabic: Typeface = load(context, "Amiri-Regular", Typeface.SERIF)
+    val arabic: Typeface = load(context, "UthmanicHafs", Typeface.SERIF)
 
     private fun load(context: Context, name: String, fallback: Typeface): Typeface =
         runCatching { Typeface.createFromAsset(context.assets, "fonts/$name.ttf") }.getOrDefault(fallback)

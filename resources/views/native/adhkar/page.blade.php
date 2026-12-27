@@ -15,7 +15,7 @@
                 <text class="flex-1 text-base font-semibold text-theme-ink">{{ Adhkar::text($dhikr['key'], 'title', $set) }}</text>
                 <text class="text-xs text-theme-muted">{{ BanglaNumber::fraction($index + 1, $total) }}</text>
             </row>
-            <text font="Amiri-Regular" class="w-full text-2xl text-theme-ink text-center leading-loose">{{ $dhikr['arabic'] }}</text>
+            <text font="UthmanicHafs" class="w-full text-[27] text-theme-ink text-center leading-loose">{{ $dhikr['arabic'] }}</text>
             <text class="w-full text-base text-theme-ink leading-relaxed">{{ Adhkar::text($dhikr['key'], 'meaning', $set) }}</text>
             @if ($virtue !== '')
                 <column class="w-full rounded-xl bg-theme-background p-3">

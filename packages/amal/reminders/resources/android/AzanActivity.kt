@@ -148,7 +148,7 @@ class AzanActivity : Activity() {
         column.addView(text(content.text("ended", "After the azan"), 32f, AlarmColors.CREAM, fonts.bold), wide(top = 20))
 
         val dua = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        dua.addView(text(content.duaArabic, 25f, theme.accent, fonts.arabic).apply {
+        dua.addView(text(content.duaArabic, 28f, theme.accent, fonts.arabic).apply {
             textDirection = View.TEXT_DIRECTION_RTL
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             layoutDirection = View.LAYOUT_DIRECTION_RTL

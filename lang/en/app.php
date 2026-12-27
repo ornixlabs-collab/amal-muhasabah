@@ -11,7 +11,7 @@ return [
     'none' => 'None',
     'name' => 'Amal Muhasabah',
     'tagline' => 'Daily deeds, weekly reckoning',
-    'bismillah' => 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    'bismillah' => 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
 
     'tabs' => [
         'today' => 'Today',

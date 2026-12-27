@@ -9,7 +9,7 @@
         <amal-moon :day="$hijriDay" lit="#F6E9C4|#F6E9C4" dark="#24484A|#24484A" gold="#E3CF98|#E3CF98" :moving="! Motion::reduced()" class="w-[220] h-[44]" />
         <text class="text-3xl font-bold text-theme-on-header text-center pt-2">{{ __('app.name') }}</text>
         <text class="text-base text-theme-gold-light text-center">{{ __('welcome.hero.tagline') }}</text>
-        <text font="Amiri-Regular" class="text-xl text-theme-gold-light text-center leading-relaxed pt-3">إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ</text>
+        <text font="UthmanicHafs" class="text-[23] text-theme-gold-light text-center leading-relaxed pt-3">إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ</text>
         <text class="text-sm text-theme-on-header text-center">{{ __('welcome.niyyah.hadith') }} · {{ __('welcome.niyyah.source') }}</text>
     </column>
 

@@ -135,7 +135,8 @@ The Quran verses, hadiths and translations have not yet been reviewed by a schol
 | Azan page photos | rawpixel ([Fajr](https://www.rawpixel.com/image/5918168), [Dhuhr](https://www.rawpixel.com/image/5952060), [Isha](https://www.rawpixel.com/image/5923671)), StockSnap (Asr), Rubel Miah on WordPress.org (Maghrib); all listed as CC0, cropped and adjusted, with sky added above the Fajr photo |
 | Prayer times, Hijri dates | [islamic-network](https://github.com/islamic-network) |
 | Icons | [Lucide](https://lucide.dev), ISC |
-| Fonts | Anek Bangla and Amiri, SIL Open Font License |
+| Fonts | Anek Bangla, SIL Open Font License. KFGQPC HAFS Uthmanic Script, © King Fahd Glorious Quran Printing Complex: free to use, copy and distribute, not to be modified or sold |
+| Quran text | KFGQPC Hafs (Uthmani), from the Quran.com API |
 
 ### Licence
 

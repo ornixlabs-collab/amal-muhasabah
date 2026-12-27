@@ -157,8 +157,7 @@ return [
         'default' => 'AnekBangla-Regular',
         'bangla' => 'AnekBangla-Regular',
         'bangla-bold' => 'AnekBangla-Bold',
-        'arabic' => 'Amiri-Regular',
-        'arabic-bold' => 'Amiri-Bold',
+        'arabic' => 'UthmanicHafs',
     ],
 
     /*

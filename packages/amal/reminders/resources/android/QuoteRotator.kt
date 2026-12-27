@@ -19,7 +19,7 @@ class QuoteRotator(
     fonts: AlarmFonts,
     private val alignStart: Boolean = false,
 ) : LinearLayout(context) {
-    private val arabic = line(fonts.arabic, 22f, AlarmColors.GOLD_LIGHT, 1.55f).apply {
+    private val arabic = line(fonts.arabic, 25f, AlarmColors.GOLD_LIGHT, 1.55f).apply {
         textDirection = View.TEXT_DIRECTION_RTL
     }
     private val meaning = line(fonts.regular, 15f, AlarmColors.CREAM, 1.5f)

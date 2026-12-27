@@ -28,22 +28,22 @@ return [
     'fajr' => 'Fajr :time',
     'quotes' => [
         [
-            'ar' => 'وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا',
+            'ar' => 'وَمِنَ ٱلَّيۡلِ فَتَهَجَّدۡ بِهِۦ نَافِلَةٗ لَّكَ عَسَىٰٓ أَن يَبۡعَثَكَ رَبُّكَ مَقَامٗا مَّحۡمُودٗا ٧٩',
             'text' => 'And rise at night for prayer as an extra devotion for you; perhaps your Lord will raise you to a praised station.',
             'source' => 'Al-Isra 17:79',
         ],
         [
-            'ar' => 'كَانُوا قَلِيلًا مِّنَ اللَّيْلِ مَا يَهْجَعُونَ ۝ وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ',
+            'ar' => 'كَانُواْ قَلِيلٗا مِّنَ ٱلَّيۡلِ مَا يَهۡجَعُونَ ١٧ وَبِٱلۡأَسۡحَارِ هُمۡ يَسۡتَغۡفِرُونَ ١٨',
             'text' => 'They used to sleep but little of the night, and in the hours before dawn they would ask forgiveness.',
             'source' => 'Adh-Dhariyat 51:17–18',
         ],
         [
-            'ar' => 'تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا',
+            'ar' => 'تَتَجَافَىٰ جُنُوبُهُمۡ عَنِ ٱلۡمَضَاجِعِ يَدۡعُونَ رَبَّهُمۡ خَوۡفٗا وَطَمَعٗا وَمِمَّا رَزَقۡنَٰهُمۡ يُنفِقُونَ ١٦',
             'text' => 'Their sides forsake their beds as they call upon their Lord in fear and hope.',
             'source' => 'As-Sajdah 32:16',
         ],
         [
-            'ar' => 'إِنَّ نَاشِئَةَ اللَّيْلِ هِيَ أَشَدُّ وَطْئًا وَأَقْوَمُ قِيلًا',
+            'ar' => 'إِنَّ نَاشِئَةَ ٱلَّيۡلِ هِيَ أَشَدُّ وَطۡـٔٗا وَأَقۡوَمُ قِيلًا ٦',
             'text' => 'Indeed, rising by night is firmer in effect and more upright in speech.',
             'source' => 'Al-Muzzammil 73:6',
         ],
