@@ -39,7 +39,7 @@
                 @endif
             </pressable>
         @else
-            <column class="items-center gap-2">
+            <column class="items-center gap-2 pt-[34]">
                 <text class="text-lg font-semibold text-theme-on-header">{{ __('amal.today.past_day') }}</text>
                 @include('native.today.back-to-today', ['onDark' => true])
             </column>

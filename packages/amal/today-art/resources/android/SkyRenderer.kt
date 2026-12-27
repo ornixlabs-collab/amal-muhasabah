@@ -317,8 +317,9 @@ object SkyRenderer {
                     val length = hypot(nx, ny)
                     nx /= length
                     ny /= length
-                    if (abs(nx) > 0.6f) {
-                        val side = sign(nx)
+                    if (abs(nx) > 0.6f || ny < -0.85f) {
+                        // On the steep sides, and at the very top under the date header, the name sits beside its mark.
+                        val side = if (abs(nx) > 0.6f) sign(nx) else 1f
                         label(text, p.x + side * (if (isNext) 15f else 11f) * dp, p.y + 4f * dp, if (side > 0) Paint.Align.LEFT else Paint.Align.RIGHT, isNext)
                     } else {
                         val r = if (isNext) 17f else 13f
