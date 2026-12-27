@@ -11,7 +11,7 @@ return [
     ],
     'names' => [
         'fajr' => 'Fajr', 'sunrise' => 'Sunrise', 'dhuhr' => 'Dhuhr',
-        'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha', 'jumuah' => 'Jumu’ah',
+        'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha', 'jumuah' => 'Jumu’ah', 'tahajjud' => 'Tahajjud',
     ],
     'names_of' => [
         'fajr' => 'Fajr', 'dhuhr' => 'Dhuhr', 'asr' => 'Asr', 'maghrib' => 'Maghrib', 'isha' => 'Isha', 'jumuah' => 'Jumu’ah',
@@ -75,6 +75,7 @@ return [
     'tahajjud_window' => 'Last third of the night',
     'prohibited' => [
         'strict' => 'Prohibited time for prayer',
+        'short' => 'Prohibited time',
         'nafl' => 'No nafl prayer now',
         'sunrise' => 'Sunrise',
         'zawal' => 'Zawal (noon)',

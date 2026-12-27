@@ -4,10 +4,15 @@
     minute changes, which also moves the countdown and the sky. Today only.
     (native:poll takes only fixed intervals; native-poll is what it becomes.)
     Params: class (the large time), tone (size and colour of the side words),
-    align (row alignment, default start).
+    align (row alignment, default start), alarm (the sky header: the clock turns
+    red in a strict prohibited window and the header shows its own notice).
 --}}
 @use('App\Support\DateText')
 @php($clock = DateText::clock(now()))
+@php($prohibited = app(\App\Services\ProhibitedTimeService::class)->at(\Carbon\CarbonImmutable::now()))
+@php($red = ! empty($alarm) && $prohibited !== null && $prohibited->isStrict())
+@php($class = $red ? str_replace('text-theme-on-header', 'text-[#FF7466]', $class) : $class)
+@php($tone = $red ? 'text-lg text-[#FFB3A8]' : ($tone ?? null))
 @php($jumuah = app(\App\Services\JumuahService::class))
 @php($jumuahNow = \Carbon\CarbonImmutable::now())
 @if ($jumuah->isJumuahAt($jumuahNow))
@@ -30,8 +35,7 @@
         <text ref="today-clock-suffix" class="font-semibold mb-[5] {{ $tone ?? 'text-lg' }}">{{ $clock['suffix'] }}</text>
     @endif
 </row>
-@php($prohibited = app(\App\Services\ProhibitedTimeService::class)->at(\Carbon\CarbonImmutable::now()))
-@if ($prohibited !== null)
+@if ($prohibited !== null && empty($alarm))
     @php($onDark = str_contains($tone ?? '', 'gold-light'))
     @php($ink = $onDark ? 'text-theme-gold-light' : 'text-theme-gold-ink')
     <row ref="today-prohibited" class="w-full pt-2 {{ $align ?? '' }}">

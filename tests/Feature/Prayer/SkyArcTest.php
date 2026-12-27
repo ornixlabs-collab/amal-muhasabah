@@ -14,15 +14,35 @@ beforeEach(function () {
     $this->times = app(PrayerTimeService::class)->forDate($this->day);
 });
 
-it('puts the sun on each prayer at its time', function (string $prayer, float $place) {
+it('starts the day path at fajr and ends it at maghrib, with isha on the horizon', function () {
+    $sky = skyAt($this->times->at('dhuhr'));
+
+    expect($sky->isNight)->toBeFalse()
+        ->and($sky->day['fajr'])->toBe(0.0)
+        ->and($sky->day['maghrib'])->toBe(1.0)
+        ->and($sky->day['isha'])->toBe(2.0)
+        ->and($sky->day['sunrise'])->toBeGreaterThan(0.0)->toBeLessThan($sky->day['dhuhr'])
+        ->and($sky->day['dhuhr'])->toBeLessThan($sky->day['asr']);
+});
+
+it('puts the sun on each prayer of the day path at its time', function (string $prayer) {
     $sky = skyAt($this->times->at($prayer));
 
-    expect($sky->isNight)->toBeFalse()->and($sky->at)->toBe($place);
-})->with([['fajr', 0.06], ['dhuhr', 0.28], ['asr', 0.5]]);
+    expect($sky->isNight)->toBeFalse()->and($sky->at)->toBe($sky->day[$prayer]);
+})->with(['fajr', 'dhuhr', 'asr']);
 
-it('brings the moon out at maghrib and puts it on isha', function () {
-    expect(skyAt($this->times->at('maghrib')))->isNight->toBeTrue()->at->toBe(0.06)
-        ->and(skyAt($this->times->at('isha')))->isNight->toBeTrue()->at->toBe(0.28);
+it('switches to the night path at maghrib, with the moon at its start', function () {
+    $sky = skyAt($this->times->at('maghrib'));
+
+    expect($sky->isNight)->toBeTrue()
+        ->and($sky->at)->toBe(0.0)
+        ->and($sky->night['maghrib'])->toBe(0.0)
+        ->and($sky->night['fajr'])->toBe(1.0)
+        ->and($sky->night['isha'])->toBeGreaterThan(0.0)->toBeLessThan($sky->night['tahajjud']);
+});
+
+it('marks the last third of the night for tahajjud', function () {
+    expect(skyAt($this->times->at('isha'))->night['tahajjud'])->toEqualWithDelta(2 / 3, 0.001);
 });
 
 it('carries the moon over midnight to fajr', function () {
@@ -33,7 +53,7 @@ it('carries the moon over midnight to fajr', function () {
     expect($after->isNight)->toBeTrue()
         ->and($after->at)->toBeGreaterThan($before->at)
         ->and($after->at - $before->at)->toBeLessThan(0.05)
-        ->and($dawn->at)->toBeGreaterThan(0.93);
+        ->and($dawn->at)->toBeGreaterThan(0.99);
 });
 
 it('only moves forward through the day', function () {
@@ -45,4 +65,31 @@ it('only moves forward through the day', function () {
     sort($sorted);
 
     expect($places)->toBe($sorted);
+});
+
+it('lights the prohibited stretch the sun is in', function () {
+    $sky = skyAt($this->times->at('sunrise')->addMinutes(5));
+    $active = array_values(array_filter($sky->blocked, fn (array $stretch): bool => $stretch[2]));
+
+    expect($sky->blocked)->toHaveCount(3)
+        ->and($active)->toHaveCount(1)
+        ->and($active[0][0])->toBe($sky->day['sunrise']);
+});
+
+it('names the next prayer', function () {
+    expect(skyAt($this->times->at('dhuhr')->addMinute())->next)->toBe('asr')
+        ->and(skyAt($this->times->at('isha')->addMinute())->next)->toBe('fajr');
+});
+
+it('shows a lit day path with no sun on a past day', function () {
+    $sky = SkyArc::pastDay($this->day, app(PrayerTimeService::class));
+
+    expect($sky->isNight)->toBeFalse()->and($sky->at)->toBeNull()->and($sky->night)->toBe([]);
+});
+
+it('encodes marks and stretches for the sky element', function () {
+    $sky = skyAt($this->times->at('sunrise')->addMinutes(5));
+
+    expect(SkyArc::encode(['fajr' => 0.0, 'isha' => 2.0]))->toBe('fajr:0,isha:2')
+        ->and($sky->blockedEncoded())->toContain(':1');
 });

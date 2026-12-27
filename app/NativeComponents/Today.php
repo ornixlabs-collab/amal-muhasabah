@@ -366,7 +366,7 @@ class Today extends NativeComponent
             'greeting' => Onboarding::greeting(),
             'location' => PrayerLocation::label(),
             'style' => $style,
-            'sky' => $isToday ? SkyArc::now(CarbonImmutable::instance(Date::now()), app(PrayerTimeService::class)) : SkyArc::pastDay(),
+            'sky' => $isToday ? SkyArc::now(CarbonImmutable::instance(Date::now()), app(PrayerTimeService::class)) : SkyArc::pastDay(CarbonImmutable::instance($day), app(PrayerTimeService::class)),
             'prayer' => $prayer,
             'isToday' => $isToday,
             'fard' => $fard,

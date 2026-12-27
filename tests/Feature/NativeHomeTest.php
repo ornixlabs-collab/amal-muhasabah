@@ -2,6 +2,7 @@
 
 use App\NativeComponents\Today;
 use App\Services\HijriCalendar;
+use App\Services\PrayerTimeService;
 use App\Support\TodayStyle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -13,7 +14,16 @@ it('opens on the today screen with the sky over the day', function () {
     Native::visit('/')
         ->assertScreen(Today::class)
         ->assertSee('আসসালামু আলাইকুম')
-        ->assertElement('amal_sky', fn (array $node): bool => isset($node['props']['nodes'], $node['props']['at']));
+        ->assertElement('amal_sky', fn (array $node): bool => isset($node['props']['sun'], $node['props']['moon'], $node['props']['at'], $node['props']['names']));
+});
+
+it('turns the clock red and names a strict prohibited time in the countdown line', function () {
+    $sunrise = app(PrayerTimeService::class)->forDate(CarbonImmutable::parse('2026-12-22', 'Asia/Dhaka'))->at('sunrise');
+    Date::setTestNow($sunrise->addMinutes(5));
+
+    $page = Native::visit('/')->assertSee(__('prayer.prohibited.short'));
+
+    $page->assertElement('text', fn (array $node): bool => ($node['ref'] ?? null) === 'today-clock' && str_contains(json_encode($node), 'FF7466'));
 });
 
 it('shows the hijri date under the location, without the gregorian date', function () {
