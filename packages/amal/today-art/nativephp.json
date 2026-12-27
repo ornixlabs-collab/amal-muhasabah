@@ -203,6 +203,13 @@
             "blade": "Amal\\TodayArt\\Components\\GlidePager",
             "android_renderer": "com.amal.plugins.today_art.GlidePagerRenderer",
             "self_closing": false
+        },
+        {
+            "type": "amal_day_swipe",
+            "element": "Amal\\TodayArt\\Elements\\DaySwipe",
+            "blade": "Amal\\TodayArt\\Components\\DaySwipe",
+            "android_renderer": "com.amal.plugins.today_art.DaySwipeRenderer",
+            "self_closing": false
         }
     ]
 }

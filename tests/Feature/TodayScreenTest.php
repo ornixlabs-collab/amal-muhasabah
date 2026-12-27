@@ -136,32 +136,36 @@ it('moves to the previous day by button and by swiping right', function () {
         ->assertSet('date', '2026-12-19');
 });
 
-it('slides an earlier day in from the left and a later one from the right', function () {
-    Native::visit('/')
-        ->call('previousDay')
-        ->assertSet('slideFrom', 'left')
-        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'enter-prayer' && str_contains(json_encode($node), '"translate-x":-36'))
-        ->call('nextDay')
-        ->assertSet('slideFrom', 'right');
-});
+it('gives the day swipe the shown day and the days either side', function () {
+    $swipeOf = function ($screen): array {
+        $find = function (array $node) use (&$find): ?array {
+            if (($node['type'] ?? null) === 'amal_day_swipe') {
+                return $node['props'] ?? [];
+            }
+            foreach ($node['children'] ?? [] as $child) {
+                if (($found = $find($child)) !== null) {
+                    return $found;
+                }
+            }
 
-it('lets the content settle after a day change', function () {
-    $screen = Native::visit('/')->call('previousDay');
+            return null;
+        };
 
-    Date::setTestNow(Date::now()->addSecond());
+        return $find($screen->tree()) ?? [];
+    };
 
-    $screen->call('onResume')->assertSet('slideFrom', null);
-});
+    $today = Native::visit('/');
+    $props = $swipeOf($today);
 
-it('shows the week as dots and opens a day from its dot', function () {
-    Native::visit('/')
-        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'today-week-6')
-        ->tap('today-week-4')
-        ->assertSet('date', '2026-12-17')
-        ->call('goToDate', 'not-a-date')
-        ->assertSet('date', '2026-12-17')
-        ->call('goToDate', '2027-01-05')
-        ->assertSet('date', '2026-12-17');
+    expect($props)->toMatchArray(['day' => '2026-12-19', 'newer' => false, 'next' => ''])
+        ->and($props['prev'])->toContain('১৮ ডিসেম্বর')
+        ->and($props['on_swipe'] ?? 0)->toBeGreaterThan(0);
+
+    $props = $swipeOf($today->call('onSwipe', 'right'));
+
+    expect($props)->toMatchArray(['day' => '2026-12-18', 'newer' => true])
+        ->and($props['next'])->toContain('১৯ ডিসেম্বর')
+        ->and($props['prev'])->toContain('১৭ ডিসেম্বর');
 });
 
 it('never moves past today', function () {

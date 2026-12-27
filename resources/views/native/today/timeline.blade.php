@@ -40,23 +40,20 @@
             </column>
         </column>
     </row>
-    <column class="w-full items-center pt-3">
-        @include('native.today.week-dots', ['onDark' => true])
-    </column>
 </column>
 @if ($progress->total === 0)
-<column ref="enter-empty" class="w-full px-4 pt-4" :opacity="TourSpot::opacity($tour, 'amal', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'amal')" :translate-y="Entrance::shift($entering, $slideFrom)" :translate-x="Entrance::slide($entering, $slideFrom)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+<column ref="enter-empty" class="w-full px-4 pt-4" :opacity="TourSpot::opacity($tour, 'amal', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'amal')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
     <column ref="today-empty" class="w-full rounded-2xl bg-theme-surface border border-theme-line p-4">
         <text class="text-sm text-theme-muted">{{ __('amal.today.nothing_due') }}</text>
     </column>
 </column>
 @else
 @foreach ($blocks as $block)
-<column ref="enter-block-{{ $loop->index }}" class="w-full px-4 {{ $loop->first ? 'pt-5' : '' }}" :opacity="TourSpot::opacity($tour, 'amal', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'amal')" :translate-y="Entrance::shift($entering, $slideFrom)" :translate-x="Entrance::slide($entering, $slideFrom)" :animate-duration="Entrance::ms($loop->index)" animate-easing="ease-out">
+<column ref="enter-block-{{ $loop->index }}" class="w-full px-4 {{ $loop->first ? 'pt-5' : '' }}" :opacity="TourSpot::opacity($tour, 'amal', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'amal')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms($loop->index)" animate-easing="ease-out">
     @include('native.today.day-block', ['block' => $block])
 </column>
 @endforeach
 @endif
-<column ref="enter-edit" class="w-full px-4 pt-3 pb-4" :opacity="TourSpot::opacity($tour, 'copy', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'copy')" :translate-y="Entrance::shift($entering, $slideFrom)" :translate-x="Entrance::slide($entering, $slideFrom)" :animate-duration="Entrance::ms(count($blocks))" animate-easing="ease-out">
+<column ref="enter-edit" class="w-full px-4 pt-3 pb-4" :opacity="TourSpot::opacity($tour, 'copy', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'copy')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(count($blocks))" animate-easing="ease-out">
     @include('native.today.edit-button')
 </column>

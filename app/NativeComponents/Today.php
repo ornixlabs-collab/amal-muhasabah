@@ -60,9 +60,6 @@ class Today extends NativeComponent
     use LoadsWithSkeleton;
     use ShowsTour;
 
-    /** Days in the row of dots under the sky. */
-    private const WEEK_DAYS = 7;
-
     /**
      * Where the tour's spots start among the scroll view's children, which
      * differ by design (today/arc, today/timeline, today/star): the header
@@ -91,9 +88,6 @@ class Today extends NativeComponent
 
     /** True while the user is on "today" rather than browsing a past day. */
     public bool $followsToday = true;
-
-    /** Side the shown day slid in from on the last day change: left, right or null. */
-    public ?string $slideFrom = null;
 
     /** Day (Y-m-d) the completion celebration last played, so it plays once per day. */
     public ?string $celebratedOn = null;
@@ -327,18 +321,6 @@ class Today extends NativeComponent
     }
 
     /**
-     * A dot of the week under the sky: jumps to that day.
-     */
-    public function goToDate(string $date): void
-    {
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
-            return;
-        }
-
-        $this->goTo(CarbonImmutable::parse($date, $this->today()->timezone));
-    }
-
-    /**
      * Swipe right reveals the previous day, swipe left the next one (book-like).
      */
     public function onSwipe(string $direction): void
@@ -376,18 +358,12 @@ class Today extends NativeComponent
             : [];
         $tasbih = collect($counters)->first(fn (ChecklistEntry $entry): bool => $entry->item->id === $tasbihId);
 
-        $entrance = $this->entrance();
-        if (! $entrance['entering']) {
-            $this->slideFrom = null;
-        }
-
         return view('native.today', [
             ...$this->tourCard('/', $this->tourSpotItemsFor($style, $progress->total, $tasbih !== null, count($otherGroups), count($blocks))),
-            ...$entrance,
-            'slideFrom' => $entrance['entering'] ? $this->slideFrom : null,
-            'week' => $this->week($day),
+            ...$this->entrance(),
             ...$this->saveFeedback(),
             'hijri' => app(HijriCalendar::class)->forDate($day),
+            'swipe' => $this->swipe($day),
             'greeting' => Onboarding::greeting(),
             'location' => PrayerLocation::label(),
             'style' => $style,
@@ -580,13 +556,6 @@ class Today extends NativeComponent
             return;
         }
 
-        $current = $this->day();
-        if (! $target->isSameDay($current)) {
-            // The new day slides in from the side it lies on, then settles (App\Support\Entrance).
-            $this->slideFrom = $target->lessThan($current) ? 'left' : 'right';
-            $this->contentShownAtMs = null;
-        }
-
         $this->date = $target->toDateString();
         $this->followsToday = $target->isSameDay($this->today());
         $this->celebrating = false;
@@ -601,22 +570,21 @@ class Today extends NativeComponent
     }
 
     /**
-     * The week of dots under the sky: seven days up to today, or around the
-     * shown day when it is further back.
+     * What the day swipe needs: the shown day, whether a later one exists,
+     * and the days the indicator names either way.
      *
-     * @return list<array{date: string, label: string, current: bool}>
+     * @return array{day: string, newer: bool, prev: string, next: string}
      */
-    private function week(CarbonImmutable $shown): array
+    private function swipe(CarbonImmutable $shown): array
     {
-        $today = $this->today()->startOfDay();
-        $end = $shown->startOfDay()->greaterThan($today->subDays(self::WEEK_DAYS - 1)) ? $today : $shown->startOfDay()->addDays(intdiv(self::WEEK_DAYS, 2));
-        $days = [];
-        for ($back = self::WEEK_DAYS - 1; $back >= 0; $back--) {
-            $day = $end->subDays($back);
-            $days[] = ['date' => $day->toDateString(), 'label' => DateText::nearDay($day), 'current' => $day->isSameDay($shown)];
-        }
+        $newer = $shown->startOfDay()->lessThan($this->today()->startOfDay());
 
-        return $days;
+        return [
+            'day' => $shown->toDateString(),
+            'newer' => $newer,
+            'prev' => DateText::nearDay($shown->subDay()),
+            'next' => $newer ? DateText::nearDay($shown->addDay()) : '',
+        ];
     }
 
     private function day(): CarbonImmutable

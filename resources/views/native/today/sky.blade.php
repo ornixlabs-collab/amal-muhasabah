@@ -3,7 +3,6 @@
     Params: sky (SkyArc), prayer, isToday, greeting.
 --}}
 @use('App\Support\DateText')
-@use('App\Support\Entrance')
 @use('App\Support\Motion')
 @use('App\Support\Palette')
 @use('App\Support\Prayer\SkyArc')
@@ -24,7 +23,7 @@
     <column class="absolute top-[4] left-[0] w-full">
         @include('native.today.date-bar', ['onDark' => true])
     </column>
-    <column class="absolute top-[180] left-[0] w-full items-center gap-1" :opacity="Entrance::opacity($entering)" :translate-x="Entrance::slide($entering, $slideFrom)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+    <column class="absolute top-[180] left-[0] w-full items-center gap-1">
         @if ($prayer)
             @include('native.today.clock', ['class' => 'text-center text-[42px] leading-tight font-bold text-theme-on-header', 'tone' => 'text-lg text-theme-gold-light', 'align' => 'justify-center', 'alarm' => true])
             <pressable ref="prayer-card" @press="openPrayerSettings" :press-scale="0.98" a11y-label="{{ $prayer['a11y'] }}" class="items-center">
@@ -45,8 +44,5 @@
                 @include('native.today.back-to-today', ['onDark' => true])
             </column>
         @endif
-    </column>
-    <column class="absolute top-[360] left-[0] w-full items-center">
-        @include('native.today.week-dots', ['onDark' => true])
     </column>
 </column>

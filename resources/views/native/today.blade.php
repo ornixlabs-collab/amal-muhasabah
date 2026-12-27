@@ -1,4 +1,5 @@
 @use('App\Support\TodayStyle')
+@use('App\Support\Motion')
 @php($darkTop = TodayStyle::hasDarkTop($style))
 <column ref="today-root" class="relative w-full h-full bg-theme-background">
     @if ($darkTop)
@@ -6,8 +7,14 @@
         <amal-status-bar class="w-0 h-0" />
         <column ref="today-top" class="w-full safe-area-top {{ $style === TodayStyle::TIMELINE ? 'bg-theme-header' : ($sky->isNight ? 'bg-[#061F26]' : 'bg-[#0B4234]') }}" />
     @endif
-    <gesture-area
-        @swipe="onSwipe"
+    <amal-day-swipe
+        ref="today-swipe"
+        day="{{ $swipe['day'] }}"
+        :newer="$swipe['newer']"
+        prev="{{ $swipe['prev'] }}"
+        next="{{ $swipe['next'] }}"
+        :moving="! Motion::reduced()"
+        on-swipe="onSwipe"
         a11y-label="{{ __('amal.today.swipe_area') }}"
         a11y-hint="{{ __('amal.today.swipe_hint') }}"
         class="w-full flex-1"
@@ -23,7 +30,7 @@
             @include('native.today.'.$style)
             @include('native.partials.tour-room')
         </scroll-view>
-    </gesture-area>
+    </amal-day-swipe>
 
     @includeWhen($style === TodayStyle::STAR, 'native.today.category-sheet')
     @include('native.partials.save-ribbon', ['title' => $ribbonTitle ?? __('amal.copy.copied'), 'subtitle' => $ribbonHint ?? __('amal.copy.copied_hint'), 'belowStatusBar' => true])
