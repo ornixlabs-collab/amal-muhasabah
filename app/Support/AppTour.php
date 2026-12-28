@@ -25,7 +25,7 @@ final class AppTour
         'goals' => ['route' => '/goals', 'spots' => ['niyyah', 'goals', 'review']],
         'achievements' => ['route' => '/achievements', 'spots' => ['badges', 'log', 'log']],
         'settings' => ['route' => '/settings', 'spots' => [null, null]],
-        'prayer' => ['route' => '/settings', 'spots' => ['prayer', 'prayer', 'alarm']],
+        'prayer' => ['route' => '/settings', 'spots' => ['prayer', 'prayer', 'prayer']],
         'hijri' => ['route' => '/settings', 'spots' => ['prayer', 'prayer', 'prayer']],
         'look' => ['route' => '/settings', 'spots' => ['language', 'language', 'language']],
         'backup' => ['route' => '/settings', 'spots' => ['data', 'data', 'data']],

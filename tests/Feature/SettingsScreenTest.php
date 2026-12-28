@@ -120,7 +120,7 @@ it('erases everything only after a second confirmation', function () {
     Setting::put('locale', 'bn');
     $screen = Native::visit('/settings')->wait(0.2);
 
-    $screen->tap('reset-ask')->assertSee('সত্যিই সব মুছে ফেলবেন? এটি ফেরানো যাবে না। আগে ব্যাকআপ রাখুন।');
+    $screen->tap('reset-ask')->assertSee('সব মুছে ফেলবেন?')->assertSee('আগে একটি ব্যাকআপ রাখুন');
     expect(DailyLog::query()->count())->toBe(1);
 
     $screen->tap('reset-yes')->assertSee('সব মুছে নতুন করে শুরু হয়েছে');
@@ -131,14 +131,22 @@ it('erases everything only after a second confirmation', function () {
         ->and(Setting::get('locale'))->toBe('bn');
 });
 
-it('credits the sound clip and the app version', function () {
+it('credits the sound clip on the credits page, and shows the app version in About', function () {
     Native::visit('/settings')->wait(0.2)
+        ->assertSee(__('settings.about.version_by', ['version' => config('nativephp.version')]))
+        ->tap('open-credits')
+        ->assertNavigatedTo('/settings/credits');
+
+    Native::visit('/settings/credits')
         ->assertSee(__('settings.about.credit_sound', ['credit' => config('amal.celebration.sound_credit')]))
-        ->assertSee('আইকন: Lucide (ISC লাইসেন্স)');
+        ->assertSee('আইকন: Lucide (ISC লাইসেন্স)')
+        ->assertAccessible();
 });
 
-it('names Ornix Labs as the maker in About, with its logo', function () {
-    Native::visit('/settings')->wait(0.2)
+it('names Ornix Labs as the maker in About and on the credits page, with its logo', function () {
+    Native::visit('/settings')->wait(0.2)->assertSee('Ornix Labs');
+
+    Native::visit('/settings/credits')
         ->assertSee('তৈরি করেছে Ornix Labs')
         ->assertSee(__('settings.about.maker_tagline'));
 
@@ -152,7 +160,9 @@ it('keeps the settings screen accessible', function () {
 it('chooses the Tahajjud alarm look and hands it to the phone', function () {
     $bridge = Native::fakeBridge()->respondTo('Reminders.Sync', ['synced' => true]);
 
-    Native::visit('/settings')->wait(0.2)
+    Native::visit('/settings')->wait(0.2)->tap('open-alarm')->assertNavigatedTo('/settings/choose/alarm');
+
+    Native::visit('/settings/choose/alarm')->wait(0.2)
         ->tap('alarm-style-night')
         ->assertSee('স্লাইড করে বন্ধ — ঘুমের ঘোরে ভুল ছোঁয়ায় বন্ধ হবে না।');
 
@@ -165,10 +175,29 @@ it('chooses the Tahajjud alarm look and hands it to the phone', function () {
 it('previews the alarm page with today\'s date, Hijri date and Fajr time', function () {
     $bridge = Native::fakeBridge()->respondTo('Reminders.PreviewAlarm', ['opened' => true]);
 
-    Native::visit('/settings')->wait(0.2)->tap('alarm-style-pulse')->tap('alarm-preview');
+    Native::visit('/settings/choose/alarm')->wait(0.2)->tap('alarm-style-pulse')->tap('alarm-preview');
 
     $bridge->assertCalled('Reminders.PreviewAlarm', fn (array $params): bool => $params['labels']['style'] === 'pulse'
         && $params['item']['title'] === 'তাহাজ্জুদের সময়'
         && str_contains($params['item']['detail'], '৯ রজব ১৪৪৮')
         && $params['item']['note'] === 'ফজর ৫:১৪');
+});
+
+it('keeps every choice page accessible', function (string $choice) {
+    Native::visit("/settings/choose/{$choice}")->wait(0.2)->assertAccessible();
+})->with(['today', 'tab', 'alarm']);
+
+it('opens the Today look for a choice it does not know', function () {
+    Native::visit('/settings/choose/nonsense')->wait(0.2)->assertSee(__('app.today_style_hints.arc'));
+});
+
+it('offers to save a backup from the erase sheet before erasing', function () {
+    $item = AmalItem::query()->first();
+    DailyLog::query()->create(['amal_item_id' => $item->id, 'date' => '2026-12-17', 'done' => true]);
+    $bridge = Native::fakeBridge()->respondTo('AmalDevice.SaveFile', ['started' => true]);
+
+    Native::visit('/settings')->wait(0.2)->tap('reset-ask')->tap('reset-backup-first');
+
+    $bridge->assertCalled('AmalDevice.SaveFile');
+    expect(DailyLog::query()->count())->toBe(1);
 });

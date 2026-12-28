@@ -1,170 +1,134 @@
 @use('App\Support\Entrance')
 @use('App\Support\TourSpot')
+@php
+    // Every group: its tour spot, the grey label above it, and how its card looks when the tour lights it.
+    $enter = fn (string $spot): array => [
+        'opacity' => TourSpot::opacity($tour, $spot, Entrance::opacity($entering)),
+        'blur' => TourSpot::blur($tour, $spot),
+    ];
+    $card = fn (string $spot): string => 'w-full rounded-[18] bg-theme-surface overflow-hidden '.(TourSpot::isLit($tour, $spot) ? 'border-2 border-theme-gold' : 'border border-theme-line/60');
+@endphp
 <column class="relative w-full h-full">
     <scroll-view ref="settings-screen" class="w-full h-full bg-theme-background safe-area-top" :auto-scroll-to="$tourScrollTo" auto-scroll-animated="true">
         @include('native.partials.screen-title', ['title' => $screenTitle])
-        <column ref="enter-0" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'prayer', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'prayer')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+
+        {{-- Prayer: times, reminders, the Tahajjud alarm's look, adhkar --}}
+        <column ref="enter-0" class="w-full px-4" :opacity="$enter('prayer')['opacity']" :blur="$enter('prayer')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
             @include('native.partials.entrance-poll')
-            {{-- Prayer times and reminders --}}
-            <column ref="settings-prayer" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'prayer') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-1">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.prayer')])
-                @include('native.partials.settings-link', ['ref' => 'open-prayer', 'action' => 'openPrayer', 'title' => __('prayer.settings_title'), 'summary' => $prayerSummary])
-                @include('native.partials.settings-link', ['ref' => 'open-reminders', 'action' => 'openReminders', 'title' => __('reminders.title'), 'summary' => $remindersSummary])
-                @include('native.partials.settings-link', ['ref' => 'open-adhkar', 'action' => 'openAdhkar', 'title' => __('adhkar.title'), 'summary' => __('adhkar.settings_summary')])
+            @include('native.partials.settings-label', ['title' => __('settings.sections.prayer')])
+            <column ref="settings-prayer" class="{{ $card('prayer') }}">
+                @include('native.partials.settings-row', ['ref' => 'open-prayer', 'action' => 'openPrayer', 'icon' => 'map-pin', 'title' => __('prayer.settings_title'), 'sub' => $prayerSummary, 'first' => true])
+                @include('native.partials.settings-row', ['ref' => 'open-reminders', 'action' => 'openReminders', 'icon' => 'bell', 'title' => __('reminders.title'), 'sub' => $remindersSummary])
+                @include('native.partials.settings-row', ['ref' => 'open-alarm', 'action' => "openChoice('alarm')", 'icon' => 'alarm-clock', 'title' => __('settings.alarm_row'), 'value' => __("alarm.styles.$alarmStyle")])
+                @include('native.partials.settings-row', ['ref' => 'open-adhkar', 'action' => 'openAdhkar', 'icon' => 'book-open', 'title' => __('adhkar.title'), 'sub' => __('adhkar.settings_summary')])
             </column>
         </column>
-        <column ref="enter-1" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'alarm', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'alarm')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Tahajjud alarm page --}}
 
-            <column ref="settings-alarm" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'alarm') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-3">
-                @include('native.partials.diamond-heading', ['title' => __('alarm.title')])
-                <text class="text-sm text-theme-muted">{{ __('alarm.hint') }}</text>
-                <row class="w-full gap-2">
-                    @foreach ($alarmStyles as $index => $style)
-                        @include('native.partials.choice-button', ['ref' => "alarm-style-{$style}", 'action' => "setAlarmStyle({$index})", 'label' => __("alarm.styles.$style"), 'selected' => $style === $alarmStyle])
-                    @endforeach
-                </row>
-                <text ref="alarm-style-hint" class="text-xs text-theme-muted">{{ __("alarm.style_hints.$alarmStyle") }}</text>
-                <button ref="alarm-preview" label="{{ __('alarm.preview') }}" variant="secondary" @press="previewAlarm" class="w-full" />
-            </column>
-        </column>
-        <column ref="enter-2" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'language', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'language')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Appearance --}}
-
-            <column ref="settings-language" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'language') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-3">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.look')])
-                <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.language') }}</text>
-                <row class="w-full gap-2">
-                    @foreach ($languages as $index => $locale)
-                        @include('native.partials.choice-button', ['ref' => "language-{$locale}", 'action' => "setLanguage({$index})", 'label' => __("app.languages.$locale"), 'selected' => $locale === $current])
-                    @endforeach
-                </row>
-                <text class="text-sm font-semibold text-theme-ink">{{ __('settings.theme') }}</text>
-                <row class="w-full gap-2">
-                    @foreach ($themes as $index => $option)
-                        @include('native.partials.choice-button', ['ref' => "theme-{$option}", 'action' => "setTheme({$index})", 'label' => __("settings.themes.$option"), 'selected' => $option === $theme])
-                    @endforeach
-                </row>
-                <text class="text-xs text-theme-muted">{{ __('settings.theme_hint') }}</text>
+        {{-- Appearance --}}
+        <column ref="enter-1" class="w-full px-4" :opacity="$enter('language')['opacity']" :blur="$enter('language')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.look')])
+            <column ref="settings-language" class="{{ $card('language') }}">
+                @include('native.partials.settings-segment', ['ref' => 'settings-language-choice', 'icon' => 'languages', 'title' => __('app.settings.language'), 'first' => true, 'options' => array_map(fn (int $index, string $locale): array => ['ref' => "language-{$locale}", 'action' => "setLanguage({$index})", 'label' => __("app.languages.$locale"), 'selected' => $locale === $current], array_keys($languages), $languages)])
+                @include('native.partials.settings-segment', ['ref' => 'settings-theme', 'icon' => 'sun-moon', 'title' => __('settings.theme'), 'hint' => $themeHint, 'options' => array_map(fn (int $index, string $option): array => ['ref' => "theme-{$option}", 'action' => "setTheme({$index})", 'label' => __("settings.themes.$option"), 'selected' => $option === $theme], array_keys($themes), $themes)])
                 @if ($theme !== 'light')
                     @include('native.partials.dark-theme-choice')
                 @endif
-                <column ref="settings-today-style" class="w-full gap-3">
-                    <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.today_style') }}</text>
-                    <row class="w-full gap-2">
-                        @foreach ($todayStyles as $index => $style)
-                            @include('native.partials.choice-button', ['ref' => "today-style-{$style}", 'action' => "setTodayStyle({$index})", 'label' => __("app.today_styles.$style"), 'selected' => $style === $todayStyle])
-                        @endforeach
-                    </row>
-                    <text ref="today-style-hint" class="text-xs text-theme-muted">{{ __("app.today_style_hints.$todayStyle") }}</text>
-                </column>
-                <column ref="settings-tab-style" class="w-full gap-3">
-                    <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.tab_style') }}</text>
-                    <row class="w-full gap-2">
-                        @foreach ($tabStyles as $index => $style)
-                            @include('native.partials.choice-button', ['ref' => "tab-style-{$style}", 'action' => "setTabStyle({$index})", 'label' => __("app.tab_styles.$style"), 'selected' => $style === $tabStyle])
-                        @endforeach
-                    </row>
-                </column>
+                @include('native.partials.settings-row', ['ref' => 'open-today-style', 'action' => "openChoice('today')", 'icon' => 'layout-dashboard', 'title' => __('app.settings.today_style'), 'value' => __("app.today_styles.$todayStyle")])
+                @include('native.partials.settings-row', ['ref' => 'open-tab-style', 'action' => "openChoice('tab')", 'icon' => 'panel-bottom', 'title' => __('app.settings.tab_style'), 'value' => __("app.tab_styles.$tabStyle")])
             </column>
         </column>
-        <column ref="enter-3" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'feel', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'feel')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Sound and feel --}}
 
-            <column ref="settings-feel" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'feel') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-2">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.feel')])
-                @include('native.partials.settings-toggle', ['ref' => 'pref-sound', 'action' => 'setSound', 'title' => __('settings.sound'), 'hint' => __('settings.sound_hint'), 'value' => $sound, 'first' => true])
-                @include('native.partials.settings-toggle', ['ref' => 'pref-haptics', 'action' => 'setHaptics', 'title' => __('settings.haptics'), 'hint' => __('settings.haptics_hint'), 'value' => $haptics, 'first' => false])
-                @include('native.partials.settings-toggle', ['ref' => 'pref-reduce-motion', 'action' => 'setReduceMotion', 'title' => __('settings.reduce_motion'), 'hint' => __('settings.reduce_motion_hint'), 'value' => $reduceMotion, 'first' => false])
+        {{-- Sound and feel --}}
+        <column ref="enter-2" class="w-full px-4" :opacity="$enter('feel')['opacity']" :blur="$enter('feel')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.feel')])
+            <column ref="settings-feel" class="{{ $card('feel') }}">
+                @include('native.partials.settings-toggle', ['ref' => 'pref-sound', 'action' => 'setSound', 'icon' => 'volume-2', 'title' => __('settings.sound'), 'hint' => __('settings.sound_hint'), 'value' => $sound, 'first' => true])
+                @include('native.partials.settings-toggle', ['ref' => 'pref-haptics', 'action' => 'setHaptics', 'icon' => 'vibrate', 'title' => __('settings.haptics'), 'hint' => __('settings.haptics_hint'), 'value' => $haptics, 'first' => false])
+                @include('native.partials.settings-toggle', ['ref' => 'pref-reduce-motion', 'action' => 'setReduceMotion', 'icon' => 'wind', 'title' => __('settings.reduce_motion'), 'hint' => __('settings.reduce_motion_hint'), 'value' => $reduceMotion, 'first' => false])
             </column>
         </column>
-        <column ref="enter-4" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'week', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'week')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Week start --}}
 
-            <column ref="settings-week" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'week') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-3">
-                @include('native.partials.diamond-heading', ['title' => __('settings.week_start')])
-                <row class="w-full gap-2">
-                    @foreach ($weekStarts as $index => $day)
-                        @include('native.partials.choice-button', ['ref' => "week-start-{$day}", 'action' => "setWeekStart({$index})", 'label' => __("settings.weekdays.$day"), 'selected' => $day === $weekStart])
-                    @endforeach
-                </row>
-                <text class="text-xs text-theme-muted">{{ __('settings.week_start_hint') }}</text>
+        {{-- Week start --}}
+        <column ref="enter-3" class="w-full px-4" :opacity="$enter('week')['opacity']" :blur="$enter('week')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.week')])
+            <column ref="settings-week" class="{{ $card('week') }}">
+                @include('native.partials.settings-segment', ['ref' => 'settings-week-choice', 'icon' => 'calendar-days', 'title' => __('settings.week_start'), 'hint' => __('settings.week_start_hint'), 'first' => true, 'options' => array_map(fn (int $index, int $day): array => ['ref' => "week-start-{$day}", 'action' => "setWeekStart({$index})", 'label' => __("settings.weekdays_short.$day"), 'selected' => $day === $weekStart], array_keys($weekStarts), $weekStarts)])
             </column>
         </column>
-        <column ref="enter-5" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'data', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'data')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Backup and reports --}}
 
-            <column ref="settings-data" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'data') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-3">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.data')])
-                <text class="text-sm text-theme-muted">{{ __('settings.backup.save_hint') }}</text>
-                <button ref="backup-save" label="{{ __('settings.backup.save') }}" variant="primary" @press="saveBackup" class="w-full" />
-                @if ($restorePath !== '')
-                    <column ref="restore-confirm" class="w-full gap-2 rounded-lg border border-theme-gold p-3">
-                        <text class="text-sm text-theme-ink">{{ __('settings.backup.restore_confirm', ['name' => $restoreName]) }}</text>
-                        <row class="w-full gap-2">
-                            <button ref="restore-cancel" label="{{ __('settings.backup.cancel') }}" variant="ghost" @press="cancelRestore" class="flex-1" />
-                            <button ref="restore-yes" label="{{ __('settings.backup.restore_yes') }}" variant="primary" @press="confirmRestore" class="flex-1" />
-                        </row>
-                    </column>
-                @else
-                    <button ref="backup-restore" label="{{ __('settings.backup.restore') }}" variant="secondary" @press="pickBackup" class="w-full" />
-                @endif
-                @if ($dataMessage !== '')
-                    <text ref="data-message" class="text-sm {{ $dataMessageIsError ? 'text-theme-destructive' : 'text-theme-primary' }}">{{ $dataMessage }}</text>
-                @endif
-                <button ref="report-week" label="{{ __('settings.reports.week') }}" variant="ghost" @press="shareWeek" class="w-full" />
-                <button ref="report-month" label="{{ __('settings.reports.month') }}" variant="ghost" @press="shareMonth" class="w-full" />
+        {{-- Backup and reports --}}
+        <column ref="enter-4" class="w-full px-4" :opacity="$enter('data')['opacity']" :blur="$enter('data')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.data')])
+            <column ref="settings-data" class="{{ $card('data') }}">
+                @include('native.partials.settings-row', ['ref' => 'backup-save', 'action' => 'saveBackup', 'icon' => 'hard-drive-download', 'title' => __('settings.backup.save'), 'sub' => __('settings.backup.save_short'), 'first' => true])
+                @include('native.partials.settings-row', ['ref' => 'backup-restore', 'action' => 'pickBackup', 'icon' => 'archive-restore', 'title' => __('settings.backup.restore')])
+                @include('native.partials.settings-row', ['ref' => 'report-week', 'action' => 'shareWeek', 'icon' => 'file-text', 'title' => __('settings.reports.week_row'), 'sub' => __('settings.reports.pdf')])
+                @include('native.partials.settings-row', ['ref' => 'report-month', 'action' => 'shareMonth', 'icon' => 'scroll-text', 'title' => __('settings.reports.month_row'), 'sub' => __('settings.reports.pdf')])
             </column>
+            @if ($dataMessage !== '')
+                <text ref="data-message" class="w-full px-1 pt-2 text-sm {{ $dataMessageIsError ? 'text-theme-destructive' : 'text-theme-primary' }}">{{ $dataMessage }}</text>
+            @endif
         </column>
-        <column ref="enter-6" class="w-full px-4 pt-3" :opacity="TourSpot::opacity($tour, 'reset', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'reset')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- Start over --}}
 
-            <column ref="settings-reset" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'reset') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-3">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.reset')])
-                <text class="text-sm text-theme-muted">{{ __('settings.reset.hint') }}</text>
-                @if ($confirmingReset)
-                    <column class="w-full gap-2 rounded-lg border border-theme-destructive p-3">
-                        <text class="text-sm font-semibold text-theme-destructive">{{ __('settings.reset.confirm') }}</text>
-                        <row class="w-full gap-2">
-                            <button ref="reset-cancel" label="{{ __('app.cancel') }}" variant="ghost" @press="cancelReset" class="flex-1" />
-                            <button ref="reset-yes" label="{{ __('settings.reset.yes') }}" variant="destructive" @press="reset" class="flex-1" />
-                        </row>
-                    </column>
-                @else
-                    <button ref="reset-ask" label="{{ __('settings.reset.button') }}" variant="ghost" @press="askReset" class="w-full" />
-                @endif
-            </column>
-        </column>
-        <column ref="enter-7" class="w-full px-4 pt-3 pb-4" :opacity="TourSpot::opacity($tour, 'about', Entrance::opacity($entering))" :blur="TourSpot::blur($tour, 'about')" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
-            {{-- About --}}
-
-            <column ref="settings-about" class="w-full rounded-xl bg-theme-surface {{ TourSpot::isLit($tour, 'about') ? 'border-2 border-theme-gold' : 'border border-theme-line' }} p-4 gap-2">
-                @include('native.partials.diamond-heading', ['title' => __('settings.sections.about')])
-                <text class="text-base font-semibold text-theme-ink">{{ __('app.name') }}</text>
-                <text ref="about-version" class="text-sm text-theme-muted">{{ __('settings.about.version', ['version' => $version]) }}</text>
-                <text class="text-sm text-theme-primary">{{ __('settings.about.privacy') }}</text>
-                <pressable ref="settings-tour" @press="openTour" :press-scale="0.97" a11y-label="{{ __('tour.replay') }}" class="w-full min-h-[48] mt-1 flex-row items-center gap-3 rounded-xl border border-theme-gold px-4">
-                    <icon name="custom:compass" :size="20" class="text-theme-gold-ink" />
-                    <text class="flex-1 text-base font-semibold text-theme-gold-ink">{{ __('tour.replay') }}</text>
-                    <icon name="custom:chevron-right" :size="16" class="text-theme-gold-ink" />
-                </pressable>
-                <text class="text-sm font-semibold text-theme-ink pt-2">{{ __('settings.about.credits') }}</text>
-                <text ref="about-sound-credit" class="text-xs text-theme-muted">{{ __('settings.about.credit_sound', ['credit' => $soundCredit]) }}</text>
-                <text class="text-xs text-theme-muted">{{ __('settings.about.credit_adhan') }}</text>
-                <text class="text-xs text-theme-muted">{{ __('settings.about.credit_icons') }}</text>
-                <text class="text-xs text-theme-muted">{{ __('settings.about.credit_prayer') }}</text>
-                <text class="text-xs text-theme-muted">{{ __('settings.about.credit_hijri') }}</text>
-                <text class="text-xs text-theme-muted">{{ __('settings.about.credit_fonts') }}</text>
-                <row ref="about-maker" class="w-full items-center gap-3 pt-3">
-                    <image src="images/ornix-labs.png" alt="{{ __('settings.about.maker_logo') }}" fit="contain" class="w-[44] h-[44]" />
-                    <column class="flex-1 gap-0.5">
-                        <text class="text-sm font-semibold text-theme-ink">{{ __('settings.about.made_by') }}</text>
-                        <text class="text-xs text-theme-muted">{{ __('settings.about.maker_tagline') }}</text>
+        {{-- About --}}
+        <column ref="enter-5" class="w-full px-4" :opacity="$enter('about')['opacity']" :blur="$enter('about')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.about')])
+            <column ref="settings-about" class="{{ $card('about') }}">
+                @include('native.partials.settings-row', ['ref' => 'settings-tour', 'action' => 'openTour', 'icon' => 'compass', 'title' => __('tour.replay'), 'first' => true])
+                @include('native.partials.settings-row', ['ref' => 'open-credits', 'action' => 'openCredits', 'icon' => 'info', 'title' => __('settings.about.credits'), 'sub' => __('settings.about.credits_short')])
+                <row ref="about-maker" class="w-full items-center gap-3 px-4 pt-3 pb-2 border-t border-theme-line/60">
+                    <image src="images/ornix-labs.png" alt="{{ __('settings.about.maker_logo') }}" fit="contain" class="w-[32] h-[32]" />
+                    <column class="flex-1 gap-[2]">
+                        <text class="text-base font-medium text-theme-ink">{{ __('app.name') }}</text>
+                        <text ref="about-version" class="text-sm text-theme-muted">{{ __('settings.about.version_by', ['version' => $version]) }}</text>
                     </column>
                 </row>
+                <row class="w-full items-center gap-2 pl-[60] pr-4 pb-4">
+                    <icon name="custom:shield-check" :size="15" class="text-theme-muted" />
+                    <text class="flex-1 text-sm text-theme-muted">{{ __('settings.about.privacy') }}</text>
+                </row>
+            </column>
+        </column>
+
+        {{-- Start over --}}
+        <column ref="enter-6" class="w-full px-4 pb-6" :opacity="$enter('reset')['opacity']" :blur="$enter('reset')['blur']" :translate-y="Entrance::shift($entering)" :animate-duration="Entrance::ms(0)" animate-easing="ease-out">
+            @include('native.partials.settings-label', ['title' => __('settings.sections.reset')])
+            <column ref="settings-reset" class="{{ $card('reset') }}">
+                @include('native.partials.settings-row', ['ref' => 'reset-ask', 'action' => 'askReset', 'icon' => 'trash-2', 'title' => __('settings.reset.row'), 'first' => true, 'danger' => true])
             </column>
         </column>
         @include('native.partials.tour-room')
     </scroll-view>
     @include('native.partials.tour-card')
+
+    {{-- Erasing everything asks first, with a way to save a backup before --}}
+    <bottom-sheet ref="reset-sheet" :visible="$confirmingReset" detents="fit" @dismiss="cancelReset">
+        @if ($confirmingReset)
+            <column class="w-full items-center gap-3 px-5 pb-6">
+                <column class="w-[48] h-[48] rounded-full items-center justify-center bg-theme-destructive/15">
+                    <icon name="custom:trash-2" :size="22" class="text-theme-destructive" />
+                </column>
+                <text class="text-xl font-semibold text-theme-ink text-center">{{ __('settings.reset.sheet_title') }}</text>
+                <text class="text-sm text-theme-muted text-center">{{ __('settings.reset.hint') }} {{ __('settings.reset.undoable') }}</text>
+                @include('native.partials.outline-button', ['ref' => 'reset-backup-first', 'action' => 'saveBackup', 'label' => __('settings.reset.backup_first'), 'icon' => 'hard-drive-download'])
+                <button ref="reset-yes" label="{{ __('settings.reset.yes') }}" variant="destructive" @press="reset" class="w-full" />
+                <button ref="reset-cancel" label="{{ __('app.cancel') }}" variant="ghost" @press="cancelReset" class="w-full" />
+            </column>
+        @endif
+    </bottom-sheet>
+
+    {{-- Restoring replaces everything, so it asks first too --}}
+    <bottom-sheet ref="restore-sheet" :visible="$restorePath !== ''" detents="fit" @dismiss="cancelRestore">
+        @if ($restorePath !== '')
+            <column ref="restore-confirm" class="w-full items-center gap-3 px-5 pb-6">
+                <column class="w-[48] h-[48] rounded-full items-center justify-center bg-theme-surface-variant">
+                    <icon name="custom:archive-restore" :size="22" class="text-theme-gold-ink" />
+                </column>
+                <text class="text-xl font-semibold text-theme-ink text-center">{{ __('settings.backup.restore_title') }}</text>
+                <text class="text-sm text-theme-muted text-center">{{ __('settings.backup.restore_confirm', ['name' => $restoreName]) }}</text>
+                <button ref="restore-yes" label="{{ __('settings.backup.restore_yes') }}" variant="primary" @press="confirmRestore" class="w-full" />
+                <button ref="restore-cancel" label="{{ __('settings.backup.cancel') }}" variant="ghost" @press="cancelRestore" class="w-full" />
+            </column>
+        @endif
+    </bottom-sheet>
 </column>

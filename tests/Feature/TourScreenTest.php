@@ -82,22 +82,22 @@ it('scrolls settings to the lit section, rings it in gold and blurs the others',
 
     $tree = Native::visit('/settings')->tree();
 
-    expect(json_encode(findNode($tree, 'settings-screen')['props'] ?? []))->toContain('"auto_scroll_to":6')
+    expect(json_encode(findNode($tree, 'settings-screen')['props'] ?? []))->toContain('"auto_scroll_to":5')
         ->and(findNode($tree, 'settings-data')['style']['border_width'])->toEqual(2)
         ->and(findNode($tree, 'settings-prayer')['style']['border_width'])->toEqual(1)
         ->and(nodeBlur(findNode($tree, 'enter-0')))->toBe(TourSpot::BLUR)
-        ->and(nodeBlur(findNode($tree, 'enter-5')))->toBe(0.0)
+        ->and(nodeBlur(findNode($tree, 'enter-4')))->toBe(0.0)
         ->and(findNode($tree, 'tour-room'))->not->toBeNull();
 });
 
-it('lights the prayer and alarm sections together for the prayer step', function () {
+it('lights the prayer group, which holds the alarm row, for the prayer step', function () {
     tourTo('prayer');
 
     $tree = Native::visit('/settings')->tree();
 
     expect(json_encode(findNode($tree, 'settings-screen')['props'] ?? []))->toContain('"auto_scroll_to":1')
         ->and(nodeBlur(findNode($tree, 'enter-0')))->toBe(0.0)
-        ->and(nodeBlur(findNode($tree, 'enter-1')))->toBe(0.0)
+        ->and(nodeBlur(findNode($tree, 'enter-1')))->toBe(TourSpot::BLUR)
         ->and(nodeBlur(findNode($tree, 'enter-2')))->toBe(TourSpot::BLUR);
 });
 

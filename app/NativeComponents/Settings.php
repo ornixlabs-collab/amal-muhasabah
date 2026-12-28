@@ -5,13 +5,11 @@ namespace App\NativeComponents;
 use Amal\Device\Events\FilePicked;
 use Amal\Device\Events\FileSaved;
 use Amal\Device\Facades\Device as AmalDevice;
-use Amal\Reminders\Facades\Reminders;
 use Amal\Splash\Facades\Splash;
 use App\Exceptions\BackupException;
 use App\Models\Reminder;
 use App\Services\BackupService;
 use App\Services\PrayerTimeService;
-use App\Services\ReminderPlanner;
 use App\Services\ReminderScheduler;
 use App\Services\ReportExporter;
 use App\Support\AppLocale;
@@ -35,8 +33,9 @@ use Native\Mobile\Edge\NativeComponent;
 use Native\Mobile\Facades\System;
 
 /**
- * Settings tab: prayer and reminder pages, appearance, sound and feel,
- * week start, backup and reports, starting over, and credits.
+ * Settings tab: one list of grouped rows. Prayer and reminder pages,
+ * appearance, sound and feel, week start, backup and reports, about, and
+ * starting over. Choices that need a picture open SettingsChoice.
  */
 #[Lazy]
 class Settings extends NativeComponent
@@ -84,7 +83,7 @@ class Settings extends NativeComponent
      * Settings sections in the order the page draws them, each one scroll
      * item after the title (settings.blade.php).
      */
-    private const SECTION_ORDER = ['prayer', 'alarm', 'language', 'feel', 'week', 'data', 'reset', 'about'];
+    private const SECTION_ORDER = ['prayer', 'language', 'feel', 'week', 'data', 'about', 'reset'];
 
     /**
      * @return array<string, int>
@@ -115,6 +114,21 @@ class Settings extends NativeComponent
     }
 
     /**
+     * @param  string  $choice  one of SettingsChoice::CHOICES
+     */
+    public function openChoice(string $choice): void
+    {
+        if (in_array($choice, SettingsChoice::CHOICES, true)) {
+            $this->navigate("/settings/choose/{$choice}");
+        }
+    }
+
+    public function openCredits(): void
+    {
+        $this->navigate('/settings/credits');
+    }
+
+    /**
      * @param  int  $index  position in AppLocale::SUPPORTED
      */
     public function setLanguage(int $index): void
@@ -125,30 +139,6 @@ class Settings extends NativeComponent
             AppLocale::set($locale);
             // Notification texts are written in the chosen language.
             app(ReminderScheduler::class)->sync();
-        }
-    }
-
-    /**
-     * @param  int  $index  position in TodayStyle::SUPPORTED
-     */
-    public function setTodayStyle(int $index): void
-    {
-        $style = TodayStyle::SUPPORTED[$index] ?? null;
-
-        if ($style !== null) {
-            TodayStyle::set($style);
-        }
-    }
-
-    /**
-     * @param  int  $index  position in TabStyle::SUPPORTED
-     */
-    public function setTabStyle(int $index): void
-    {
-        $style = TabStyle::SUPPORTED[$index] ?? null;
-
-        if ($style !== null) {
-            TabStyle::set($style);
         }
     }
 
@@ -175,30 +165,6 @@ class Settings extends NativeComponent
         if ($look !== null) {
             DarkTheme::set($look);
         }
-    }
-
-    /**
-     * @param  int  $index  position in Preferences::ALARM_STYLES
-     */
-    public function setAlarmStyle(int $index): void
-    {
-        $style = Preferences::ALARM_STYLES[$index] ?? null;
-
-        if ($style !== null) {
-            Preferences::setAlarmStyle($style);
-            // The alarm page reads its look from what was last synced.
-            app(ReminderScheduler::class)->sync();
-        }
-    }
-
-    /** Open the alarm page silently, as it will look when it rings. */
-    public function previewAlarm(): void
-    {
-        Reminders::previewAlarm([
-            'title' => __('alarm.heading'),
-            'body' => __('reminders.texts.tahajjud_body'),
-            ...app(ReminderPlanner::class)->alarmLines($this->now()),
-        ], ReminderScheduler::alarmLabels());
     }
 
     public function setSound(bool $on): void
@@ -349,13 +315,11 @@ class Settings extends NativeComponent
             'current' => AppLocale::current(),
             'languages' => AppLocale::SUPPORTED,
             'tabStyle' => TabStyle::current(),
-            'tabStyles' => TabStyle::SUPPORTED,
             'todayStyle' => TodayStyle::current(),
-            'todayStyles' => TodayStyle::SUPPORTED,
             'theme' => Preferences::theme(),
             'alarmStyle' => Preferences::alarmStyle(),
-            'alarmStyles' => Preferences::ALARM_STYLES,
             'themes' => Preferences::THEMES,
+            'themeHint' => __('settings.theme_hint'),
             'darkTheme' => DarkTheme::current(),
             'darkThemes' => array_map(fn (string $look): array => ['name' => $look, ...DarkTheme::swatch($look)], DarkTheme::SUPPORTED),
             'sound' => Preferences::flag('sound'),
@@ -366,7 +330,6 @@ class Settings extends NativeComponent
             'prayerSummary' => PrayerLocation::label().' · '.__('prayer.methods.'.PrayerTimeService::method()),
             'remindersSummary' => __('settings.reminders_on', ['n' => BanglaNumber::digits(Reminder::query()->where('enabled', true)->count())]),
             'version' => (string) config('nativephp.version'),
-            'soundCredit' => (string) config('amal.celebration.sound_credit'),
         ]);
     }
 

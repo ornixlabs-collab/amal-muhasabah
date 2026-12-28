@@ -75,7 +75,9 @@ it('ships every tab icon as a single-colour stroke svg', function (string $name)
 })->with(['nav-today', 'nav-week', 'nav-goals', 'nav-achievements', 'nav-settings']);
 
 it('lets the user pick the pill bar in settings', function () {
-    Native::visit('/settings')
+    Native::visit('/settings')->tap('open-tab-style')->assertNavigatedTo('/settings/choose/tab');
+
+    Native::visit('/settings/choose/tab')
         ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'tab-style-classic'
             && str_contains($node['props']['a11y_label'] ?? '', __('amal.today.selected')))
         ->tap('tab-style-pill')

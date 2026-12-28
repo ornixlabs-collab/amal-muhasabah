@@ -44,11 +44,14 @@ it('starts with the arc and falls back to it for an unknown saved style', functi
 });
 
 it('lets the user pick the look in settings', function () {
-    Native::visit('/settings')
+    Native::visit('/settings')->tap('open-today-style')->assertNavigatedTo('/settings/choose/today');
+
+    Native::visit('/settings/choose/today')
         ->assertSee(__('app.today_style_hints.arc'))
         ->tap('today-style-star')
-        ->assertSee(__('app.today_style_hints.star'))
-        ->call('setTodayStyle', 9);
+        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'today-style-star'
+            && str_contains($node['props']['a11y_label'] ?? '', __('amal.today.selected')))
+        ->call('choose', 9);
 
     expect(TodayStyle::current())->toBe(TodayStyle::STAR);
 });

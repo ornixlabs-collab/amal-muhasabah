@@ -2,11 +2,11 @@
 
 return [
     'sections' => [
-        'prayer' => 'Prayer & reminders',
+        'prayer' => 'Prayer',
         'look' => 'Appearance',
         'feel' => 'Sound & feel',
         'week' => 'Week',
-        'data' => 'Backup & reports',
+        'data' => 'Your data',
         'reset' => 'Start over',
         'about' => 'About',
     ],
@@ -30,7 +30,7 @@ return [
         'predawn' => 'The blue-green of the sky before Fajr.',
         'oud' => 'Warm brown, like oud wood.',
     ],
-    'theme_hint' => 'Before Android 12 the theme follows the phone settings.',
+    'theme_hint' => 'On Android 11 and older it follows the phone.',
     'sound' => '"Alhamdulillah" sound',
     'sound_hint' => 'Plays once when every amal of the day is done.',
     'haptics' => 'Gentle haptics',
@@ -39,6 +39,13 @@ return [
     'reduce_motion_hint' => 'Shows changes at once, without movement or glow.',
     'week_start' => 'Week starts on',
     'week_start_hint' => 'Weekly scores and the muhasabah count from this day.',
+    'alarm_row' => 'Tahajjud alarm',
+    'today_style_lead' => 'Choose how the top of Today shows your day.',
+    'weekdays_short' => [
+        6 => 'Sat',
+        0 => 'Sun',
+        1 => 'Mon',
+    ],
     'weekdays' => [
         6 => 'Saturday',
         0 => 'Sunday',
@@ -47,6 +54,8 @@ return [
     'backup' => [
         'save' => 'Save a backup',
         'save_hint' => 'All amal, logs, muhasabah, goals and achievements in one file. Keep it in Google Drive or on the phone.',
+        'save_short' => 'Keep it in Google Drive or on the phone',
+        'restore_title' => 'Restore from this backup?',
         'saved' => 'Backup saved',
         'save_failed' => 'Could not save the backup',
         'restore' => 'Restore from a backup',
@@ -65,6 +74,9 @@ return [
     'reports' => [
         'week' => "Share this week's report (PDF)",
         'month' => "Share this month's report (PDF)",
+        'week_row' => 'Weekly report',
+        'month_row' => 'Monthly report',
+        'pdf' => 'A PDF to share',
         'week_heading' => 'Weekly review: :range',
         'month_heading' => 'Monthly review: :month',
         'score' => 'Score: :fraction amal',
@@ -79,6 +91,10 @@ return [
     ],
     'reset' => [
         'button' => 'Erase everything and start over',
+        'row' => 'Erase everything',
+        'sheet_title' => 'Erase everything?',
+        'undoable' => 'This cannot be undone.',
+        'backup_first' => 'Save a backup first',
         'hint' => 'Deletes all logs, muhasabah, goals and achievements; the amal list and reminders return to their defaults.',
         'confirm' => 'Really erase everything? This cannot be undone. Save a backup first.',
         'yes' => 'Yes, erase all',
@@ -86,8 +102,10 @@ return [
     ],
     'about' => [
         'version' => 'Version :version',
+        'version_by' => 'Version :version · by Ornix Labs',
         'privacy' => 'No ads, no tracking. All data stays on this phone.',
         'credits' => 'Credits',
+        'credits_short' => 'Audio, icons, fonts and prayer times',
         'credit_sound' => '"Alhamdulillah" audio: :credit',
         'credit_adhan' => 'Adhan audio: Makkah Azan (FREE COPYRIGHT VIDEOS, YouTube). Personal use only',
         'credit_icons' => 'Icons: Lucide (ISC licence)',

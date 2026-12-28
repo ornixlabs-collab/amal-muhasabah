@@ -62,6 +62,11 @@ return [
         'star' => 'Star',
     ],
 
+    'tab_style_hints' => [
+        'classic' => 'A full-width bar along the bottom edge.',
+        'pill' => 'A rounded bar that floats above the page.',
+    ],
+
     'today_style_hints' => [
         'arc' => 'The sun and moon on the path of the five prayers, with your amal by category below.',
         'timeline' => 'From Fajr to Isha, with each amal under its time.',
