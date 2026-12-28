@@ -1,0 +1,5 @@
+New Settings: one tidy list, with previews for the Today page, bottom bar and alarm style.
+Night colours for dark mode: Garden, Midnight, Pre-dawn or Oud.
+The Today sky follows the sun by day and the moon by night; the clock turns red in prohibited times.
+Swipe left or right to change the day.
+Arabic in the Uthmani script of the Madinah Mushaf, with pause signs in the duas.
