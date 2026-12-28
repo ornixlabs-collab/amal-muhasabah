@@ -58,7 +58,7 @@ it('uses the journal palette for the page and cards', function () {
     expect($light['background'])->toBe('#FBF8F0')
         ->and($light['primary'])->toBe('#0D4A3A')
         ->and($light['gold'])->toBe('#B8913A')
-        ->and(config('native-ui.theme.dark.background'))->toBe('#0A3A2E');
+        ->and(config('native-ui.theme.dark.background'))->toBe('#081C17');
 
     Native::visit('/')
         ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'progress-card'

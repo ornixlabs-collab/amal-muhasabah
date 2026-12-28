@@ -19,6 +19,7 @@ use App\Support\AppTour;
 use App\Support\BanglaNumber;
 use App\Support\Concerns\LoadsWithSkeleton;
 use App\Support\Concerns\ShowsTour;
+use App\Support\DarkTheme;
 use App\Support\Prayer\PrayerLocation;
 use App\Support\Preferences;
 use App\Support\TabStyle;
@@ -161,6 +162,18 @@ class Settings extends NativeComponent
         if ($theme !== null) {
             Preferences::setTheme($theme);
             System::setAppearance($theme);
+        }
+    }
+
+    /**
+     * @param  int  $index  position in DarkTheme::SUPPORTED
+     */
+    public function setDarkTheme(int $index): void
+    {
+        $look = DarkTheme::SUPPORTED[$index] ?? null;
+
+        if ($look !== null) {
+            DarkTheme::set($look);
         }
     }
 
@@ -343,6 +356,8 @@ class Settings extends NativeComponent
             'alarmStyle' => Preferences::alarmStyle(),
             'alarmStyles' => Preferences::ALARM_STYLES,
             'themes' => Preferences::THEMES,
+            'darkTheme' => DarkTheme::current(),
+            'darkThemes' => array_map(fn (string $look): array => ['name' => $look, ...DarkTheme::swatch($look)], DarkTheme::SUPPORTED),
             'sound' => Preferences::flag('sound'),
             'haptics' => Preferences::flag('haptics'),
             'reduceMotion' => Preferences::flag('reduce_motion'),

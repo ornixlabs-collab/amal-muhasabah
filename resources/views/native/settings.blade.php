@@ -46,6 +46,9 @@
                     @endforeach
                 </row>
                 <text class="text-xs text-theme-muted">{{ __('settings.theme_hint') }}</text>
+                @if ($theme !== 'light')
+                    @include('native.partials.dark-theme-choice')
+                @endif
                 <column ref="settings-today-style" class="w-full gap-3">
                     <text class="text-sm font-semibold text-theme-ink">{{ __('app.settings.today_style') }}</text>
                     <row class="w-full gap-2">

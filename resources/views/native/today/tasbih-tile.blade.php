@@ -6,7 +6,7 @@
     :press-scale="0.96"
     a11y-label="{{ $tasbih->item->name }}, {{ BanglaNumber::fraction($tasbih->count(), $tasbih->item->target_count) }} {{ $tasbih->item->unit }}"
     a11y-hint="{{ __('amal.today.tap_to_count') }}"
-    class="flex-1 h-[84] flex-row items-center gap-3 rounded-2xl bg-[#0D4A3A] dark:bg-[#072C23] px-4"
+    class="flex-1 h-[84] flex-row items-center gap-3 rounded-2xl bg-theme-header px-4"
 >
     <icon name="custom:fingerprint" :size="34" class="text-theme-gold-light" />
     <column class="flex-1">

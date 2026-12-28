@@ -58,6 +58,7 @@ return [
     | the ground under the floating bar. Hex in CSS #RRGGBB(AA) order.
     | Tab icons are Lucide (ISC licence), in resources/icons/nav-*.svg.
     */
+    // Dark colours come from the chosen night look (App\Support\DarkTheme::tabBar).
     'tab_bar' => [
         'light' => [
             'bar' => '#FFFDF7',
@@ -69,17 +70,6 @@ return [
             'pill' => '#0D4A3A',
             'on_pill' => '#FBF8F0',
             'page' => '#FBF8F0',
-        ],
-        'dark' => [
-            'bar' => '#072A21',
-            'line' => '#E3CF9829',
-            'active' => '#E3CF98',
-            'inactive' => '#93AEA3',
-            'tick' => '#E3CF98',
-            'capsule' => '#0F4234',
-            'pill' => '#E3CF98',
-            'on_pill' => '#0A3A2E',
-            'page' => '#0A3A2E',
         ],
     ],
 

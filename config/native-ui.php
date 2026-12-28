@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\DarkTheme;
+
 /**
  * Amal Muhasabah — central theme.
  *
@@ -77,65 +79,8 @@ return [
             'cat-tazkiyah-tint' => '#E8EED4',
         ],
 
-        'dark' => [
-            'primary' => '#E3CF98',
-            'on-primary' => '#0A3A2E',
-
-            'secondary' => '#7FB8A4',
-            'on-secondary' => '#0A3A2E',
-
-            'surface' => '#0F4637',
-            'on-surface' => '#FBF8F0',
-
-            'background' => '#0A3A2E',
-            'on-background' => '#FBF8F0',
-
-            'surface-variant' => '#155443',
-            'on-surface-variant' => '#C3CFC8',
-
-            'input-fill' => '#0F4637',
-            'on-input' => '#FBF8F0',
-
-            'outline' => '#2E6A58',
-            'outline-variant' => '#1D5847',
-
-            'destructive' => '#F08A7A',
-            'on-destructive' => '#0A3A2E',
-
-            'success' => '#7FB8A4',
-            'on-success' => '#0A3A2E',
-
-            'accent' => '#E3CF98',
-            'on-accent' => '#0A3A2E',
-
-            'gold' => '#B8913A',
-            'gold-light' => '#E3CF98',
-            'gold-ink' => '#E3CF98',
-            'ink' => '#FBF8F0',
-            'muted' => '#C3CFC8',
-            'line' => '#2E6A58',
-            'tint' => '#155443',
-            'emerald-light' => '#7FB8A4',
-
-            'header' => '#072C23',
-            'on-header' => '#FBF8F0',
-
-            /* The categories: icon colour, and the tint behind it. */
-            'cat-fard-salah' => '#A5DBC5',
-            'cat-fard-salah-tint' => '#1C5E4B',
-            'cat-jumuah' => '#F2D38A',
-            'cat-jumuah-tint' => '#4D4320',
-            'cat-sunnah-salah' => '#E9CF8E',
-            'cat-sunnah-salah-tint' => '#46502F',
-            'cat-quran' => '#9FD6E3',
-            'cat-quran-tint' => '#17565C',
-            'cat-dhikr' => '#F3BD9F',
-            'cat-dhikr-tint' => '#4C4A38',
-            'cat-ilm-huquq' => '#C6C9F4',
-            'cat-ilm-huquq-tint' => '#34506A',
-            'cat-tazkiyah' => '#C6DD93',
-            'cat-tazkiyah-tint' => '#36592F',
-        ],
+        // Dark mode's colours come from the chosen look (Settings); this is the default, A.
+        'dark' => DarkTheme::palette(DarkTheme::GARDEN),
 
         'radius-sm' => 6,
         'radius-md' => 12,

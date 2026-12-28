@@ -60,7 +60,7 @@ final class TabStyle
         return [
             'font' => $font,
             'light' => config('amal.tab_bar.light'),
-            'dark' => config('amal.tab_bar.dark'),
+            'dark' => DarkTheme::tabBar(DarkTheme::current()),
         ];
     }
 

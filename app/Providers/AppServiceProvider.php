@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\AppLocale;
 use App\Support\AppTimezone;
+use App\Support\DarkTheme;
 use App\Support\Preferences;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureTimezone();
         AppLocale::apply();
         Preferences::apply();
+        DarkTheme::apply();
     }
 
     /**

@@ -33,7 +33,7 @@
             a11y-label="{{ __('amal.today.progress_a11y', ['done' => BanglaNumber::digits($progress->done), 'total' => BanglaNumber::digits($progress->total)]) }}"
             class="relative w-[92] h-[92]"
         >
-            <amal-ring :value="$progress->ratio()" :stroke="8" color="#E3CF98|#E3CF98" track="#2B6A57|#1D5847" :moving="! Motion::reduced()" class="absolute top-[0] left-[0] w-[92] h-[92]" />
+            <amal-ring :value="$progress->ratio()" :stroke="8" color="#E3CF98|#E3CF98" track="#2B6A57|{{ config('native-ui.theme.dark.surface-variant') }}" :moving="! Motion::reduced()" class="absolute top-[0] left-[0] w-[92] h-[92]" />
             <column class="absolute top-[0] left-[0] w-[92] h-[92] items-center justify-center">
                 <text ref="progress-percent" class="text-xl font-bold text-theme-on-header">{{ BanglaNumber::percent($progress->ratio()) }}</text>
                 <text class="text-xs text-theme-on-header">{{ BanglaNumber::fraction($progress->done, $progress->total) }}</text>

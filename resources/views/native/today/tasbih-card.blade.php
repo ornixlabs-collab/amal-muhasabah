@@ -34,7 +34,7 @@
             :stroke="7"
             color="{{ Palette::pair('gold') }}"
             track="{{ Palette::pair('line') }}"
-            fill="#0D4A3A|#072C23"
+            fill="{{ \App\Support\Palette::pair('header') }}"
             :moving="! Motion::reduced()"
             class="absolute top-[0] left-[0] w-[128] h-[128]"
         />
