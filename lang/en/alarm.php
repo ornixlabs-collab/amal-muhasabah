@@ -63,7 +63,7 @@ return [
             'source' => 'Jami at-Tirmidhi 3549',
         ],
         [
-            'ar' => 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+            'ar' => 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَاۖ وَإِلَيْهِ النُّشُورُ',
             'text' => 'All praise is for Allah, who gave us life after He had caused us to die, and to Him is the return.',
             'source' => 'Dua on waking · Sahih al-Bukhari 6312',
         ],
